@@ -62,7 +62,7 @@ python run_cora.py
 
 For Colab, download this branch (**Code → Download ZIP**), unzip it, and upload `Cora.ipynb` to Colab. Run all cells and upload the repository ZIP when prompted. CPU is enough.
 
-Each run saves its checkpoint, graph, embeddings, and metrics under `runs/`. Generated files stay out of Git. Validated seed-42 run, public split: **79.50% accuracy, 0.7769 Macro-F1**, selected by validation loss at epoch 76.
+`Cora.ipynb` includes executed CPU results, training curves, a test confusion matrix, and PCA views of both embeddings. Each run saves its checkpoint, graph, embeddings, and metrics under `runs/`. Notebook runs also save plots. Model artifacts stay out of Git. Validated seed-42 run, public split: **79.50% accuracy, 0.7769 Macro-F1**, selected by validation loss at epoch 76.
 
 ```python
 from pathlib import Path

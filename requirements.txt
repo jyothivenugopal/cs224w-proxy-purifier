@@ -5,3 +5,4 @@ scipy
 transformers==4.57.1
 huggingface-hub==0.36.0
 safetensors==0.6.2
+matplotlib>=3.9,<4

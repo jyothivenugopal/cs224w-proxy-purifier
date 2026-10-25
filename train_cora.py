@@ -268,7 +268,7 @@ def main():
     out = Path("runs") / f"cora_seed{CONFIG['seed']}_{stamp}"
     save_artifacts(out, model, data, model_config, CONFIG, run, z, scores, latency)
     verify_artifacts(out)
-    print(f"Finished. Share the entire output directory: {out.resolve()}")
+    print(f"Finished. Share the entire output directory: {out}")
     return out
 
 
