@@ -221,3 +221,12 @@ __marimo__/
 
 # macOS metadata
 .DS_Store
+
+# Cora outputs and downloads
+runs/
+verified_run/
+data/Cora/
+data/cora_orig/
+model_cache/
+*.pt
+*.zip
