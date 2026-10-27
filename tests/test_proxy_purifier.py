@@ -1,4 +1,4 @@
-"""Run with: python -m unittest -v test_proxy_purifier."""
+"""Run with: python -m unittest discover -s tests -v."""
 
 import unittest
 
