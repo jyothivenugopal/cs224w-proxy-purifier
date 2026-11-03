@@ -8,7 +8,7 @@ class KnowledgeCompressionLoss(torch.nn.Module):
     `<https://aclanthology.org/2026.acl-long.1398>`
     
     .. math::
-    \mathcal{L}_{\textrm{align}} = \underbrace{\frac{1}{|A|} \sum_{i \in A} \| \mathbf{p}_i - \mathbf{t}_i \|_2^2}_{\mathcal{L}_{\textrm{inst}}} + \lambda_{\textrm{KL}} \cdot D_{\textrm{KL}}\!\left(\mathcal{N}{\boldsymbol{\mu}_g, \boldsymbol{\sigma}_g^2}\,\|\, \mathcal{N}{\boldsymbol{\mu}_t, \boldsymbol{\sigma}_t^2}} \right)
+    \mathcal{L}_{\textrm{align}} = \underbrace{\frac{1}{|A|} \sum_{i \in A} \| \mathbf{p}_i - \mathbf{t}_i \|_2^2}_{\mathcal{L}_{\textrm{inst}}} + \lambda_{\textrm{KL}} \cdot D_{\textrm{KL}}\!\left(\mathcal{N}(\boldsymbol{\mu}_g, \boldsymbol{\sigma}_g^2)\,\|\, \mathcal{N}(\boldsymbol{\mu}_t, \boldsymbol{\sigma}_t^2) \right)
     
     where :math:`\mathbf{p}_i` are purified graph representations, :math:`\mathbf{t}_i` are the frozen LLM text embeddings, and the diagonal Gaussian moments are estimated empirically over the alignment pool.
 
@@ -31,7 +31,7 @@ class KnowledgeCompressionLoss(torch.nn.Module):
         r"""Instance-level alignment constraint derived from paper's equation 4 - squared Euclidean distance per node averaged over nodes.
         
         This differs from :func:`torch.nn.functional.mse_loss` in that this function is over the alignment set only whereas the built-in for MSE loss is averaging over all elements."""
-        return (p -t).pow(2).sum(dim=-1).mean()
+        return (p - t).pow(2).sum(dim=-1).mean()
 
     def kl_loss(self, p: Tensor, t: Tensor) -> Tensor:
         r"""Distribution-level structure regularization derived from paper's equations 10-11.
@@ -43,14 +43,12 @@ class KnowledgeCompressionLoss(torch.nn.Module):
         # note that population (biased) variance is used here to adhere to moment-matching interpretation
         # otherwise, if there is a single sample the variance degenerates to 0, only to be corrected by epsilon.
         mu_g = p.mean(dim=0)
-        sigma_g = p.var(dim=0) + self.eps
+        sigma_g = p.var(dim=0, correction=0) + self.eps
         mu_t = t.mean(dim=0)
-        sigma_t = t.var(dim=0) + self.eps
+        sigma_t = t.var(dim=0, correction=0) + self.eps
 
-        kl_div = 0.5 * (
-            (sigma_g / sigma_t).log().sum()
-            + (sigma_g + (mu_g - mu_t).pow(2)) / sigma_t - 1
-        ).sum()
+        kl_div = 0.5 * (sigma_t.log() - sigma_g.log() 
+                        + (sigma_g + (mu_g - mu_t).pow(2)) / sigma_t - 1.0).sum()
         return kl_div
 
     def forward(self, p: Tensor, t: Tensor, index: Optional[Tensor] = None, return_parts: bool = False,) -> Union[Tensor, Tuple[Tensor, Tensor, Tensor]]:
@@ -82,7 +80,7 @@ class KnowledgeCompressionLoss(torch.nn.Module):
         if self.lambda_kl > 0:
             kl_loss = self.kl_loss(p, t)
         else:
-            kl_loss = torch.tensor(0.0, device=p.device)
+            kl_loss = torch.zeros((), dtype=p.dtype, device=p.device)
         total_loss = instance_loss + self.lambda_kl * kl_loss
 
         if return_parts:
