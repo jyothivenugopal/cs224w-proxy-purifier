@@ -10,6 +10,9 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["torch>=2.0"]
 
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["proxy_purifier*"]
+include = ["proxy_purifier*", "knowledge_compression_loss*"]
