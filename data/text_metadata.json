@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "graph_id": "320f73591aa7b35737cef25a331db530717ce3650f1d0d67ed729014259b479d",
+  "text_sha256": "5fe2485297dc319279116c206683a38f99c92588d0c491f866d82292c70581ab",
+  "text_sha256_scope": "Exact UTF-8 bytes of cora_text.jsonl",
+  "text_alignment_verified": true,
+  "sources": {
+    "archive_url": "https://drive.google.com/file/d/1hxE0OPR7VLEHesr48WisynuoNMhXJbpl/view",
+    "archive_sha256": "4449b98350598f1e5ed1726923410adf116a6ac3c8fd5dcea40e67ad296869fa",
+    "archive_bytes": 783113240,
+    "loader_reference": "https://github.com/XiaoxinHe/TAPE/blob/main/core/data_utils/load_cora.py",
+    "graph_pt_sha256": "cbc7a3fd445b6f5cf54fc33ba553b07d3a6515aa77751cc4e68fde8fe4561860",
+    "files_sha256": {
+      "cora.content": "b8ebed0fd45e53995abafd1b70cf6a9fcc8f86abc5826d69b97fe6ca46e9c8ee",
+      "cora.cites": "ec1a372391b7f0f60a6aff0084e8abd8f19f0faa7e1f2441a41c492042d5945e",
+      "mccallum/cora/papers": "364b92fc9fc1c1669329d5dcdc1da3c144108e0975f1fd7607a86d5b8f578c20"
+    }
+  },
+  "mapping_method": "Binary feature signatures refined twice with neighbor-signature multisets; exact normalized-feature and full-edge comparison; all permutations within remaining groups verified as graph automorphisms; identical title/abstract across every remaining candidate.",
+  "text_source_rule": "Last filename per paper ID in original papers file; independently parse Title/Abstract; omit missing fields without carrying text between records.",
+  "teacher_input_template": "Strip title and abstract, join with one newline, then strip the result; no added labels.",
+  "node_count": 2708,
+  "unique_id_rows": 2683,
+  "ambiguous_id_rows": 25,
+  "ambiguous_node_indices": [
+    283,
+    366,
+    503,
+    574,
+    709,
+    950,
+    995,
+    1020,
+    1031,
+    1033,
+    1040,
+    1127,
+    1260,
+    1338,
+    1495,
+    1586,
+    1719,
+    1720,
+    1897,
+    1995,
+    2076,
+    2102,
+    2103,
+    2205,
+    2348
+  ],
+  "missing_titles": 42,
+  "missing_abstracts": 317,
+  "empty_combined_texts": 0,
+  "proof": {
+    "normalized_features_exact": true,
+    "all_directed_edges_exact": true,
+    "directed_edge_entries": 10556,
+    "row_order_and_saved_masks_unchanged": true,
+    "labels_used_for_mapping": false,
+    "all_remaining_candidate_permutations_preserve_graph": true,
+    "all_candidate_texts_identical_per_row": true,
+    "refinement": [
+      {
+        "iteration": 0,
+        "unique_rows": 2681,
+        "ambiguous_rows": 27
+      },
+      {
+        "iteration": 1,
+        "unique_rows": 2683,
+        "ambiguous_rows": 25
+      },
+      {
+        "iteration": 2,
+        "unique_rows": 2683,
+        "ambiguous_rows": 25
+      }
+    ],
+    "ambiguous_groups": [
+      {
+        "pyg_rows": [
+          283,
+          1260
+        ],
+        "candidate_paper_ids": [
+          "1152259",
+          "1152991"
+        ]
+      },
+      {
+        "pyg_rows": [
+          366,
+          1127,
+          1995
+        ],
+        "candidate_paper_ids": [
+          "1152277",
+          "1152673",
+          "1154251"
+        ]
+      },
+      {
+        "pyg_rows": [
+          503,
+          574,
+          2348
+        ],
+        "candidate_paper_ids": [
+          "1152272",
+          "1152162",
+          "1152904"
+        ]
+      },
+      {
+        "pyg_rows": [
+          709,
+          1897
+        ],
+        "candidate_paper_ids": [
+          "1153724",
+          "1153166"
+        ]
+      },
+      {
+        "pyg_rows": [
+          950,
+          1495
+        ],
+        "candidate_paper_ids": [
+          "1153101",
+          "1153150"
+        ]
+      },
+      {
+        "pyg_rows": [
+          995,
+          1338,
+          2102,
+          2103
+        ],
+        "candidate_paper_ids": [
+          "1153703",
+          "1152307",
+          "1152448",
+          "1152975"
+        ]
+      },
+      {
+        "pyg_rows": [
+          1020,
+          2076
+        ],
+        "candidate_paper_ids": [
+          "1154123",
+          "1154124"
+        ]
+      },
+      {
+        "pyg_rows": [
+          1031,
+          2205
+        ],
+        "candidate_paper_ids": [
+          "1153861",
+          "1152490"
+        ]
+      },
+      {
+        "pyg_rows": [
+          1033,
+          1586
+        ],
+        "candidate_paper_ids": [
+          "1153860",
+          "1152761"
+        ]
+      },
+      {
+        "pyg_rows": [
+          1040,
+          1719,
+          1720
+        ],
+        "candidate_paper_ids": [
+          "1154459",
+          "1152421",
+          "1153280"
+        ]
+      }
+    ]
+  }
+}
