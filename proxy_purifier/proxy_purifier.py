@@ -11,31 +11,41 @@ from torch import Tensor, nn
 
 
 class ProxyPurifier(nn.Module):
-    """Project graph embeddings into text space and refine them residually.
+    r"""Proxy-Purifier module of the Hierarchical Proxy-Purifier model from
+    `"Compressing LLM Knowledge into Graph Representations for
+    Text-attributed Graphs Learning" <https://aclanthology.org/2026.acl-long.1398>`_.
 
-    Computes ``proxy = Linear(z)`` followed by
-    ``proxy + residual_scale * purifier(cat([z, proxy], dim=-1))``.
-    The purifier is Linear -> ReLU -> Dropout -> Linear, with no extra
-    normalization. Text embeddings are training targets, not forward inputs.
+    Projects graph embeddings into the LLM text space and refines them
+    residually:
 
-    Args:
-        graph_dim: Dimension of each input GNN embedding.
-        text_dim: Dimension of each output (and target LLM embedding).
-        hidden_dim: Purifier hidden width; Appendix C uses 512.
-        dropout: Hidden dropout probability; Appendix C uses 0.1.
-        residual_scale_init: Initial value of each learnable residual scale
-            component. Defaults to 1.0 (an implementation choice).
+    .. math::
+        \mathbf{h}_i &= \mathbf{W}_{\textrm{proxy}} \mathbf{z}_i + \mathbf{b}
 
-    Inputs:
-        z: Floating tensor of shape ``(..., graph_dim)``.
+        \mathbf{p}_i &= \mathbf{h}_i + \boldsymbol{\alpha} \odot
+        \textrm{MLP}\left( [\mathbf{z}_i \,\|\, \mathbf{h}_i] \right)
 
-    Returns:
-        Refined embeddings of shape ``(..., text_dim)``. Gradients flow
-        through both branches into the input GNN embeddings.
+    where :math:`\mathbf{z}_i` are GNN embeddings, the purifier MLP is
+    Linear :math:`\to` ReLU :math:`\to` Dropout :math:`\to` Linear with no
+    extra normalization, and :math:`\boldsymbol{\alpha}` is a learnable
+    per-feature residual scale. Text embeddings are training targets, not
+    forward inputs: pass the output :math:`\mathbf{p}_i` together with the
+    LLM embeddings :math:`\mathbf{t}_i` to
+    :class:`knowledge_compression_loss.KnowledgeCompressionLoss`.
+
+    Arguments:
+        graph_dim (int): Dimension of each input GNN embedding.
+        text_dim (int): Dimension of each output (and target LLM) embedding.
+        hidden_dim (int, optional): Purifier hidden width. Appendix C uses
+            ``512``. (default: ``512``)
+        dropout (float, optional): Hidden dropout probability. Appendix C
+            uses ``0.1``. (default: ``0.1``)
+        residual_scale_init (float, optional): Initial value of each learnable
+            residual scale component (an implementation choice).
+            (default: ``1.0``)
 
     Example:
-        >>> module = ProxyPurifier(graph_dim=128, text_dim=768)
-        >>> module(torch.randn(8, 128)).shape
+        >>> model = ProxyPurifier(graph_dim=128, text_dim=768)
+        >>> model(torch.randn(8, 128)).shape
         torch.Size([8, 768])
     """
 
@@ -54,14 +64,18 @@ class ProxyPurifier(nn.Module):
             ("hidden_dim", hidden_dim),
         ):
             if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
-                raise ValueError(f"{name} must be a positive integer, got {value!r}")
+                raise ValueError(f"{name} must be a positive integer, received {value!r}")
         if not 0.0 <= dropout <= 1.0:
-            raise ValueError("dropout must be between 0 and 1")
+            raise ValueError(f"dropout must be between 0 and 1, received {dropout}")
         if not math.isfinite(residual_scale_init):
-            raise ValueError("residual_scale_init must be finite")
+            raise ValueError(
+                f"residual_scale_init must be finite, received {residual_scale_init}"
+            )
 
         self.graph_dim = graph_dim
         self.text_dim = text_dim
+        self.hidden_dim = hidden_dim
+        self.dropout = dropout
         self.proxy = nn.Linear(graph_dim, text_dim)
         self.purifier = nn.Sequential(
             nn.Linear(graph_dim + text_dim, hidden_dim),
@@ -74,11 +88,29 @@ class ProxyPurifier(nn.Module):
         )
 
     def forward(self, z: Tensor) -> Tensor:
-        """Return proxy embeddings plus an element-wise scaled refinement."""
-        if z.ndim < 1 or z.shape[-1] != self.graph_dim:
+        r"""Computes the purified graph representations.
+
+        Arguments:
+            z (torch.Tensor): GNN embeddings :math:`\mathbf{z}_i`. Shape
+                :obj:`[..., graph_dim]`, typically :obj:`[num_nodes, graph_dim]`.
+
+        Returns:
+            The purified embeddings :math:`\mathbf{p}_i` of shape
+            :obj:`[..., text_dim]`. Gradients flow through both branches into
+            :obj:`z`.
+        """
+        if z.dim() < 1 or z.size(-1) != self.graph_dim:
             raise ValueError(
-                f"Expected input shape (..., {self.graph_dim}), got {tuple(z.shape)}"
+                f"z must be a tensor of shape [..., {self.graph_dim}], "
+                f"received {list(z.size())}"
             )
         proxy = self.proxy(z)
         residual = self.purifier(torch.cat((z, proxy), dim=-1))
         return proxy + self.residual_scale * residual
+
+    def extra_repr(self) -> str:
+        # extra_repr (not __repr__) keeps the submodule listing in the output.
+        return (
+            f"graph_dim={self.graph_dim}, text_dim={self.text_dim}, "
+            f"hidden_dim={self.hidden_dim}, dropout={self.dropout}"
+        )
