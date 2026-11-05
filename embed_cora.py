@@ -16,7 +16,8 @@ import torch.nn.functional as F
 import transformers
 from transformers import AutoModel, AutoTokenizer
 
-from train_cora import graph_fingerprint
+from gnn import resolve_device, synchronize
+from train_cora import graph_fingerprint, setup
 
 MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
@@ -104,12 +105,13 @@ def load_inputs(run_dir, text_path, metadata_path):
     return graph, metadata, digest, paper_ids, candidate_lists, texts, missing, special
 
 
-def load_teacher():
+def load_teacher(device="cpu"):
+    device = resolve_device(device)
     tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISION, trust_remote_code=False)
     model = AutoModel.from_pretrained(
         MODEL, revision=REVISION, trust_remote_code=False,
         use_safetensors=True, attn_implementation="eager",
-    ).cpu().eval().requires_grad_(False)
+    ).to(device).eval().requires_grad_(False)
     require(model.config._commit_hash == REVISION, "Teacher revision does not match.")
     return tokenizer, model
 
@@ -120,9 +122,11 @@ def encode(texts, tokenizer, model, batch_size=32, progress=False):
     require(not model.training and all(not p.requires_grad for p in model.parameters()),
             "Teacher must be frozen and in evaluation mode.")
     batches = []
+    device = next(model.parameters()).device
     for start in range(0, len(texts), batch_size):
         tokens = tokenizer(texts[start:start + batch_size], padding=True, truncation=True,
                            max_length=256, return_tensors="pt")
+        tokens = {key: value.to(device) for key, value in tokens.items()}
         hidden = model(**tokens).last_hidden_state
         mask = tokens["attention_mask"].unsqueeze(-1).to(hidden.dtype)
         pooled = (hidden * mask).sum(1) / mask.sum(1).clamp(min=1e-9)
@@ -140,7 +144,8 @@ def validate_embeddings(embeddings, n):
     torch.testing.assert_close(embeddings.norm(dim=1), torch.ones(n), rtol=1e-5, atol=1e-6)
 
 
-def generate(run_dir, text_path, metadata_path, output=None, batch_size=32):
+def generate(run_dir, text_path, metadata_path, output=None, batch_size=32, device="cpu"):
+    device = setup({"seed": 42, "cpu_threads": 2}, device)
     run_dir, text_path, metadata_path = map(Path, (run_dir, text_path, metadata_path))
     output = Path(output) if output is not None else run_dir / "teacher_embeddings.pt"
     metrics_name = "teacher_metrics.json" if output.name == "teacher_embeddings.pt" else f"{output.stem}_metrics.json"
@@ -151,11 +156,9 @@ def generate(run_dir, text_path, metadata_path, output=None, batch_size=32):
             raise FileExistsError(f"Refusing to overwrite {path}")
     graph, metadata, digest, paper_ids, candidates, texts, missing, special = load_inputs(
         run_dir, text_path, metadata_path)
-    torch.set_num_threads(2)
-    torch.manual_seed(42)
-    torch.use_deterministic_algorithms(True)
+    synchronize(device)
     started = time.perf_counter()
-    tokenizer, model = load_teacher()
+    tokenizer, model = load_teacher(device)
     token_lengths = [len(ids) for ids in tokenizer(
         texts, padding=False, truncation=False, verbose=False)["input_ids"]]
     preprocessing = {**missing, "truncated_rows": sum(length > 256 for length in token_lengths),
@@ -165,7 +168,13 @@ def generate(run_dir, text_path, metadata_path, output=None, batch_size=32):
     sample = sorted({0, len(texts) // 2, len(texts) - 1, *special,
                      token_lengths.index(min(token_lengths)), token_lengths.index(max(token_lengths))})
     fresh = encode([texts[i] for i in sample], tokenizer, model, batch_size=1)
-    torch.testing.assert_close(embeddings[sample], fresh, rtol=1e-5, atol=1e-6)
+    rtol, atol = (1e-4, 1e-5) if device.type == "cuda" else (1e-5, 1e-6)
+    torch.testing.assert_close(embeddings[sample], fresh, rtol=rtol, atol=atol)
+    synchronize(device)
+    runtime = {"device": str(device), "cpu_threads": torch.get_num_threads(),
+               "deterministic_algorithms": torch.are_deterministic_algorithms_enabled(),
+               "deterministic_warn_only": torch.is_deterministic_algorithms_warn_only_enabled(),
+               "cublas_workspace_config": os.environ.get("CUBLAS_WORKSPACE_CONFIG")}
     versions = {"python": platform.python_version(), **{
         module.__name__: str(module.__version__)
         for module in (torch, transformers, huggingface_hub, safetensors)}}
@@ -177,7 +186,7 @@ def generate(run_dir, text_path, metadata_path, output=None, batch_size=32):
         "node_index_kind": "pyg_planetoid_row", "text_sha256": digest,
         "text_metadata": metadata, "model": MODEL, "revision": REVISION,
         "pooling": "attention_mask_mean", "normalization": "l2", "max_length": 256,
-        "versions": versions, "preprocessing": preprocessing,
+        "versions": versions, "preprocessing": preprocessing, "runtime": runtime,
         "mapping_evidence": "Verified preprocessing metadata; graph fingerprint and text checksum checked.",
     }
     metrics = {
@@ -187,6 +196,7 @@ def generate(run_dir, text_path, metadata_path, output=None, batch_size=32):
         "cpu_threads": torch.get_num_threads(), "alignment_nodes": int(graph["train_mask"].sum()),
         "ambiguous_id_rows": paper_ids.count(None), **preprocessing,
         "sample_indices": sample, "sample_max_abs_difference": float((embeddings[sample] - fresh).abs().max()),
+        "sample_rtol": rtol, "sample_atol": atol, "runtime": runtime,
         "checks": ["graph and text identity", "row order and masks", "frozen teacher",
                    "finite unit vectors", "sample re-encoding", "artifact reload"],
         "versions": versions,
@@ -227,8 +237,9 @@ def main():
     parser.add_argument("--text-meta", type=Path, required=True)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--batch-size", type=int, default=32)
+    parser.add_argument("--device", choices=("cpu", "cuda", "auto"), default="cpu")
     args = parser.parse_args()
-    generate(args.run_dir, args.text, args.text_meta, args.output, args.batch_size)
+    generate(args.run_dir, args.text, args.text_meta, args.output, args.batch_size, args.device)
 
 
 if __name__ == "__main__":

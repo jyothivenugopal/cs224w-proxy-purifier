@@ -1,119 +1,54 @@
 # cs224w-proxy-purifier
 
-PyTorch implementation of the hierarchical Proxy-Purifier model for
-text-attributed graphs:
+Cora experiments for GCN → Proxy-Purifier → classifier, with frozen MiniLM text embeddings as training targets.
 
-- `ProxyPurifier`: a linear proxy and a two-layer ReLU/dropout purifier with a
-  learnable per-feature residual scale.
-- `KnowledgeCompressionLoss`: the stage 1 alignment objective, an
-  instance-level squared-distance term plus a weighted distribution-level KL
-  regularizer.
-
-## Structure
-
-```text
-proxy_purifier/
-    __init__.py
-    proxy_purifier.py
-knowledge_compression_loss/
-    __init__.py
-    knowledge_compression_loss.py
-tests/
-    __init__.py
-    test_proxy_purifier.py
-    test_knowledge_compression_loss.py
-    test_integration.py
-examples/
-    README.md
-pyproject.toml
-Cora.ipynb
-run_cora.py
-train_cora.py
-prepare_cora_text.py
-embed_cora.py
-requirements.txt
-data/
-    cora_text.jsonl
-    text_metadata.json
-```
-
-The Cora workflow prepares frozen GCN and teacher embeddings.
-The combined training example remains follow-up work.
-
-## Setup
-
-From the repository root, with the project environment activated:
-
-```bash
-conda activate cs224w
-python -m pip install -e ".[test]"
-```
-
-## Usage
-
-```python
-import torch
-from proxy_purifier import ProxyPurifier
-
-from knowledge_compression_loss import KnowledgeCompressionLoss
-
-model = ProxyPurifier(graph_dim=128, text_dim=768)
-loss_fn = KnowledgeCompressionLoss(lambda_kl=1e-3)
-
-graph_embeddings = torch.randn(8, 128)  # GNN output z
-text_embeddings = torch.randn(8, 768)   # frozen LLM targets t
-purified_embeddings = model(graph_embeddings)  # shape: (8, 768)
-loss = loss_fn(purified_embeddings, text_embeddings.detach())
-loss.backward()
-```
-
-Pass `index=` (indices or a boolean mask) to restrict the loss to an alignment
-set, and `return_parts=True` to also get the unweighted instance and KL terms.
-
-
-## Cora: Steps 1 and 2
-
-Train a two-layer GCN, freeze it, and save `[2708, 64]` node embeddings. Generate MiniLM text embeddings `[2708, 384]` in the same node order.
+## Run
 
 ```sh
 pip install -r requirements.txt
-python run_cora.py
+pip install -e '.[test]'
+python run_cora.py --device auto
+python train_distillation.py --run-dir runs/<embedding-run> --device auto
 ```
 
-For Colab, download this branch (**Code → Download ZIP**), unzip it, and upload `Cora.ipynb` to Colab. Run all cells and upload the repository ZIP when prompted. CPU is enough.
+`auto` uses CUDA when available and CPU otherwise. Use `--device cuda` to require a GPU.
 
-`Cora.ipynb` includes executed CPU results, training curves, a test confusion matrix, and PCA views of both embeddings. Each run saves its checkpoint, graph, embeddings, and metrics under `runs/`. Notebook runs also save plots. Model artifacts stay out of Git. Validated seed-42 run, public split: **79.50% accuracy, 0.7769 Macro-F1**, selected by validation loss at epoch 76.
+For Colab, download this branch's ZIP and upload `cora_experiments.ipynb`. Select **Runtime → Change runtime type → T4 GPU**, then run all cells and upload the ZIP when prompted. The notebook imports the Python modules and saves results and plots. Saved runs were executed on CPU; T4 validation is pending. `Cora.ipynb` retains the Steps 1–2 experiment.
+
+## Modules
+
+| File | Purpose |
+|---|---|
+| `gnn.py` | Reusable GCN encoder/classifier and freezing utilities |
+| `train_cora.py` | Train the baseline and export frozen GCN embeddings |
+| `embed_cora.py` | Generate frozen, row-aligned teacher embeddings |
+| `train_distillation.py` | Train alignment and classifier stages; load teacher-free inference |
+| `proxy_purifier/` | Proxy and residual purifier |
+| `knowledge_compression_loss/` | Instance alignment and diagonal-Gaussian KL loss |
 
 ```python
-from pathlib import Path
-import torch
+from train_cora import run
+from embed_cora import generate
+from train_distillation import train_experiment, load_inference
 
-output = sorted(Path("runs").glob("cora_*/teacher_embeddings.pt"))[-1].parent
-gcn = torch.load(output / "embeddings.pt", weights_only=True)
-teacher = torch.load(output / "teacher_embeddings.pt", weights_only=True)
-assert gcn["graph_id"] == teacher["graph_id"]
-assert torch.equal(gcn["node_index"], teacher["node_index"])
-z_gcn, z_teacher = gcn["embeddings"], teacher["embeddings"]
-train_mask = gcn["train_mask"]
+run_dir = run(device="auto")
+generate(run_dir, "data/cora_text.jsonl", "data/text_metadata.json", device="auto")
+results = train_experiment(run_dir, device="auto")
+model = load_inference(results / "full" / "checkpoint.pt", device="auto")
 ```
 
-Use `train_mask` for teacher alignment. The teacher bundle contains the completed text mapping; Step 1's unresolved text-status field predates Step 2. Reload the GCN with `GCNEncoderClassifier` and `freeze()` from `train_cora.py`.
+## Protocol
 
-Text is matched using features and citation edges. All 2,708 rows have text; 25 have ambiguous original IDs but identical text across all matches. Details: `data/text_metadata.json`.
+Cora's public split: 140 training, 500 validation, 1,000 test nodes. The GCN checkpoint is selected by validation loss and frozen. Alignment uses only training-node teacher embeddings for 200 epochs. Each representation is then frozen; a fresh linear classifier trains for up to 300 epochs, selected by validation loss.
 
-Teacher: [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), pinned revision, mean pooling, L2 normalization, 256-token limit. Text: [TAPE's Cora release](https://github.com/XiaoxinHe/TAPE#1-download-tag-datasets). `prepare_cora_text.py` rebuilds the mapping from the original archive.
+Compare GCN linear probe, proxy only, purifier with instance loss, and full instance-plus-KL training. The original jointly trained GCN checkpoint is reported separately. Timing covers all 2,708 nodes through GCN → representation → head on the recorded device; it excludes teacher generation and file I/O.
 
-## Tests
+GCN embeddings are `[2708, 64]`; teacher embeddings are `[2708, 384]`. Graph identity, rows, masks, frozen stages, and checkpoint reloads are checked. Checkpoints, embeddings, metrics, and plots stay under ignored `runs/` folders.
 
-From the repository root:
+Teacher: pinned [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), mean pooling, L2 normalization, 256-token limit. This is a sentence-encoder substitution for the paper's teacher. [TAPE text](https://github.com/XiaoxinHe/TAPE#1-download-tag-datasets) is aligned by features and citation edges; 25 ambiguous paper-ID rows have identical text across all matches. See `data/text_metadata.json`.
 
-```bash
-python -m pytest tests -v
+```sh
+python -m pytest tests -q
 ```
 
-## Reference
-
-Chen et al., *Compressing LLM Knowledge into Graph Representations for
-Text-attributed Graphs Learning* (ACL 2026), equations (2)-(6), (10)-(11)
-and Appendix C:
-https://aclanthology.org/2026.acl-long.1398/
+Reference: [Chen et al., ACL 2026](https://aclanthology.org/2026.acl-long.1398/).
