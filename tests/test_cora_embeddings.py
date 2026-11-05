@@ -20,6 +20,8 @@ def test_backwards_imports_and_unavailable_cuda(monkeypatch, tmp_path):
     assert train_cora.freeze is gnn.freeze
     monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
     assert gnn.resolve_device("auto") == torch.device("cpu")
+    with pytest.raises(RuntimeError, match="Runtime.*Change runtime type.*T4 GPU"):
+        gnn.check_runtime("cuda")
     with pytest.raises(RuntimeError, match="CUDA was requested"):
         train_cora.run(root=tmp_path, device="cuda")
     with pytest.raises(RuntimeError, match="CUDA was requested"):
@@ -150,3 +152,50 @@ def test_teacher_batches_export_cpu_and_ignore_padding(device):
     embed_cora.validate_embeddings(batched, 3)
     torch.testing.assert_close(batched, single, rtol=1e-5, atol=1e-6)
     assert not batched.requires_grad and batched.device.type == "cpu"
+
+
+@pytest.mark.parametrize("device", DEVICES)
+def test_runtime_probe_executes_backward_and_preserves_rng(device, monkeypatch):
+    train_cora.setup({"seed": 19, "cpu_threads": 2}, device)
+    policy = (torch.are_deterministic_algorithms_enabled(),
+              torch.is_deterministic_algorithms_warn_only_enabled())
+    cpu_state = torch.random.get_rng_state().clone()
+    cuda_state = torch.cuda.get_rng_state().clone() if device == "cuda" else None
+    backward_calls = []
+    original_backward = torch.Tensor.backward
+
+    def track_backward(tensor, *args, **kwargs):
+        backward_calls.append(tensor.device.type)
+        return original_backward(tensor, *args, **kwargs)
+
+    monkeypatch.setattr(torch.Tensor, "backward", track_backward)
+    with torch.no_grad():
+        runtime = gnn.check_runtime(device)
+    assert backward_calls == [device]
+    assert runtime["device"] == device
+    assert runtime["device_name"]
+    assert runtime["gcn_forward_backward"] == "passed"
+    json.dumps(runtime, allow_nan=False)
+    assert torch.equal(cpu_state, torch.random.get_rng_state())
+    assert policy == (torch.are_deterministic_algorithms_enabled(),
+                      torch.is_deterministic_algorithms_warn_only_enabled())
+    if device == "cuda":
+        assert torch.equal(cuda_state, torch.cuda.get_rng_state())
+        assert len(runtime["cuda_capability"]) == 2
+        assert runtime["total_memory_gib"] > 0
+    else:
+        assert runtime["cuda_capability"] is None
+        assert runtime["total_memory_gib"] is None
+
+
+def test_runtime_probe_rejects_nonfinite_execution(monkeypatch):
+    original_forward = gnn.GCNEncoderClassifier.forward
+
+    def nonfinite_forward(self, *args):
+        return original_forward(self, *args) * float("nan")
+
+    monkeypatch.setattr(gnn.GCNEncoderClassifier, "forward", nonfinite_forward)
+    before = torch.random.get_rng_state().clone()
+    with pytest.raises(RuntimeError, match="non-finite"):
+        gnn.check_runtime("cpu")
+    assert torch.equal(before, torch.random.get_rng_state())

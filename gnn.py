@@ -1,4 +1,6 @@
 """Reusable Cora GCN encoder and device helpers."""
+import platform
+
 import torch
 import torch.nn.functional as F
 from torch import nn
@@ -13,7 +15,9 @@ def resolve_device(device="cpu"):
         raise ValueError("Device must be cpu, cuda, or auto.")
     if device.type == "cuda":
         if not torch.cuda.is_available():
-            raise RuntimeError("CUDA was requested, but no CUDA device is available.")
+            raise RuntimeError("CUDA was requested, but no CUDA device is available. "
+                               "In Colab, choose Runtime → Change runtime type → T4 GPU, "
+                               "then save and reconnect.")
         if device.index is not None and device.index >= torch.cuda.device_count():
             raise RuntimeError(f"CUDA device {device.index} is not available.")
     return device
@@ -47,3 +51,29 @@ class GCNEncoderClassifier(nn.Module):
 
 def freeze(model):
     return model.eval().requires_grad_(False)
+
+
+def check_runtime(device="auto"):
+    """Probe real GCN forward/backward support without advancing experiment RNG state."""
+    device = resolve_device(device)
+    cuda_devices = [device.index if device.index is not None else torch.cuda.current_device()] if device.type == "cuda" else []
+    with torch.random.fork_rng(devices=cuda_devices), torch.inference_mode(False), torch.enable_grad():
+        model = GCNEncoderClassifier(in_dim=3, hidden_dim=4, embedding_dim=4,
+                                     num_classes=2, dropout=0).to(device)
+        x = torch.tensor([[1., 0., 1.], [0., 1., 1.], [1., 1., 0.], [1., 1., 1.]], device=device)
+        edges = torch.tensor([[0, 1, 1, 2, 2, 3, 3, 0], [1, 0, 2, 1, 3, 2, 0, 3]], device=device)
+        labels = torch.tensor([0, 1, 0, 1], device=device)
+        loss = F.cross_entropy(model(x, edges), labels)
+        loss.backward()
+        synchronize(device)
+        if not bool(torch.isfinite(loss)) or any(
+            parameter.grad is None or not bool(torch.isfinite(parameter.grad).all())
+            for parameter in model.parameters()
+        ):
+            raise RuntimeError(f"GCN runtime probe on {device} produced non-finite loss or missing/non-finite gradients.")
+    properties = torch.cuda.get_device_properties(device) if device.type == "cuda" else None
+    return {"device": str(device), "device_name": properties.name if properties else platform.processor() or platform.machine(),
+            "torch": str(torch.__version__), "cuda_runtime": torch.version.cuda,
+            "cuda_capability": [properties.major, properties.minor] if properties else None,
+            "total_memory_gib": round(properties.total_memory / 1024 ** 3, 2) if properties else None,
+            "gcn_forward_backward": "passed"}

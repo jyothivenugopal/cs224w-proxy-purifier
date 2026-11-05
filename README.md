@@ -11,9 +11,11 @@ python run_cora.py --device auto
 python train_distillation.py --run-dir runs/<embedding-run> --device auto
 ```
 
-`auto` uses CUDA when available and CPU otherwise. Use `--device cuda` to require a GPU.
+`auto` uses CUDA when available and CPU otherwise. Use `--device cuda` to require a GPU, including a Colab T4. Keep Colab's preinstalled CUDA-enabled PyTorch; the requirements do not force an upgrade.
 
-For Colab, download this branch's ZIP and upload `cora_experiments.ipynb`. Select **Runtime → Change runtime type → T4 GPU**, then run all cells and upload the ZIP when prompted. The notebook imports the Python modules and saves results and plots. Saved runs were executed on CPU; T4 validation is pending. `Cora.ipynb` retains the Steps 1–2 experiment.
+For Colab, download this branch's ZIP and upload `cora_experiments.ipynb`. Select **Runtime → Change runtime type → T4 GPU**, then run all cells and upload the ZIP when prompted. Both notebooks require CUDA in Colab and check a GCN forward/backward pass before training; local runs use the available device. `Cora.ipynb` retains the Steps 1–2 experiment.
+
+The full experiment ran on a Tesla T4 on November 5, 2026: **55 tests passed**, including CUDA checkpoint portability. `cora_experiments.ipynb` contains that run's results and three plots. The download includes runtime details, checkpoints, embeddings, metrics, plots, and test output.
 
 ## Modules
 
