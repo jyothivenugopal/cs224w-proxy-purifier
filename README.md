@@ -41,7 +41,7 @@ model = load_inference(results / "full" / "checkpoint.pt", device="auto")
 
 Cora's public split: 140 training, 500 validation, 1,000 test nodes. The GCN checkpoint is selected by validation loss and frozen. Alignment uses only training-node teacher embeddings for 200 epochs. Each representation is then frozen; a fresh linear classifier trains for up to 300 epochs, selected by validation loss.
 
-Compare GCN linear probe, proxy only, purifier with instance loss, and full instance-plus-KL training. The original jointly trained GCN checkpoint is reported separately. Timing covers all 2,708 nodes through GCN → representation → head on the recorded device; it excludes teacher generation and file I/O.
+Compare GCN linear probe, proxy only, purifier with instance loss, and full instance-plus-KL training. The original jointly trained GCN checkpoint is reported separately. Current results use one seed; all heads selected the final allowed epoch, so comparisons are preliminary. Timing covers all 2,708 nodes through GCN → representation → head on the recorded device; it excludes teacher generation and file I/O.
 
 GCN embeddings are `[2708, 64]`; teacher embeddings are `[2708, 384]`. Graph identity, rows, masks, frozen stages, and checkpoint reloads are checked. Checkpoints, embeddings, metrics, and plots stay under ignored `runs/` folders.
 

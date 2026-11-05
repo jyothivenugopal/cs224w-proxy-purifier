@@ -6,6 +6,7 @@ Alignment uses training-node teacher vectors for a fixed number of epochs.
 import argparse
 import json
 import math
+import os
 import platform
 import statistics
 import time
@@ -20,7 +21,7 @@ from torch import nn
 from gnn import GCNEncoderClassifier, freeze, resolve_device
 from knowledge_compression_loss import KnowledgeCompressionLoss
 from proxy_purifier import ProxyPurifier
-from train_cora import graph_fingerprint
+from train_cora import graph_fingerprint, setup
 
 VARIANTS = ("gcn", "proxy", "purifier", "full")
 MASKS = ("train_mask", "val_mask", "test_mask")
@@ -232,6 +233,17 @@ def benchmark(fn, device, warmup, repeats):
             "warmup": warmup, "repeats": repeats}
 
 
+def compare_reload_logits(fresh_logits, reference_logits, masks):
+    """Check numerical agreement without treating near-tied argmax changes as corruption."""
+    torch.testing.assert_close(fresh_logits, reference_logits, rtol=2e-4, atol=2e-5)
+    changed = fresh_logits.argmax(-1) != reference_logits.argmax(-1)
+    return {"max_abs_logit_difference": float((fresh_logits - reference_logits).abs().max()),
+            "prediction_changes": {"all": int(changed.sum()), **{
+                name: int(changed[masks[f"{name}_mask"]].sum())
+                for name in ("train", "val", "test")}},
+            "rtol": 2e-4, "atol": 2e-5}
+
+
 def write_json(path, value):
     path.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n")
 
@@ -259,12 +271,9 @@ def train_experiment(run_dir, device="cpu", *, output_dir=None, variants=VARIANT
                         ("weight_decay", weight_decay), ("dropout", dropout), ("lambda_kl", lambda_kl)):
         require(math.isfinite(value) and value >= 0, f"{name} must be finite and nonnegative.")
     require(alignment_lr > 0 and head_lr > 0 and dropout <= 1, "Invalid learning rate or dropout.")
-    device = resolve_device(device)
-    torch.set_num_threads(cpu_threads)
-    # PyG CUDA scatter reductions may be nondeterministic; record rather than promise bitwise parity.
-    torch.use_deterministic_algorithms(device.type == "cpu")
-    if device.type == "cuda":
-        torch.backends.cudnn.benchmark = False
+    # NumPy's shared setup seed is 32-bit; preserve the full Torch fitting seed.
+    device = setup({"seed": seed % (2 ** 32), "cpu_threads": cpu_threads}, device)
+    torch.manual_seed(seed)
     graph, source_checkpoint, gcn, teacher, backbone = load_bundle(run_dir)
     backbone = freeze(backbone.to(device))
     backbone_before = state_copy(backbone)
@@ -296,7 +305,11 @@ def train_experiment(run_dir, device="cpu", *, output_dir=None, variants=VARIANT
         "runtime": {"device": str(device), "device_name": torch.cuda.get_device_name(device) if device.type == "cuda" else platform.processor() or platform.machine(),
                     "threads": torch.get_num_threads(), "python": platform.python_version(),
                     "torch": str(torch.__version__), "torch_geometric": str(torch_geometric.__version__),
-                    "cuda": torch.version.cuda, "deterministic_algorithms": torch.are_deterministic_algorithms_enabled()},
+                    "cuda": torch.version.cuda, "deterministic_algorithms": torch.are_deterministic_algorithms_enabled(),
+                    "deterministic_warn_only": torch.is_deterministic_algorithms_warn_only_enabled(),
+                    "cublas_workspace_config": os.environ.get("CUBLAS_WORKSPACE_CONFIG"),
+                    "cuda_matmul_allow_tf32": torch.backends.cuda.matmul.allow_tf32 if device.type == "cuda" else None,
+                    "cudnn_deterministic": torch.backends.cudnn.deterministic if device.type == "cuda" else None},
         "source_baseline": {"scores": baseline.get("scores"), "label": "Original jointly trained GCN and head"} if baseline else None,
         "source_backbone_seed": source_checkpoint.get("training_config", {}).get("seed"),
         "source_teacher": {key: teacher.get(key) for key in
@@ -354,15 +367,19 @@ def train_experiment(run_dir, device="cpu", *, output_dir=None, variants=VARIANT
                  "model_state_dict": state_copy(model), "freeze_on_load": True,
                  "training_config": config, "best_head_epoch": best_epoch}
         torch.save(saved, variant_dir / "checkpoint.pt")
-        torch.save({"embeddings": features.cpu(), "graph_id": graph["graph_id"],
+        torch.save({"embeddings": features.cpu(), "reference_logits": logits.cpu(),
+                    "graph_id": graph["graph_id"],
                     "node_index": graph["node_index"], "node_index_kind": "pyg_planetoid_row",
                     "y": graph["y"], **{key: graph[key] for key in MASKS}, "variant": variant},
                    variant_dir / "representations.pt")
         restored = load_inference(variant_dir / "checkpoint.pt", device)
         with torch.no_grad():
             fresh_logits = restored(tensors["x"], tensors["edge_index"])
-        torch.testing.assert_close(fresh_logits, logits, rtol=2e-4, atol=2e-5)
+        reload_comparison = compare_reload_logits(fresh_logits, logits, tensors)
         metrics = {"variant": variant, "scores": all_scores, "best_head_epoch": best_epoch,
+                   "score_reference": "Saved reference_logits: selected head on frozen cached representations",
+                   "reload_comparison": reload_comparison,
+                   "head_selection_hit_cap": best_epoch == head_epochs,
                    "lambda_kl_used": lambda_kl if variant == "full" else 0.0,
                    "best_val_loss": best_val_loss, "head_epochs_run": len(head_history),
                    "alignment_epochs_run": len(alignment_history), "alignment_seconds": alignment_seconds,

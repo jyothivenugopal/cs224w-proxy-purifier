@@ -1,6 +1,7 @@
 """Small-graph integration tests; no model/data download or Cora retraining."""
 import hashlib
 import json
+import os
 import shutil
 
 import pytest
@@ -9,7 +10,8 @@ import torch.nn.functional as F
 
 from gnn import GCNEncoderClassifier, freeze
 from train_cora import graph_fingerprint
-from train_distillation import load_bundle, load_inference, train_experiment
+import train_distillation
+from train_distillation import compare_reload_logits, load_bundle, load_inference, scores, train_experiment
 
 
 @pytest.fixture
@@ -84,6 +86,10 @@ def test_all_variants_freeze_reload_and_input_integrity(bundle, tmp_path):
             logits = restored(graph["x"], graph["edge_index"])
             cached_logits = restored.head(representations["embeddings"])
         torch.testing.assert_close(logits, cached_logits)
+        assert torch.equal(cached_logits, representations["reference_logits"])
+        assert metrics["scores"]["test"] == scores(representations["reference_logits"], graph["y"], graph["test_mask"])
+        assert "reference_logits" in metrics["score_reference"]
+        assert metrics["head_selection_hit_cap"] == (metrics["best_head_epoch"] == 5)
         assert torch.isfinite(logits).all()
         assert logits.shape == (12, 3)
         if variant == "gcn":
@@ -96,6 +102,9 @@ def test_all_variants_freeze_reload_and_input_integrity(bundle, tmp_path):
         assert metrics["latency"]["full_graph_gcn_representation_head"]["median_ms"] > 0
         if variant in ("proxy", "purifier"):
             assert all(row["kl"] == 0 for row in history["alignment"])
+        elif variant == "full":
+            assert metrics["lambda_kl_used"] == pytest.approx(1e-3)
+            assert all(row["kl"] > 0 for row in history["alignment"])
 
 
 def test_held_out_teacher_vectors_do_not_influence_any_fit(bundle, tmp_path):
@@ -188,3 +197,98 @@ def test_cuda_training_and_teacher_free_reload(bundle, tmp_path):
     assert output.is_cuda and torch.isfinite(output).all()
     metrics = json.loads((result / "metrics.json").read_text())
     assert metrics["runtime"]["device"] == "cuda"
+    assert metrics["runtime"]["deterministic_algorithms"] is True
+    assert metrics["runtime"]["deterministic_warn_only"] is True
+    assert metrics["runtime"]["cuda_matmul_allow_tf32"] is False
+    assert metrics["runtime"]["cudnn_deterministic"] is True
+    # Saved artifacts must have no CUDA storage dependency, and CPU inference must agree numerically.
+    checkpoint = torch.load(result / "full/checkpoint.pt", weights_only=True)
+    representations = torch.load(result / "full/representations.pt", weights_only=True)
+    assert all(value.device.type == "cpu" for value in checkpoint["model_state_dict"].values())
+    assert all(value.device.type == "cpu" for value in representations.values() if isinstance(value, torch.Tensor))
+    cpu_model = load_inference(result / "full/checkpoint.pt", "cpu")
+    with torch.no_grad():
+        cpu_logits = cpu_model(graph["x"], graph["edge_index"])
+    assert cpu_logits.device.type == "cpu" and torch.isfinite(cpu_logits).all()
+    compare_reload_logits(cpu_logits, output.cpu(), graph)
+
+
+def test_near_tied_reload_preserves_reference_scores_and_reports_changes(bundle, tmp_path, monkeypatch):
+    cached = load(bundle / "embeddings.pt")
+    # This cache difference is inside load_bundle's numerical tolerance.
+    cached["embeddings"][9, 0] += 8e-6
+    torch.save(cached, bundle / "embeddings.pt")
+    graph, _, _, _, backbone = load_bundle(bundle)
+    with torch.no_grad():
+        fresh_z = backbone.encode(graph["x"], graph["edge_index"])
+    original_fit_alignment = train_distillation.fit_alignment
+    captured = {}
+
+    def capture_representation(model, *args, **kwargs):
+        history = original_fit_alignment(model, *args, **kwargs)
+        captured["representation"] = model
+        return history
+
+    def construct_near_tied_head(head, features, labels, train_mask, val_mask, **kwargs):
+        # Construct a decision boundary between the real cached and fresh full-model features.
+        with torch.no_grad():
+            fresh_features = captured["representation"](fresh_z)
+            difference = features[9] - fresh_features[9]
+            coordinate = int(difference.abs().argmax())
+            direction = difference[coordinate].sign()
+            head.weight.zero_()
+            head.bias.fill_(-1)
+            head.bias[1] = 0
+            head.weight[0, coordinate] = direction
+            head.bias[0] = -direction * (features[9, coordinate] + fresh_features[9, coordinate]) / 2
+            val_loss = F.cross_entropy(head(features[val_mask]), labels[val_mask]).item()
+        freeze(head)
+        epoch = kwargs["epochs"]
+        return [{"epoch": epoch, "train_loss": 1.0, "val_loss": val_loss}], epoch, val_loss
+
+    monkeypatch.setattr(train_distillation, "fit_alignment", capture_representation)
+    monkeypatch.setattr(train_distillation, "fit_head", construct_near_tied_head)
+    output = run_small(bundle, tmp_path / "near_tie", variants=("full",))
+    saved = load(output / "full/representations.pt")
+    model = load_inference(output / "full/checkpoint.pt")
+    with torch.no_grad():
+        fresh_logits = model(graph["x"], graph["edge_index"])
+    reference_logits = saved["reference_logits"]
+    metrics = json.loads((output / "full/metrics.json").read_text())
+    assert metrics["scores"]["test"] == scores(reference_logits, graph["y"], graph["test_mask"])
+    assert scores(fresh_logits, graph["y"], graph["test_mask"])["accuracy"] != metrics["scores"]["test"]["accuracy"]
+    assert metrics["reload_comparison"]["prediction_changes"] == {"all": 1, "train": 0, "val": 0, "test": 1}
+    assert 0 < metrics["reload_comparison"]["max_abs_logit_difference"] < 2e-5
+    assert metrics["head_selection_hit_cap"] is True
+    assert metrics["checks"]["teacher_free_reload_logits"] is True
+    # The relaxed prediction check must still reject materially corrupted logits.
+    corrupted = fresh_logits.clone()
+    corrupted[9, 0] += .1
+    with pytest.raises(AssertionError):
+        compare_reload_logits(corrupted, reference_logits, graph)
+
+
+def test_shared_setup_preserves_cpu_fits_and_full_torch_seed(bundle, tmp_path, monkeypatch):
+    monkeypatch.delenv("CUBLAS_WORKSPACE_CONFIG", raising=False)
+    # A seed outside NumPy's range remains valid for the public Torch training API.
+    seed = 2 ** 32 + 42
+    shared = run_small(bundle, tmp_path / "shared_setup", seed=seed)
+    metrics = json.loads((shared / "metrics.json").read_text())
+    assert metrics["config"]["seed"] == seed
+    assert metrics["runtime"]["deterministic_algorithms"] is True
+    assert metrics["runtime"]["deterministic_warn_only"] is False
+    assert os.environ["CUBLAS_WORKSPACE_CONFIG"] == ":4096:8"
+
+    def previous_cpu_setup(config, device):
+        device = train_distillation.resolve_device(device)
+        torch.set_num_threads(config["cpu_threads"])
+        torch.use_deterministic_algorithms(True)
+        return device
+
+    monkeypatch.setattr(train_distillation, "setup", previous_cpu_setup)
+    previous = run_small(bundle, tmp_path / "previous_setup", seed=seed)
+    for variant in ("gcn", "proxy", "purifier", "full"):
+        shared_state = load(shared / variant / "checkpoint.pt")["model_state_dict"]
+        previous_state = load(previous / variant / "checkpoint.pt")["model_state_dict"]
+        assert all(torch.equal(shared_state[key], previous_state[key]) for key in shared_state)
+        assert (shared / variant / "history.json").read_bytes() == (previous / variant / "history.json").read_bytes()
