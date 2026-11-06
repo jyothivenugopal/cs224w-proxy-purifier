@@ -1,5 +1,5 @@
-# Examples
+# Cora experiment
 
-Future end-to-end examples belong here. `cora_proxy_purifier.py` is planned
-but is not implemented yet. It will connect a GNN encoder, Cora data,
-LLM target embeddings, and `KnowledgeCompressionLoss`.
+Run [cora_experiments.ipynb](../cora_experiments.ipynb) for the full experiment and plots. It imports the reusable Python modules.
+
+See the [README](../README.md#run) for setup, T4 selection, and command-line usage.
