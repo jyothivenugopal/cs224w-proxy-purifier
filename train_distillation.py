@@ -8,7 +8,6 @@ import json
 import math
 import os
 import platform
-import statistics
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -18,10 +17,10 @@ import torch.nn.functional as F
 import torch_geometric
 from torch import nn
 
-from gnn import GCNEncoderClassifier, freeze, resolve_device
+from gnn import GCNEncoderClassifier, freeze, resolve_device, synchronize
 from knowledge_compression_loss import KnowledgeCompressionLoss
 from proxy_purifier import ProxyPurifier
-from train_cora import graph_fingerprint, setup
+from train_cora import benchmark, classification_metrics as scores, graph_fingerprint, setup
 
 VARIANTS = ("gcn", "proxy", "purifier", "full")
 MASKS = ("train_mask", "val_mask", "test_mask")
@@ -200,37 +199,6 @@ def fit_head(head, features, labels, train_mask, val_mask, *, epochs, patience,
     head.zero_grad(set_to_none=True)
     freeze(head)
     return history, best_epoch, best_loss
-
-
-def scores(logits, labels, mask):
-    truth, prediction = labels[mask], logits[mask].argmax(-1)
-    classes = logits.shape[1]
-    counts = torch.bincount(truth * classes + prediction, minlength=classes ** 2).reshape(classes, classes)
-    f1 = 2 * counts.diagonal() / (counts.sum(0) + counts.sum(1)).clamp(min=1)
-    return {"accuracy": float((truth == prediction).float().mean()),
-            "macro_f1": float(f1.mean()), "n_nodes": int(mask.sum())}
-
-
-def synchronize(device):
-    if device.type == "cuda":
-        torch.cuda.synchronize(device)
-
-
-def benchmark(fn, device, warmup, repeats):
-    samples = []
-    with torch.no_grad():
-        for _ in range(warmup):
-            fn()
-        synchronize(device)
-        for _ in range(repeats):
-            synchronize(device)
-            started = time.perf_counter()
-            fn()
-            synchronize(device)
-            samples.append((time.perf_counter() - started) * 1000)
-    return {"median_ms": statistics.median(samples),
-            "p95_ms": float(torch.tensor(samples, dtype=torch.float64).quantile(.95)),
-            "warmup": warmup, "repeats": repeats}
 
 
 def compare_reload_logits(fresh_logits, reference_logits, masks):

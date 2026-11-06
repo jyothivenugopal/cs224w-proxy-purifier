@@ -1,6 +1,6 @@
 # cs224w-proxy-purifier
 
-Cora experiments for GCN → Proxy-Purifier → classifier, with frozen MiniLM text embeddings as training targets.
+Proxy-Purifier and knowledge-compression loss for text-attributed graphs, with a Cora training pipeline.
 
 ## Run
 
@@ -29,15 +29,18 @@ The full experiment ran on a Tesla T4 on November 5, 2026: **55 tests passed**, 
 | `knowledge_compression_loss/` | Instance alignment and diagonal-Gaussian KL loss |
 
 ```python
-from train_cora import run
-from embed_cora import generate
-from train_distillation import train_experiment, load_inference
+import torch
+from proxy_purifier import ProxyPurifier
+from knowledge_compression_loss import KnowledgeCompressionLoss
 
-run_dir = run(device="auto")
-generate(run_dir, "data/cora_text.jsonl", "data/text_metadata.json", device="auto")
-results = train_experiment(run_dir, device="auto")
-model = load_inference(results / "full" / "checkpoint.pt", device="auto")
+model = ProxyPurifier(graph_dim=64, text_dim=384)
+loss_fn = KnowledgeCompressionLoss(lambda_kl=1e-3)
+z, teacher = torch.randn(8, 64), torch.randn(8, 384)
+loss = loss_fn(model(z), teacher.detach())
+loss.backward()
 ```
+
+For saved Cora tensors, pass `index=train_mask` to restrict alignment to training nodes.
 
 ## Protocol
 
