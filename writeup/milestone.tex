@@ -1,0 +1,140 @@
+\documentclass{article}
+
+% NeurIPS 2022 style file (neurips_2022.sty) must sit next to this file.
+% [preprint] keeps author names visible and avoids the "anonymous" requirement.
+% Hand-written \bibitem entries have no author-year labels, so make natbib numeric.
+\PassOptionsToPackage{numbers,sort&compress}{natbib}
+\usepackage[preprint]{neurips_2022}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{listings}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape\color{gray},
+  columns=fullflexible,
+  keepspaces=true,
+  frame=single,
+  framerule=0.3pt,
+  xleftmargin=2pt,
+  xrightmargin=2pt,
+  aboveskip=2pt,
+  belowskip=0pt
+}
+
+\newcommand{\proxy}{\hat{\mathbf{p}}}
+
+\title{Distilling LLM Knowledge into GNNs for Text-Attributed Graphs:\\
+Project Milestone}
+
+\author{%
+  Kevin Lee \And Daniel Suh \And Jyothi Venugopal \\ 
+  \normalfont CS224W Fall 2026, Project Mode 3 (Implementation of cutting-edge research)
+}
+
+\begin{document}
+\emergencystretch=3em
+
+\maketitle
+
+\noindent We are implementing \emph{Compressing LLM Knowledge into Graph Representations for Text-attributed Graphs Learning} (Chen et al., ACL 2026) \cite{chen2026} as a PyG-style module. This milestone summarizes the state of the \texttt{main} branch of our repository (\texttt{cs224w-proxy-purifier}) as of November 6, 2026: the code (Section~1) and a draft of the report (Section~2).
+
+\section{Code}
+
+\paragraph{Algorithm implementation (work in progress).}
+The core method and a complete Cora pipeline are merged on \texttt{main}; the remaining scope is listed at the end of this section.
+\begin{itemize}\setlength\itemsep{0pt}\setlength\topsep{0pt}
+  \item \textbf{\texttt{ProxyPurifier}} (\path{proxy_purifier/}): the proxy (one linear layer) and the residual purifier (Linear $\to$ ReLU $\to$ Dropout $\to$ Linear, hidden size 512, dropout 0.1) with a learnable per-feature residual scale. The forward pass takes only graph embeddings, never text.
+  \item \textbf{\texttt{KnowledgeCompressionLoss}} (\path{knowledge_compression_loss/}): the stage-1 objective, i.e.\ a per-node squared-error alignment term plus the closed-form diagonal-Gaussian KL term, with an \texttt{index} argument (indices or boolean mask) to restrict the alignment set $A$ to training nodes, and \texttt{lambda\_kl=0} to recover the instance-only ablation.
+  \item \textbf{Cora pipeline.} \path{gnn.py} (two-layer GCN encoder/classifier, freezing utilities, device and CUDA probes), \path{train_cora.py} (baseline GCN, frozen embedding export), \path{prepare_cora_text.py} and \path{embed_cora.py} (raw text and frozen teacher embeddings), and \path{train_distillation.py} (stage~1 alignment, stage~2 linear head, teacher-free reload). \path{cora_experiments.ipynb} reproduces the full experiment on a Colab T4 GPU.
+  \item \textbf{Tests} (\path{tests/}). The suite covers the module (equation check, zero residual scale recovers the proxy, input validation), the loss (matches \texttt{torch.distributions.kl\_divergence}, known univariate value, gradient check, weighted-sum and mask behavior), module--loss integration, and the pipeline: frozen parameters stay unchanged, held-out teacher vectors and test labels never influence fitting or selection, mismatched artifacts are rejected, and a checkpoint reloads without the teacher with identical logits. All 55 tests passed on the T4 run.
+\end{itemize}
+
+\paragraph{Differences from the proposal.} (1)~The modules currently live in standalone top-level packages rather than under \texttt{torch\_geometric.contrib}; moving them is mechanical and is scheduled for the PyG integration step. (2)~The loss is a single \texttt{KnowledgeCompressionLoss} module with the KL term as a method (\texttt{kl\_loss}) rather than a separate \texttt{gaussian\_kl} function. (3)~Only a GCN encoder is wired into the pipeline so far; GraphSAGE, GAT and GIN are not yet run. (4)~The teacher is the pinned sentence encoder all-MiniLM-L6-v2 (mean pooling, L2-normalized, 256-token limit, 384 dimensions), the substitution anticipated in our proposal, since the paper's Vicuna variant is underspecified.
+
+\paragraph{PyG API documentation.}
+Both classes follow PyG's docstring conventions: a one-paragraph summary with a link to the paper, the equations in a \texttt{.. math::} block, an \texttt{Arguments:} section with types and defaults (citing the paper's appendix values where used), a \texttt{Returns:} section with tensor shapes, and a runnable doctest-style \texttt{Example:}. The public interface is:
+\begin{lstlisting}
+from proxy_purifier import ProxyPurifier
+from knowledge_compression_loss import KnowledgeCompressionLoss
+
+# ProxyPurifier(graph_dim, text_dim, hidden_dim=512, dropout=0.1, residual_scale_init=1.0)
+# KnowledgeCompressionLoss(lambda_kl=1e-3, eps=1e-6)
+model   = ProxyPurifier(graph_dim=64, text_dim=384)
+loss_fn = KnowledgeCompressionLoss(lambda_kl=1e-3)
+z, t = gnn_embeddings, teacher_embeddings            # [N, 64], [N, 384]
+loss = loss_fn(model(z), t.detach(), index=train_mask)     # stage 1 (teacher used only here)
+total, inst, kl = loss_fn(model(z), t, index=train_mask, return_parts=True)
+\end{lstlisting}
+The README documents installation, the command-line entry points (\path{run_cora.py}, \path{train_distillation.py}), the experimental protocol, data provenance (\path{data/text_metadata.json}) and how to run the test suite.
+
+\paragraph{Remaining work.} Run Citeseer and PubMed (and WikiCS and ogbn-arxiv if compute allows); add the GraphSAGE, GAT and GIN encoders; multiple seeds with variance; the paper's other baselines for latency comparison; relocate the modules under \texttt{contrib}, add the PyG-style example script, and write the accompanying blog post.
+
+\section{Report draft}
+
+\paragraph{Problem description and motivation (rehash from proposal)}
+Many graphs carry text on each node (for example, a citation network where each paper has an abstract), and predicting a node's label works best when a model uses both the links and the words. The strongest contemporary approaches call a large language model (LLM) on every node's text. That is slow and expensive to deploy, and whatever the LLM ``knows'' about a node is used once and then discarded. Existing PyG-adjacent approaches such as GLEM \cite{zhao2023} and G-Retriever \cite{he2024} keep a language model in the loop; we found no PyG module that distills text knowledge in during training and then deploys without any LLM, which is the gap this project fills.
+
+\paragraph{Paper summary (recap from proposal)}
+Chen et al.\ \cite{chen2026} use the LLM only \emph{during training}. Its text embedding $\mathbf{t}_i\in\mathbb{R}^{d_t}$ for node $i$ is an answer key for what a good node representation looks like, in the spirit of feature-space distillation \cite{hinton2015}. A frozen GNN produces $\mathbf{z}_i\in\mathbb{R}^{d_z}$, and two light modules map it into the LLM's space:
+\begin{equation}
+  \proxy_i = W\mathbf{z}_i + b,
+  \qquad
+  \mathbf{p}_i = \proxy_i + \mathbf{s}\odot h_\psi\big([\mathbf{z}_i;\proxy_i]\big).
+\end{equation}
+Stage~1 minimizes
+\begin{equation}
+  \mathcal{L}_{\text{align}}=\frac{1}{|A|}\sum_{i\in A}\|\mathbf{p}_i-\mathbf{t}_i\|_2^2+\lambda_{\text{KL}}\, D_{\text{KL}}\big(\mathcal{N}(\boldsymbol\mu_p,\boldsymbol\sigma_p^2)\,\|\,\mathcal{N}(\boldsymbol\mu_t,\boldsymbol\sigma_t^2)\big),
+\end{equation}
+where the first term matches each node to its own text embedding and the second makes the overall spread of the $\mathbf{p}$'s resemble that of the $\mathbf{t}$'s using diagonal Gaussians fit to each set. Stage~2 freezes everything and trains a small classifier on $\mathbf{p}_i$. Inference is GNN $\to$ proxy $\to$ purifier $\to$ head with no LLM. The authors report latency close to a plain GNN versus hundreds to thousands of milliseconds for LLM-based baselines, roughly 3 Macro-F1 points above the strongest GNN--LLM baseline on five benchmarks, and greater robustness to feature noise and edge deletion. The novelty over classic distillation plus moment matching is the residual purifier and the Gaussian KL term.
+
+\paragraph{Implementation explanation}
+% rewrite following - AI generated summary
+% \emph{Data.} We use Cora with the public Planetoid split (140 train, 500 validation, 1{,}000 test nodes). Raw titles and abstracts come from the TAPE release and are aligned to PyG's node order by binary feature signatures refined with neighbor signatures and a full edge comparison; 25 of 2{,}708 rows are ambiguous, but all candidates for those rows have identical text, so the alignment is unaffected. Teacher embeddings are computed once, offline, and stored as a $2708\times384$ tensor.
+
+% \emph{Training protocol.} A two-layer GCN ($d_z=64$) is trained jointly with a linear head on the public split and selected by validation loss, then frozen. Stage~1 trains the proxy and purifier for 200 epochs using \emph{training-node} teacher vectors only (the alignment set is unspecified in the paper; using all nodes would leak test-node text, so we default to training nodes, and a test checks that held-out teacher vectors never influence a fit). Stage~2 freezes the representation and trains a fresh linear head for up to 300 epochs, selected by validation loss. We compare four variants of the representation fed to the head: the raw GCN embedding (linear probe), proxy only, purifier with the instance loss only, and the full model with instance plus KL loss. Inference reloads from a self-contained checkpoint without the teacher; the reload reproduces logits exactly (maximum absolute difference 0, no prediction changes).
+
+% \emph{Implementation choices.} The instance term sums squared error over feature dimensions and averages over nodes, which differs from PyTorch's element-averaged \texttt{mse\_loss}; the KL uses population variances plus $\epsilon=10^{-6}$ in the direction $D_{\text{KL}}(\mathcal{N}_p\|\mathcal{N}_t)$; the residual scale is initialized to 1, which is our implementation choice.
+
+\emph{Preliminary results.} Table~\ref{tab:cora} gives test results from one seed on a Tesla T4. Latency is the median time for a full-graph forward pass over all 2{,}708 nodes (GCN $\to$ representation $\to$ head), excluding teacher generation and file I/O.
+\begin{table}[h]
+  \caption{Cora, public split, single seed (preliminary).}
+  \label{tab:cora}
+  \centering
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    Representation fed to head & Accuracy (\%) & Macro-F1 & Latency (ms) \\
+    \midrule
+    GCN embedding (linear probe) & 78.60 & 0.7741 & 2.94 \\
+    Proxy only                   & 79.80 & 0.7867 & 3.14 \\
+    Proxy + purifier (instance)  & 80.60 & 0.7967 & 3.73 \\
+    Proxy + purifier (instance + KL) & 80.50 & 0.7938 & 3.54 \\
+    \midrule
+    Jointly trained GCN (reference) & 80.50 & 0.7942 & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+% rewrite following - AI interpretation of lab work
+% Adding the proxy and purifier lifts the frozen-GCN linear probe by 1.2 to 2.0 accuracy points at a cost of under 1\,ms, and the full model matches the jointly trained GCN. These results should be read cautiously: they come from a single seed, every classifier head selected the last allowed epoch (so the head budget is not yet saturated), and with 1{,}000 test nodes a difference of one point is about ten nodes. In particular the KL term does not yet show a benefit over the instance loss alone, in contrast to the paper's ablations. Next steps are multiple seeds, longer head training, and the other datasets and encoders listed in Section~1.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{chen2026} R.~Chen, D.~Shen, D.~Zhang, K.~Huang, L.~Meng, B.~Wang. Compressing LLM knowledge into graph representations for text-attributed graphs learning. \emph{ACL 2026 (Long Papers)}, pp.\ 30303--30318. \url{https://aclanthology.org/2026.acl-long.1398/}
+\bibitem{zhao2023} J.~Zhao, M.~Qu, C.~Li, H.~Yan, Q.~Liu, R.~Li, X.~Xie, J.~Tang. Learning on large-scale text-attributed graphs via variational inference (GLEM). \emph{ICLR 2023}.
+\bibitem{he2024} X.~He, Y.~Tian, Y.~Sun, N.~V.~Chawla, T.~Laurent, Y.~LeCun, X.~Bresson, B.~Hooi. G-Retriever: Retrieval-augmented generation for textual graph understanding and question answering. \emph{NeurIPS 2024}.
+\bibitem{hinton2015} G.~Hinton, O.~Vinyals, J.~Dean. Distilling the knowledge in a neural network. \emph{arXiv:1503.02531}, 2015.
+\end{thebibliography}
+
+\end{document}
