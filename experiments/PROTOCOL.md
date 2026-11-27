@@ -27,6 +27,7 @@ RelBench is outside this run; we do not reproduce teammate results here.
 The teacher is `sentence-transformers/all-MiniLM-L6-v2`, revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`.
 This is an adaptation with a sentence encoder, not a reproduction of the paper's Vicuna teacher.
 Both datasets receive fresh teacher vectors, with row and source checks.
+The pilot and study share these newly generated, fixed teacher vectors; neither uses the November 22 teacher cache.
 Cora uses the verified title and abstract mapping in this repository.
 WikiCS uses each title and the first 300 article words, with tokenizer truncation at 256 tokens.
 Class fields do not enter the teacher text.
@@ -55,6 +56,9 @@ Purifier variants share their initial parameters. Separate seed offsets control 
 
 A seed-100 pilot checks execution and runtime before the study.
 The pilot receives no test evaluation and contributes no reported study result.
+The pilot uses four CPU threads. The study uses one thread per process, with six separate training slices.
+A timing check favored this setup for total throughput; it does not change the model or selection rules.
+Final inference timings run sequentially after all training finishes.
 No additional search or cap extension occurs after study test scores become available.
 The report lists any remaining cap hits as budget limits.
 

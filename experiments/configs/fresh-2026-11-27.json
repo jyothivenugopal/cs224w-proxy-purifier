@@ -49,7 +49,7 @@
     "sage"
   ],
   "device": "cpu",
-  "cpu_threads": 4,
+  "cpu_threads": 1,
   "selection": "group_mean_validation_loss",
   "backbone": {
     "hidden_dim": 64,
