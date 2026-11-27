@@ -26,7 +26,7 @@ RelBench is outside this run; we do not reproduce teammate results here.
 ## Teacher and data
 
 The teacher is `sentence-transformers/all-MiniLM-L6-v2`, revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`.
-This is an adaptation with a sentence encoder, not a reproduction of the paper's Vicuna teacher.
+This adapts the method with a sentence encoder. The [paper](https://aclanthology.org/2026.acl-long.1398.pdf) uses Vicuna, so this is not a full replication.
 Both datasets receive fresh teacher vectors, with row and source checks.
 The pilot and study share these newly generated, fixed teacher vectors; neither uses the November 22 teacher cache.
 Cora uses the verified title and abstract mapping in this repository.
@@ -50,6 +50,7 @@ The larger limit addresses the earlier 1,500-epoch budget concern without claimi
 WikiCS stopping masks select epochs; validation masks select learning rates.
 Cora uses its validation mask for both, which is a limitation.
 One learning rate per dataset, architecture, and variant minimizes mean validation cross-entropy across all configured jobs.
+Each variant selects its own rate, so comparisons include that tuning choice.
 Exact ties choose the lower rate. All candidate checkpoints remain available.
 Matched variants share the same trained backbone.
 Shape-matched heads start from the same parameters for every candidate rate.
@@ -90,7 +91,7 @@ Both returned responses, but the wrapper rejected their runtime labels as ambigu
 Reconciliation did not run. These responses do not establish verified model identities or cross-model agreement.
 Independent review and tests checked the useful suggestions: mask roles, frozen selection, seed pairing, cap flags, and compact evidence.
 We retained global validation selection and added an intermediate learning rate.
-We chose a fixed 6,000-epoch head budget before training, rather than an outcome-driven extension.
+We fixed the head budget at 6,000 epochs before training.
 
 ## Reproduction
 

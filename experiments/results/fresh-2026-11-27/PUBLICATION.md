@@ -1,0 +1,11 @@
+# Published benchmark evidence
+
+Read [RESULTS.md](RESULTS.md) for the measured results.
+
+This folder contains compact integer predictions for every model and node. Labels, all four split masks, and row indices appear once per dataset and split. The compact audit recomputes test and validation scores with NumPy.
+
+Run `python export_benchmark.py --verify experiments/results/<run-id>` from the repository root. This checks every exported file and recomputes each score.
+
+The original result and training records retain relative paths and hashes for raw evidence. Raw checkpoints, full logits, teacher tensors, graph tensors, and complete curves remain local. They are not included or downloadable from this PR. The compact archive cannot rerun model inference or audit calibration.
+
+`training_evidence.json.gz` includes all candidate metadata and sampled curves. Each curve retains up to 51 evenly spaced rows and the selected best epoch. `source_snapshot.json.gz` stores the exact source files named in the run manifest. `raw_artifacts.json` lists verified hashes and sizes of the original artifacts. `export_manifest.json` hashes every published artifact except itself, and carries its own content hash.

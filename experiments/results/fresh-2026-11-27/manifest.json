@@ -1,0 +1,1381 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-11-27T14:06:33.124161+00:00",
+  "config": {
+    "datasets": {
+      "cora": {
+        "splits": [
+          0
+        ],
+        "seeds": [
+          101,
+          102,
+          103,
+          104,
+          105
+        ]
+      },
+      "wikics": {
+        "splits": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "seeds": [
+          101,
+          102,
+          103,
+          104,
+          105
+        ]
+      }
+    },
+    "architectures": [
+      "gcn",
+      "sage"
+    ],
+    "device": "cpu",
+    "cpu_threads": 1,
+    "selection": "group_mean_validation_loss",
+    "backbone": {
+      "hidden_dim": 64,
+      "embedding_dim": 64,
+      "dropout": 0.5,
+      "learning_rate": 0.01,
+      "weight_decay": 0.0005,
+      "max_epochs": 500,
+      "patience": 100
+    },
+    "alignment": {
+      "epochs": 200,
+      "learning_rate": 0.0001,
+      "weight_decay": 0.0005,
+      "lambda_kl": 0.001,
+      "hidden_dim": 512,
+      "dropout": 0.1
+    },
+    "head": {
+      "lrs": [
+        0.0005,
+        0.002,
+        0.01
+      ],
+      "epochs": 6000,
+      "patience": 150,
+      "weight_decay": 0.0005
+    },
+    "latency": {
+      "warmup": 3,
+      "repeats": 10
+    }
+  },
+  "config_sha256": "d78e821983de381382e00cef5d253523d18ef0281dab498d14ce28410e944c34",
+  "source": {
+    "git_commit": "40c2393c5040001068ba90f6bc399ac9a15fd463",
+    "file_sha256": {
+      "run_benchmark.py": "2636efdb4e5fd9f236d41d3201e146b4e58698b29016a45e2761380a83553d57",
+      "benchmark_models.py": "4bb8806f14152e63a8476498266e5fbb500968b98e39991f6029667b38a4b083",
+      "benchmark_data.py": "ab9cb2ef9af0606c9f5a2a2cfb3399f5ea610f4bf0f0384065f5f96afbf12b92",
+      "gnn.py": "70e1c0b004c9c2eb4d55a2fed1fbfe3b89c0d4e58c3eeb36b57ec99f9deb55ef",
+      "train_cora.py": "660ff81e03ea62a32c1e235b6fe85a86af5862f06a365861ca196c67422bf810",
+      "train_distillation.py": "da8a8e071a476668c6ee168b8ff6b23ca73caa8444a404034f499e78b02002e4",
+      "embed_cora.py": "58609e0c69df094ca1a6a1a88f8298b0d2e93cc01c72401194a4d0dd86053d3d",
+      "proxy_purifier/__init__.py": "16a30dbea37d3db432f1974bfe5992b5398971388847a0c58bfd19637a61cad7",
+      "knowledge_compression_loss/__init__.py": "96fa4a864f74b708ab20cd59a7d131ac0d54c48af2f6193d8102188fab597ae2",
+      "proxy_purifier/proxy_purifier.py": "d35cd958599c5792b671a5bb0dd052d4c36a26c47e7eab520f431493ad4a1eaf",
+      "knowledge_compression_loss/knowledge_compression_loss.py": "a39760925850db448bd2091296ae7712552b08fea5fa8f9dff23973047ac398c"
+    },
+    "source_sha256": "3ff803644e73597aa5b831be8a23d6ae82d589c18d17cd1558df4c3fe1bb3cb3"
+  },
+  "runtime": {
+    "python": "3.13.5",
+    "platform": "Darwin",
+    "machine": "arm64",
+    "torch": "2.15.0",
+    "torch_geometric": "2.8.1",
+    "numpy": "2.5.5",
+    "device": "cpu",
+    "cpu_threads": 1
+  },
+  "command": "python run_benchmark.py --config <protocol.json> --output <run-dir> --data-dir <data-dir> --phase train",
+  "planned_jobs": [
+    {
+      "dataset": "cora",
+      "architecture": "gcn",
+      "split": 0,
+      "seed": 101
+    },
+    {
+      "dataset": "cora",
+      "architecture": "gcn",
+      "split": 0,
+      "seed": 102
+    },
+    {
+      "dataset": "cora",
+      "architecture": "gcn",
+      "split": 0,
+      "seed": 103
+    },
+    {
+      "dataset": "cora",
+      "architecture": "gcn",
+      "split": 0,
+      "seed": 104
+    },
+    {
+      "dataset": "cora",
+      "architecture": "gcn",
+      "split": 0,
+      "seed": 105
+    },
+    {
+      "dataset": "cora",
+      "architecture": "sage",
+      "split": 0,
+      "seed": 101
+    },
+    {
+      "dataset": "cora",
+      "architecture": "sage",
+      "split": 0,
+      "seed": 102
+    },
+    {
+      "dataset": "cora",
+      "architecture": "sage",
+      "split": 0,
+      "seed": 103
+    },
+    {
+      "dataset": "cora",
+      "architecture": "sage",
+      "split": 0,
+      "seed": 104
+    },
+    {
+      "dataset": "cora",
+      "architecture": "sage",
+      "split": 0,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 0,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 0,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 0,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 0,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 0,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 1,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 1,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 1,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 1,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 1,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 2,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 2,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 2,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 2,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 2,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 3,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 3,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 3,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 3,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 3,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 4,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 4,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 4,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 4,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 4,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 5,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 5,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 5,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 5,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 5,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 6,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 6,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 6,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 6,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 6,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 7,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 7,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 7,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 7,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 7,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 8,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 8,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 8,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 8,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 8,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 9,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 9,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 9,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 9,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 9,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 10,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 10,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 10,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 10,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 10,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 11,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 11,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 11,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 11,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 11,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 12,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 12,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 12,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 12,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 12,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 13,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 13,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 13,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 13,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 13,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 14,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 14,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 14,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 14,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 14,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 15,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 15,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 15,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 15,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 15,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 16,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 16,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 16,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 16,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 16,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 17,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 17,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 17,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 17,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 17,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 18,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 18,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 18,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 18,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 18,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 19,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 19,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 19,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 19,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "gcn",
+      "split": 19,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 0,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 0,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 0,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 0,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 0,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 1,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 1,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 1,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 1,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 1,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 2,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 2,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 2,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 2,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 2,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 3,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 3,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 3,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 3,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 3,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 4,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 4,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 4,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 4,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 4,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 5,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 5,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 5,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 5,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 5,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 6,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 6,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 6,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 6,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 6,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 7,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 7,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 7,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 7,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 7,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 8,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 8,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 8,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 8,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 8,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 9,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 9,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 9,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 9,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 9,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 10,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 10,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 10,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 10,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 10,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 11,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 11,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 11,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 11,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 11,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 12,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 12,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 12,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 12,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 12,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 13,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 13,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 13,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 13,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 13,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 14,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 14,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 14,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 14,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 14,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 15,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 15,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 15,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 15,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 15,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 16,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 16,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 16,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 16,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 16,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 17,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 17,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 17,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 17,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 17,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 18,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 18,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 18,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 18,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 18,
+      "seed": 105
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 19,
+      "seed": 101
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 19,
+      "seed": 102
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 19,
+      "seed": 103
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 19,
+      "seed": 104
+    },
+    {
+      "dataset": "wikics",
+      "architecture": "sage",
+      "split": 19,
+      "seed": 105
+    }
+  ],
+  "test_policy": "No test metrics in train/select; evaluate after frozen selection."
+}

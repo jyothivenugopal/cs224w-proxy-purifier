@@ -1,0 +1,263 @@
+{
+  "schema_version": 1,
+  "audited_at_utc": "2026-11-27T15:31:18.945270+00:00",
+  "status": "passed",
+  "scope": "Validation-only independent audit. Test and evaluation outputs were not read.",
+  "method": "Python standard library; planned-grid reconstruction and math.fsum arithmetic. The project selector was neither imported nor called.",
+  "inputs": {
+    "config_sha256": "d78e821983de381382e00cef5d253523d18ef0281dab498d14ce28410e944c34",
+    "selection_sha256": "cebb49f22ed5bdd5496ac537b454143eb0490b7c04d0a3858f44145b841fc7a4",
+    "frozen_selection_sha256": "cebb49f22ed5bdd5496ac537b454143eb0490b7c04d0a3858f44145b841fc7a4",
+    "training_record_hashes_checked": 210,
+    "training_record_hashes_matched": 210
+  },
+  "grid": {
+    "expected_training_jobs": 210,
+    "observed_training_jobs": 210,
+    "missing_jobs": [],
+    "extra_jobs": [],
+    "jobs_per_dataset_architecture": {
+      "cora/gcn": 5,
+      "cora/sage": 5,
+      "wikics/gcn": 100,
+      "wikics/sage": 100
+    },
+    "head_variants_per_job": 4,
+    "candidate_learning_rates": [
+      0.0005,
+      0.002,
+      0.01
+    ],
+    "candidate_head_fits": 2520,
+    "selection_groups": 16,
+    "selected_heads": 840
+  },
+  "selection": {
+    "all_choices_match": true,
+    "mean_comparison_absolute_tolerance": 1e-14,
+    "maximum_mean_absolute_difference": 0,
+    "exact_minimum_tie_groups": 0,
+    "lower_lr_tie_rule_verified_by_source_ast": true,
+    "tie_rule_evidence": "lambda candidate: (candidate['mean_validation_loss'], candidate['learning_rate'])",
+    "choices": {
+      "cora/gcn/full": {
+        "learning_rate": 0.002,
+        "selected_index": 1,
+        "n_jobs": 5,
+        "candidate_mean_validation_losses": [
+          0.7556617975234985,
+          0.7549524545669556,
+          0.7549578428268433
+        ],
+        "selected_reached_epoch_cap": 1,
+        "selected_best_epoch_at_cap": 0
+      },
+      "cora/gcn/probe": {
+        "learning_rate": 0.01,
+        "selected_index": 2,
+        "n_jobs": 5,
+        "candidate_mean_validation_losses": [
+          0.7286627888679504,
+          0.7287798047065734,
+          0.7278783321380615
+        ],
+        "selected_reached_epoch_cap": 0,
+        "selected_best_epoch_at_cap": 0
+      },
+      "cora/gcn/proxy": {
+        "learning_rate": 0.01,
+        "selected_index": 2,
+        "n_jobs": 5,
+        "candidate_mean_validation_losses": [
+          0.7258783459663392,
+          0.7256542205810547,
+          0.7198886156082154
+        ],
+        "selected_reached_epoch_cap": 0,
+        "selected_best_epoch_at_cap": 0
+      },
+      "cora/gcn/purifier": {
+        "learning_rate": 0.002,
+        "selected_index": 1,
+        "n_jobs": 5,
+        "candidate_mean_validation_losses": [
+          0.744455361366272,
+          0.7424670934677124,
+          0.742467212677002
+        ],
+        "selected_reached_epoch_cap": 1,
+        "selected_best_epoch_at_cap": 0
+      },
+      "cora/sage/full": {
+        "learning_rate": 0.01,
+        "selected_index": 2,
+        "n_jobs": 5,
+        "candidate_mean_validation_losses": [
+          0.7869809389114379,
+          0.783567476272583,
+          0.7835447788238525
+        ],
+        "selected_reached_epoch_cap": 0,
+        "selected_best_epoch_at_cap": 0
+      },
+      "cora/sage/probe": {
+        "learning_rate": 0.01,
+        "selected_index": 2,
+        "n_jobs": 5,
+        "candidate_mean_validation_losses": [
+          0.7523391127586365,
+          0.7521811842918396,
+          0.7483658194541931
+        ],
+        "selected_reached_epoch_cap": 0,
+        "selected_best_epoch_at_cap": 0
+      },
+      "cora/sage/proxy": {
+        "learning_rate": 0.01,
+        "selected_index": 2,
+        "n_jobs": 5,
+        "candidate_mean_validation_losses": [
+          0.7355928540229797,
+          0.7357395410537719,
+          0.7313036799430848
+        ],
+        "selected_reached_epoch_cap": 0,
+        "selected_best_epoch_at_cap": 0
+      },
+      "cora/sage/purifier": {
+        "learning_rate": 0.01,
+        "selected_index": 2,
+        "n_jobs": 5,
+        "candidate_mean_validation_losses": [
+          0.8278781652450562,
+          0.8266899585723877,
+          0.8266819596290589
+        ],
+        "selected_reached_epoch_cap": 0,
+        "selected_best_epoch_at_cap": 0
+      },
+      "wikics/gcn/full": {
+        "learning_rate": 0.002,
+        "selected_index": 1,
+        "n_jobs": 100,
+        "candidate_mean_validation_losses": [
+          0.7191553276777267,
+          0.7181564033031463,
+          0.7181743478775025
+        ],
+        "selected_reached_epoch_cap": 47,
+        "selected_best_epoch_at_cap": 17
+      },
+      "wikics/gcn/probe": {
+        "learning_rate": 0.0005,
+        "selected_index": 0,
+        "n_jobs": 100,
+        "candidate_mean_validation_losses": [
+          0.6988429635763168,
+          0.6991315877437592,
+          0.7045447367429734
+        ],
+        "selected_reached_epoch_cap": 0,
+        "selected_best_epoch_at_cap": 0
+      },
+      "wikics/gcn/proxy": {
+        "learning_rate": 0.0005,
+        "selected_index": 0,
+        "n_jobs": 100,
+        "candidate_mean_validation_losses": [
+          0.6914798188209533,
+          0.6919120222330093,
+          0.6967703342437744
+        ],
+        "selected_reached_epoch_cap": 0,
+        "selected_best_epoch_at_cap": 0
+      },
+      "wikics/gcn/purifier": {
+        "learning_rate": 0.01,
+        "selected_index": 2,
+        "n_jobs": 100,
+        "candidate_mean_validation_losses": [
+          0.7476482176780701,
+          0.7463044857978821,
+          0.746303584575653
+        ],
+        "selected_reached_epoch_cap": 0,
+        "selected_best_epoch_at_cap": 0
+      },
+      "wikics/sage/full": {
+        "learning_rate": 0.0005,
+        "selected_index": 0,
+        "n_jobs": 100,
+        "candidate_mean_validation_losses": [
+          0.7169530564546585,
+          0.7170406240224838,
+          0.7218927663564682
+        ],
+        "selected_reached_epoch_cap": 0,
+        "selected_best_epoch_at_cap": 0
+      },
+      "wikics/sage/probe": {
+        "learning_rate": 0.0005,
+        "selected_index": 0,
+        "n_jobs": 100,
+        "candidate_mean_validation_losses": [
+          0.6727949088811874,
+          0.6743226891756058,
+          0.6974046891927719
+        ],
+        "selected_reached_epoch_cap": 0,
+        "selected_best_epoch_at_cap": 0
+      },
+      "wikics/sage/proxy": {
+        "learning_rate": 0.0005,
+        "selected_index": 0,
+        "n_jobs": 100,
+        "candidate_mean_validation_losses": [
+          0.6582047522068024,
+          0.6592008978128433,
+          0.6759413033723831
+        ],
+        "selected_reached_epoch_cap": 0,
+        "selected_best_epoch_at_cap": 0
+      },
+      "wikics/sage/purifier": {
+        "learning_rate": 0.002,
+        "selected_index": 1,
+        "n_jobs": 100,
+        "candidate_mean_validation_losses": [
+          0.7404626381397247,
+          0.7401310861110687,
+          0.7401380681991577
+        ],
+        "selected_reached_epoch_cap": 23,
+        "selected_best_epoch_at_cap": 3
+      }
+    }
+  },
+  "epoch_caps": {
+    "head_epoch_cap": 6000,
+    "selected_heads_reached_cap": 72,
+    "selected_heads_best_epoch_at_cap": 20,
+    "backbone_epoch_cap": 500,
+    "backbones_reached_cap": 0,
+    "backbones_best_epoch_at_cap": 0,
+    "epoch_ranges_and_flags_checked": 2730,
+    "interpretation": "Reaching the cap is a budget limit flag; it does not establish convergence."
+  },
+  "initialization": {
+    "full_no_kl_representation_pairs_matched": 210,
+    "expected_representation_pairs": 210,
+    "head_groups_matched_across_learning_rates": 840,
+    "expected_head_lr_groups": 840,
+    "shape_matched_head_groups": 420,
+    "shape_matched_groups_with_multiple_variants": 210,
+    "evidence": "Stored initial state hashes; tensor states were not reloaded for this audit."
+  },
+  "recovery_evidence_review": {
+    "source_sha256": "dc87d96da1ef9c5ea3d9cd67675a44a02c4f267d523c5ef22c23fae60e39741b",
+    "exact_backbone_matches_reported": 1,
+    "unavailable_interrupted_backbones_reported": 4,
+    "limitation": "Reviewed prior recovery report; this audit did not repeat tensor hashing."
+  },
+  "failures": []
+}

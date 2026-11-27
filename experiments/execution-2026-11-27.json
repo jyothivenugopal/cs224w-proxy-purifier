@@ -17,5 +17,11 @@
     "mismatches": 0
   },
   "selection_exit_code": 0,
-  "test_evaluation_started": false
+  "test_evaluation_started": true,
+  "evaluation_started_at_utc": "2026-11-27T15:29:11.585856+00:00",
+  "evaluation_completed_at_utc": "2026-11-27T15:49:52.560774+00:00",
+  "evaluation_exit_code": 0,
+  "completed_model_evaluations": 1050,
+  "selection_freeze_commit": "8d279d6be3d0cd382f20412f12ed4755942b3cc1",
+  "results_sha256": "e3654b73bfda6ae7a4b9088cf58e32e8174b65f5a976802d5e20a42f81002fb8"
 }

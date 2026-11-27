@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "dataset": "wikics",
+  "graph_sha256": "7bb3cd7f560171e9f2457ccbd9d0dd8a16e7b232042d3c8c411c15b7dfd2b178",
+  "splits_sha256": "1374a7f5742b7964ed281599f4ad05d7e60b3d160d4defde45e1685e0f1003e9",
+  "texts_sha256": "2a6a7a4adbd7bb5b740c5cb4b98e6b1c1f20343bd29203ee7a6fc719d30b7827",
+  "row_ids_sha256": "7183ff27402bcd3d8c6cdb566104392854369a3d3aa923350042fc37e22c8ec4",
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "embedding_shape": [
+    11701,
+    384
+  ],
+  "embeddings_sha256": "1488e9653b6fc070c7caac25a7c99520bd424c7f6c86587b3f7b961928c5ae5b",
+  "artifact_sha256": "be8cc81ddd15ca74317639d37095880121b0167e6da5718d6d0b0616db0ba269",
+  "graph_artifact_sha256": "3be6a602e3b9c9a59f3035dfc5ce276f61bf25b822ab44624b41a0f569a4d6d9",
+  "input_recipe": "strip(title + newline + first 300 article tokens); tokenizer truncates at 256 tokens",
+  "labels_in_teacher_text": false,
+  "pooling": "attention-mask mean",
+  "normalization": "L2",
+  "max_tokens": 256,
+  "fresh_generation": true,
+  "generated_at_utc": "2026-11-27T14:03:21.603919+00:00",
+  "generation_seconds": 141.10884829099996,
+  "device": "cpu",
+  "batch_size": 64,
+  "sample_reload_rows": [
+    0,
+    5850,
+    11700
+  ],
+  "versions": {
+    "python": "3.13.5",
+    "torch": "2.15.0",
+    "transformers": "4.57.1"
+  },
+  "data_provenance": {
+    "dataset": "wikics",
+    "node_count": 11701,
+    "feature_count": 300,
+    "directed_edge_entries": 431726,
+    "graph_sha256": "7bb3cd7f560171e9f2457ccbd9d0dd8a16e7b232042d3c8c411c15b7dfd2b178",
+    "splits_sha256": "1374a7f5742b7964ed281599f4ad05d7e60b3d160d4defde45e1685e0f1003e9",
+    "texts_sha256": "2a6a7a4adbd7bb5b740c5cb4b98e6b1c1f20343bd29203ee7a6fc719d30b7827",
+    "row_ids_sha256": "7183ff27402bcd3d8c6cdb566104392854369a3d3aa923350042fc37e22c8ec4",
+    "sources": {
+      "revision": "f5207315d649377f936edb66d7d93f5342f01d81",
+      "data": {
+        "url": "https://raw.githubusercontent.com/pmernyei/wiki-cs-dataset/f5207315d649377f936edb66d7d93f5342f01d81/dataset/data.json",
+        "sha256": "9bf8cb3ef8eeae81b25e6ccbe0ea195600c205d7edf63ce04f2ec8d9c7dcb3d8"
+      },
+      "metadata": {
+        "url": "https://raw.githubusercontent.com/pmernyei/wiki-cs-dataset/f5207315d649377f936edb66d7d93f5342f01d81/dataset/metadata.json",
+        "sha256": "fd9e8ea7b384a72183ca04d03db50d22e78b6f18735df494acb570098969fd2f"
+      },
+      "graph_processing": "PyG WikiCS equivalent; to_undirected=True, no feature normalization",
+      "row_mapping": "all page IDs unique; every directed outlink and class agrees with raw data"
+    },
+    "teacher_input_recipe": "strip(title + newline + first 300 article tokens); tokenizer truncates at 256 tokens",
+    "labels_in_teacher_text": false,
+    "stopping_mask_role": "checkpoint epoch selection",
+    "validation_mask_role": "classifier learning-rate selection",
+    "stopping_reuses_validation": false
+  },
+  "manifest_sha256": "343110c9a0e56bda9766c41167435236132859a2374c1ca9c940299edbc01ad0"
+}

@@ -7,10 +7,14 @@ import statistics
 from pathlib import Path
 
 VARIANTS = ("joint", "probe", "proxy", "purifier", "full")
+DATASET_NAMES = {"cora": "Cora", "wikics": "WikiCS"}
 LABELS = {
     "joint": "Joint backbone", "probe": "Frozen backbone + fresh head",
     "proxy": "Proxy only", "purifier": "Purifier without KL", "full": "Full model",
 }
+# Float32 F1 divides and averages up to ten classes; its conservative error
+# bound is below 1e-6. Accuracy needs one rounded division; counts are exact.
+METRIC_TOLERANCES = {"accuracy": 1e-7, "macro_f1": 1e-6, "n_nodes": 0}
 
 
 def mean_sd(values):
@@ -59,11 +63,12 @@ def verify_predictions(root, results):
             recomputed = {"accuracy": float(np.mean(truth == pred)), "macro_f1": float(f1),
                           "n_nodes": int(mask.sum())}
             for metric, value in recomputed.items():
-                if not math.isfinite(record["test"][metric]) or abs(record["test"][metric]-value) > 1e-7:
+                if (not math.isfinite(record["test"][metric]) or
+                        abs(record["test"][metric]-value) > METRIC_TOLERANCES[metric]):
                     raise ValueError(f"Metric mismatch: {path.name} / {metric}")
             checked.append({"predictions_path": record["predictions_path"], "sha256": digest,
                             "metrics": recomputed})
-    return {"status": "passed", "records_checked": len(checked), "metric_tolerance": 1e-7,
+    return {"status": "passed", "records_checked": len(checked), "metric_tolerances": METRIC_TOLERANCES,
             "method": "Independent NumPy confusion matrices from hashed per-node logits and labels",
             "records": checked}
 
@@ -139,7 +144,7 @@ def report_markdown(summary):
     lines = ["# Fresh Cora and WikiCS results", "", summary["uncertainty"], "",
              "Accuracy uses percent. Paired differences use percentage points. Macro-F1 uses the 0–1 scale.", ""]
     for group in summary["groups"].values():
-        lines.extend([f"## {group['dataset'].title()} / {group['architecture'].upper()}", "",
+        lines.extend([f"## {DATASET_NAMES[group['dataset']]} / {group['architecture'].upper()}", "",
                       f"{len(group['seeds'])} seeds × {len(group['splits'])} splits per variant.", "",
                       "| Model | Accuracy, mean ± SD | Macro-F1, mean ± SD | Head rate | Selected epoch at limit | Training reached limit | Mean of run medians, ms |",
                       "|---|---:|---:|---:|---:|---:|---:|"])
@@ -184,7 +189,7 @@ def plot_summary(summary, output):
             ax.errorbar(mean, index, xerr=error, fmt="o", color=color, capsize=3)
         ax.set_yticks(range(len(labels)), labels[::-1])
         ax.set_xlim(max(0, min(m-e for m,e in zip(means, errors))-5), min(100, max(m+e for m,e in zip(means, errors))+3))
-        ax.set_title(f"{group['dataset'].title()} · {group['architecture'].upper()}", loc="left", fontweight="bold")
+        ax.set_title(f"{DATASET_NAMES[group['dataset']]} · {group['architecture'].upper()}", loc="left", fontweight="bold")
         ax.set_xlabel("Test accuracy (%) · mean ± seed SD")
         ax.spines[["top", "right"]].set_visible(False)
         paired = axes[row, 1]

@@ -19,7 +19,9 @@ MASKS = ("train_mask", "stopping_mask", "val_mask", "test_mask")
 SHARED = ("labels", "node_index", *MASKS)
 COPIED = ("config.json", "manifest.json", "selection.json", "results.json",
           "summary.json", "RESULTS.md", "results.png", "prediction_audit.json")
-TOLERANCE = 1e-7
+# Allow bounded float32 F1 division/reduction error for at most ten classes.
+# Accuracy has one rounded division; node counts must match exactly.
+METRIC_TOLERANCES = {"accuracy": 1e-7, "macro_f1": 1e-6, "n_nodes": 0}
 
 
 def sha256(path):
@@ -114,7 +116,7 @@ def score(predictions, labels, mask, classes):
 
 
 def check_metrics(actual, expected):
-    if any(not np.isfinite(expected[name]) or abs(value - expected[name]) > TOLERANCE
+    if any(not np.isfinite(expected[name]) or abs(value - expected[name]) > METRIC_TOLERANCES[name]
            for name, value in actual.items()):
         raise ValueError("Published metric differs from per-node predictions")
 
@@ -153,7 +155,7 @@ def audit_compact(root):
             checked.append({"record": key, **metrics})
         if set(archive.files) != expected_arrays or set(index["splits"]) != set(shared_cache):
             raise ValueError("Unexpected or missing compact arrays")
-    return {"status": "passed", "records_checked": len(checked), "metric_tolerance": TOLERANCE,
+    return {"status": "passed", "records_checked": len(checked), "metric_tolerances": METRIC_TOLERANCES,
             "method": "NumPy confusion matrices from compact integer predictions and shared labels/masks; no training code, Torch, or logits.",
             "records": checked}
 

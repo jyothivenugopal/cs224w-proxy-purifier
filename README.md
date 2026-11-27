@@ -15,7 +15,7 @@ python train_distillation.py --run-dir runs/<embedding-run> --device auto
 
 For Colab, download this branch's ZIP and upload `cora_experiments.ipynb`. Select **Runtime → Change runtime type → T4 GPU**, then run all cells and upload the ZIP when prompted. Both notebooks require CUDA in Colab and check a GCN forward/backward pass before training; local runs use the available device. `Cora.ipynb` retains the Steps 1–2 experiment.
 
-The full experiment ran on a Tesla T4 on November 5, 2026: **55 tests passed**, including CUDA checkpoint portability. `cora_experiments.ipynb` contains that run's results and three plots. The download includes runtime details, checkpoints, embeddings, metrics, plots, and test output.
+The November 5, 2026 experiment ran on a Tesla T4: **55 tests passed**, including CUDA checkpoint portability. `cora_experiments.ipynb` contains that run's results and three plots. The download includes runtime details, checkpoints, embeddings, metrics, plots, and test output.
 
 ## Paired Cora and WikiCS benchmark
 
@@ -23,6 +23,46 @@ The [paired benchmark protocol](experiments/PROTOCOL.md) compares five variants 
 WikiCS covers all 20 official splits with separate stopping and validation masks.
 Training, learning-rate selection, and final test scoring run as separate phases.
 The protocol includes commands for fresh teacher generation, training, selection, and evaluation.
+
+### November 27 results
+
+The fresh CPU study completed 210 backbone fits and 1,050 model evaluations.
+The full model improved mean Cora accuracy over the frozen probe, but fell below it on WikiCS for both backbones.
+These results show mixed gains under the declared MiniLM and training budgets.
+
+| Dataset | Backbone | Frozen probe accuracy | Full accuracy | Full minus probe, points |
+|---|---|---:|---:|---:|
+| Cora | GCN | 79.62 ± 0.67 | 80.40 ± 1.36 | +0.78 ± 1.00 |
+| Cora | GraphSAGE | 78.40 ± 1.30 | 79.08 ± 0.84 | +0.68 ± 1.95 |
+| WikiCS | GCN | 78.80 ± 0.08 | 78.55 ± 0.08 | −0.26 ± 0.08 |
+| WikiCS | GraphSAGE | 78.77 ± 0.06 | 78.20 ± 0.15 | −0.58 ± 0.16 |
+
+Accuracy uses percent. Each entry shows the mean and sample SD across five seed means.
+WikiCS first averages its 20 splits within each seed. The splits share a graph and test nodes; no significance claim follows.
+
+The full model exceeded the no-KL variant in all four group means.
+Only two of five Cora seeds favored full over no-KL for each backbone; all five WikiCS seed means favored full.
+Each variant selects its own rate, so these comparisons include that tuning choice.
+The full model and proxy tied at 80.40% on Cora GCN; the proxy scored slightly higher on Cora GraphSAGE.
+Full inference also took longer than the frozen probe in all four groups on this CPU.
+
+Seventy-two of 840 selected heads reached 6,000 epochs, and 20 chose that final epoch.
+The study does not establish full convergence. MiniLM replaces the paper's teacher; RelBench was not rerun.
+
+Read the [full results](experiments/results/fresh-2026-11-27/RESULTS.md),
+[figure](experiments/results/fresh-2026-11-27/results.png), and
+[published evidence guide](experiments/results/fresh-2026-11-27/PUBLICATION.md).
+Independent checks verified all predictions and all 1,216 compared summary fields.
+All selected models reloaded with zero logit drift and zero prediction changes.
+
+```sh
+python export_benchmark.py --verify experiments/results/fresh-2026-11-27
+```
+
+The command checks the published files and recomputes test and validation accuracy and macro-F1 with NumPy.
+Full checkpoints and logits remain local; the PR includes their hashes and compact predictions.
+
+### Benchmark modules
 
 | File | Purpose |
 |---|---|
@@ -33,7 +73,10 @@ The protocol includes commands for fresh teacher generation, training, selection
 | `export_benchmark.py` | Publish compact evidence and verify it with NumPy |
 
 The [environment record](experiments/environment-2026-11-27.json) lists the CPU and package versions.
-The [validation record](experiments/validation-2026-11-27.json) records 112 passing tests and four CUDA skips.
+The [validation record](experiments/validation-2026-11-27.json) records 113 passing tests and four CUDA skips.
+The [selection audit](experiments/selection-audit-2026-11-27.json) checks all 16 selected rates before test scoring.
+The [result audit](experiments/results-audit-2026-11-27.json) independently checks the final matrix and summary.
+The [precision audit](experiments/score-precision-2026-11-27.json) explains the float32 allowance used when checking macro-F1.
 
 ## Modules
 

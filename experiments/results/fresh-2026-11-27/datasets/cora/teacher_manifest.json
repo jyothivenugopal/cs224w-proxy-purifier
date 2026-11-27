@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "dataset": "cora",
+  "graph_sha256": "6d68e1e377a1ed2fc1971ef25b427a5e4546202064c4d87e27112b255e662893",
+  "splits_sha256": "f29c67e8677ac73585c21f78a53e7095306a2cf02721d773525495fb0840d227",
+  "texts_sha256": "3e2c26569aed81c1dbe404588d79881c78d2f3b58ec2d463f1073db2db161232",
+  "row_ids_sha256": "e7f37787f276b0c95098f3d8cf51bf5876210e095638a567ec16bd6ff5c435ee",
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "embedding_shape": [
+    2708,
+    384
+  ],
+  "embeddings_sha256": "f5bb9cc9f3fa0c800c0a3e46b3abfc30c289b9ebe8d487fadb3540475444b055",
+  "artifact_sha256": "df8cb860895943f5adc936f9dcef98a6881abf1ff1890754eafe2e1c6103dff6",
+  "graph_artifact_sha256": "2d859bfbe67c31a61800559c9a3fe7a8f469027b9edbca7e81e8b6f6c139c3ed",
+  "input_recipe": "strip(title + newline + abstract); tokenizer truncates at 256 tokens",
+  "labels_in_teacher_text": false,
+  "pooling": "attention-mask mean",
+  "normalization": "L2",
+  "max_tokens": 256,
+  "fresh_generation": true,
+  "generated_at_utc": "2026-11-27T14:00:58.577582+00:00",
+  "generation_seconds": 26.66439041700005,
+  "device": "cpu",
+  "batch_size": 64,
+  "sample_reload_rows": [
+    0,
+    1354,
+    2707
+  ],
+  "versions": {
+    "python": "3.13.5",
+    "torch": "2.15.0",
+    "transformers": "4.57.1"
+  },
+  "data_provenance": {
+    "dataset": "cora",
+    "node_count": 2708,
+    "feature_count": 1433,
+    "directed_edge_entries": 10556,
+    "graph_sha256": "6d68e1e377a1ed2fc1971ef25b427a5e4546202064c4d87e27112b255e662893",
+    "splits_sha256": "f29c67e8677ac73585c21f78a53e7095306a2cf02721d773525495fb0840d227",
+    "texts_sha256": "3e2c26569aed81c1dbe404588d79881c78d2f3b58ec2d463f1073db2db161232",
+    "row_ids_sha256": "e7f37787f276b0c95098f3d8cf51bf5876210e095638a567ec16bd6ff5c435ee",
+    "sources": {
+      "text_sha256": "5fe2485297dc319279116c206683a38f99c92588d0c491f866d82292c70581ab",
+      "alignment_metadata_sha256": "2e1f7afe1e1b3add4aadf5322ecbb2d26eadae224d7e99c8c21ec1f0fd38e2f0",
+      "mapping_method": "Binary feature signatures refined twice with neighbor-signature multisets; exact normalized-feature and full-edge comparison; all permutations within remaining groups verified as graph automorphisms; identical title/abstract across every remaining candidate.",
+      "original_sources": {
+        "archive_url": "https://drive.google.com/file/d/1hxE0OPR7VLEHesr48WisynuoNMhXJbpl/view",
+        "archive_sha256": "4449b98350598f1e5ed1726923410adf116a6ac3c8fd5dcea40e67ad296869fa",
+        "archive_bytes": 783113240,
+        "loader_reference": "https://github.com/XiaoxinHe/TAPE/blob/main/core/data_utils/load_cora.py",
+        "graph_pt_sha256": "cbc7a3fd445b6f5cf54fc33ba553b07d3a6515aa77751cc4e68fde8fe4561860",
+        "files_sha256": {
+          "cora.content": "b8ebed0fd45e53995abafd1b70cf6a9fcc8f86abc5826d69b97fe6ca46e9c8ee",
+          "cora.cites": "ec1a372391b7f0f60a6aff0084e8abd8f19f0faa7e1f2441a41c492042d5945e",
+          "mccallum/cora/papers": "364b92fc9fc1c1669329d5dcdc1da3c144108e0975f1fd7607a86d5b8f578c20"
+        }
+      }
+    },
+    "teacher_input_recipe": "strip(title + newline + abstract); tokenizer truncates at 256 tokens",
+    "labels_in_teacher_text": false,
+    "stopping_mask_role": "checkpoint epoch selection",
+    "validation_mask_role": "classifier learning-rate selection",
+    "stopping_reuses_validation": true
+  },
+  "manifest_sha256": "9e512079b36d49308bc094349d126d7163a87e27a65abd86d98ec322198771f9"
+}
