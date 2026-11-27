@@ -18,6 +18,7 @@ Each of the 210 fresh backbones supports five paired variants:
 - Full proxy-purifier with KL, with a fresh classifier.
 
 The primary comparisons are full minus frozen probe and full minus purifier without KL.
+Test accuracy is the primary metric. Macro-F1 is secondary.
 Full minus joint, full minus proxy, and proxy minus frozen probe provide context.
 This yields 1,050 final model evaluations.
 RelBench is outside this run; we do not reproduce teammate results here.
@@ -56,7 +57,7 @@ Purifier variants share their initial parameters. Separate seed offsets control 
 
 A seed-100 pilot checks execution and runtime before the study.
 The pilot receives no test evaluation and contributes no reported study result.
-The pilot uses four CPU threads. The study uses one thread per process, with six separate training slices.
+Teacher generation and the pilot use four CPU threads. Study training uses one thread per process, with six separate training slices.
 A timing check favored this setup for total throughput; it does not change the model or selection rules.
 Final inference timings run sequentially after all training finishes.
 No additional search or cap extension occurs after study test scores become available.
@@ -68,7 +69,7 @@ Training writes no test scores. Selection freezes the configuration and hashes o
 Evaluation verifies those records, reloads selected models, and saves predictions and logits.
 Each checkpoint contains the graph model, representation, and classifier; inference needs no text teacher.
 An independent NumPy check recomputes accuracy and macro-F1 from saved predictions.
-The published archive contains compact predictions and enough masks and labels to recompute every table.
+The published archive contains compact predictions, masks, and labels to recompute accuracy and macro-F1.
 Full checkpoints, teacher vectors, and logits remain in the local run folder, with hashes in the published evidence.
 
 WikiCS results first average splits within each seed, then report the mean and sample standard deviation across five seed means.
@@ -98,8 +99,20 @@ Set `DATA_DIR` to the graph data folder and `TEXT_DIR` to the repository's `data
 The data loader verifies source identities before training.
 
 ```sh
+python - "$DATA_DIR" "$TEXT_DIR" <<'PY'
+import sys
+from pathlib import Path
+from run_benchmark import initialize_run, prepare_inputs, read_json
+from train_cora import setup
+
+config = read_json(Path("experiments/configs/fresh-2026-11-27.json"))
+output = Path("runs/fresh-2026-11-27")
+initialize_run(output, config)
+setup({"seed": 0, "cpu_threads": 4}, "cpu")
+prepare_inputs(output, config, Path(sys.argv[1]), Path(sys.argv[2]), resume=False)
+PY
 python run_benchmark.py --config experiments/configs/fresh-2026-11-27.json \
-  --output runs/fresh-2026-11-27 --data-dir "$DATA_DIR" --text-root "$TEXT_DIR" --phase train
+  --output runs/fresh-2026-11-27 --data-dir "$DATA_DIR" --text-root "$TEXT_DIR" --phase train --resume
 python run_benchmark.py --config experiments/configs/fresh-2026-11-27.json \
   --output runs/fresh-2026-11-27 --data-dir "$DATA_DIR" --text-root "$TEXT_DIR" --phase select
 python run_benchmark.py --config experiments/configs/fresh-2026-11-27.json \

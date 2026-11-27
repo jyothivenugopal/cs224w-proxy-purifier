@@ -1,0 +1,21 @@
+{
+  "training_started_at_utc": "2026-11-27T14:06:33.124161+00:00",
+  "selection_completed_at_utc": "2026-11-27T15:27:50.401807+00:00",
+  "source_commit": "40c2393c5040001068ba90f6bc399ac9a15fd463",
+  "config_sha256": "d78e821983de381382e00cef5d253523d18ef0281dab498d14ce28410e944c34",
+  "completed_fits": 210,
+  "initial_slices": 6,
+  "initial_clean_exits": 1,
+  "interrupted_slices": 5,
+  "completed_fits_preserved_at_interruption": 170,
+  "remaining_fits_completed_after_resume": 40,
+  "resumed_clean_exits": 5,
+  "partial_attempts_retained_locally": 5,
+  "recovery_backbone_checks": {
+    "exact_tensor_state_matches": 1,
+    "unavailable_before_backbone_save": 4,
+    "mismatches": 0
+  },
+  "selection_exit_code": 0,
+  "test_evaluation_started": false
+}

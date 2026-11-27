@@ -1,0 +1,222 @@
+{
+  "created_at_utc": "2026-11-27T15:27:50.401807+00:00",
+  "selector_exit_code": 0,
+  "training_jobs_verified": 210,
+  "group_counts": {
+    "cora/gcn": 5,
+    "cora/sage": 5,
+    "wikics/gcn": 100,
+    "wikics/sage": 100
+  },
+  "source_commit": "40c2393c5040001068ba90f6bc399ac9a15fd463",
+  "config_sha256": "d78e821983de381382e00cef5d253523d18ef0281dab498d14ce28410e944c34",
+  "selection_sha256": "cebb49f22ed5bdd5496ac537b454143eb0490b7c04d0a3858f44145b841fc7a4",
+  "head_candidates_fitted": 2520,
+  "selected_head_count": 840,
+  "planned_model_evaluations": 1050,
+  "selected_heads": [
+    {
+      "group": "cora/gcn/full",
+      "learning_rate": 0.002,
+      "selected_index": 1,
+      "mean_validation_loss": 0.7549524545669556,
+      "runs": 5,
+      "training_reached_limit": 1,
+      "best_epoch_at_limit": 0,
+      "minimum_best_epoch": 1386,
+      "maximum_best_epoch": 5993
+    },
+    {
+      "group": "cora/gcn/probe",
+      "learning_rate": 0.01,
+      "selected_index": 2,
+      "mean_validation_loss": 0.7278783321380615,
+      "runs": 5,
+      "training_reached_limit": 0,
+      "best_epoch_at_limit": 0,
+      "minimum_best_epoch": 84,
+      "maximum_best_epoch": 116
+    },
+    {
+      "group": "cora/gcn/proxy",
+      "learning_rate": 0.01,
+      "selected_index": 2,
+      "mean_validation_loss": 0.7198886156082154,
+      "runs": 5,
+      "training_reached_limit": 0,
+      "best_epoch_at_limit": 0,
+      "minimum_best_epoch": 27,
+      "maximum_best_epoch": 33
+    },
+    {
+      "group": "cora/gcn/purifier",
+      "learning_rate": 0.002,
+      "selected_index": 1,
+      "mean_validation_loss": 0.7424670934677124,
+      "runs": 5,
+      "training_reached_limit": 1,
+      "best_epoch_at_limit": 0,
+      "minimum_best_epoch": 4562,
+      "maximum_best_epoch": 5978
+    },
+    {
+      "group": "cora/sage/full",
+      "learning_rate": 0.01,
+      "selected_index": 2,
+      "mean_validation_loss": 0.7835447788238525,
+      "runs": 5,
+      "training_reached_limit": 0,
+      "best_epoch_at_limit": 0,
+      "minimum_best_epoch": 1383,
+      "maximum_best_epoch": 3408
+    },
+    {
+      "group": "cora/sage/probe",
+      "learning_rate": 0.01,
+      "selected_index": 2,
+      "mean_validation_loss": 0.7483658194541931,
+      "runs": 5,
+      "training_reached_limit": 0,
+      "best_epoch_at_limit": 0,
+      "minimum_best_epoch": 40,
+      "maximum_best_epoch": 69
+    },
+    {
+      "group": "cora/sage/proxy",
+      "learning_rate": 0.01,
+      "selected_index": 2,
+      "mean_validation_loss": 0.7313036799430848,
+      "runs": 5,
+      "training_reached_limit": 0,
+      "best_epoch_at_limit": 0,
+      "minimum_best_epoch": 16,
+      "maximum_best_epoch": 23
+    },
+    {
+      "group": "cora/sage/purifier",
+      "learning_rate": 0.01,
+      "selected_index": 2,
+      "mean_validation_loss": 0.8266819596290589,
+      "runs": 5,
+      "training_reached_limit": 0,
+      "best_epoch_at_limit": 0,
+      "minimum_best_epoch": 711,
+      "maximum_best_epoch": 2736
+    },
+    {
+      "group": "wikics/gcn/full",
+      "learning_rate": 0.002,
+      "selected_index": 1,
+      "mean_validation_loss": 0.7181564033031463,
+      "runs": 100,
+      "training_reached_limit": 47,
+      "best_epoch_at_limit": 17,
+      "minimum_best_epoch": 922,
+      "maximum_best_epoch": 6000
+    },
+    {
+      "group": "wikics/gcn/probe",
+      "learning_rate": 0.0005,
+      "selected_index": 0,
+      "mean_validation_loss": 0.6988429635763168,
+      "runs": 100,
+      "training_reached_limit": 0,
+      "best_epoch_at_limit": 0,
+      "minimum_best_epoch": 988,
+      "maximum_best_epoch": 1775
+    },
+    {
+      "group": "wikics/gcn/proxy",
+      "learning_rate": 0.0005,
+      "selected_index": 0,
+      "mean_validation_loss": 0.6914798188209533,
+      "runs": 100,
+      "training_reached_limit": 0,
+      "best_epoch_at_limit": 0,
+      "minimum_best_epoch": 524,
+      "maximum_best_epoch": 954
+    },
+    {
+      "group": "wikics/gcn/purifier",
+      "learning_rate": 0.01,
+      "selected_index": 2,
+      "mean_validation_loss": 0.746303584575653,
+      "runs": 100,
+      "training_reached_limit": 0,
+      "best_epoch_at_limit": 0,
+      "minimum_best_epoch": 889,
+      "maximum_best_epoch": 3000
+    },
+    {
+      "group": "wikics/sage/full",
+      "learning_rate": 0.0005,
+      "selected_index": 0,
+      "mean_validation_loss": 0.7169530564546585,
+      "runs": 100,
+      "training_reached_limit": 0,
+      "best_epoch_at_limit": 0,
+      "minimum_best_epoch": 1273,
+      "maximum_best_epoch": 2320
+    },
+    {
+      "group": "wikics/sage/probe",
+      "learning_rate": 0.0005,
+      "selected_index": 0,
+      "mean_validation_loss": 0.6727949088811874,
+      "runs": 100,
+      "training_reached_limit": 0,
+      "best_epoch_at_limit": 0,
+      "minimum_best_epoch": 622,
+      "maximum_best_epoch": 1029
+    },
+    {
+      "group": "wikics/sage/proxy",
+      "learning_rate": 0.0005,
+      "selected_index": 0,
+      "mean_validation_loss": 0.6582047522068024,
+      "runs": 100,
+      "training_reached_limit": 0,
+      "best_epoch_at_limit": 0,
+      "minimum_best_epoch": 289,
+      "maximum_best_epoch": 523
+    },
+    {
+      "group": "wikics/sage/purifier",
+      "learning_rate": 0.002,
+      "selected_index": 1,
+      "mean_validation_loss": 0.7401310861110687,
+      "runs": 100,
+      "training_reached_limit": 23,
+      "best_epoch_at_limit": 3,
+      "minimum_best_epoch": 836,
+      "maximum_best_epoch": 6000
+    }
+  ],
+  "backbones": [
+    {
+      "group": "cora/gcn",
+      "runs": 5,
+      "training_reached_limit": 0,
+      "best_epoch_at_limit": 0
+    },
+    {
+      "group": "cora/sage",
+      "runs": 5,
+      "training_reached_limit": 0,
+      "best_epoch_at_limit": 0
+    },
+    {
+      "group": "wikics/gcn",
+      "runs": 100,
+      "training_reached_limit": 0,
+      "best_epoch_at_limit": 0
+    },
+    {
+      "group": "wikics/sage",
+      "runs": 100,
+      "training_reached_limit": 0,
+      "best_epoch_at_limit": 0
+    }
+  ],
+  "test_evaluation_performed": false
+}

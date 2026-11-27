@@ -141,12 +141,13 @@ def report_markdown(summary):
     for group in summary["groups"].values():
         lines.extend([f"## {group['dataset'].title()} / {group['architecture'].upper()}", "",
                       f"{len(group['seeds'])} seeds × {len(group['splits'])} splits per variant.", "",
-                      "| Model | Accuracy, mean ± SD | Macro-F1, mean ± SD | Selected epoch at limit | Training reached limit | Mean of run medians, ms |",
-                      "|---|---:|---:|---:|---:|---:|"])
+                      "| Model | Accuracy, mean ± SD | Macro-F1, mean ± SD | Head rate | Selected epoch at limit | Training reached limit | Mean of run medians, ms |",
+                      "|---|---:|---:|---:|---:|---:|---:|"])
         for name, item in group["variants"].items():
             acc, f1 = item["accuracy_percent"], item["macro_f1"]
+            rates = ", ".join(f"{rate:g}" for rate in item["selected_learning_rates"]) or "—"
             lines.append(f"| {LABELS[name]} | {acc['mean']:.2f} ± {acc['sd']:.2f} | "
-                         f"{f1['mean']:.4f} ± {f1['sd']:.4f} | {item['best_epoch_at_limit']}/{item['runs']} | "
+                         f"{f1['mean']:.4f} ± {f1['sd']:.4f} | {rates} | {item['best_epoch_at_limit']}/{item['runs']} | "
                          f"{item['stopped_at_limit']}/{item['runs']} | {item['latency_ms']['mean']:.3f} |")
         lines.extend(["", "| Paired comparison | Mean ± SD, percentage points |", "|---|---:|"])
         for name, item in group["paired_differences_pp"].items():
@@ -158,6 +159,8 @@ def report_markdown(summary):
                   "Graph features and edges remain transductive. Teacher alignment uses training nodes only.",
                   "Past test results informed the follow-up questions. The new configuration is fixed before this run's test evaluation.",
                   "Reaching an epoch limit remains a budget constraint, even when the best checkpoint precedes that limit.",
+                  "The limit columns describe backbone training for the joint model and classifier training for the other variants.",
+                  "Alignment uses a fixed 200-epoch schedule. This study does not establish optimal alignment settings or full convergence.",
                   "Inference timings cover a warm full-graph forward pass without the teacher, data loading, or preprocessing.",
                   "A linear proxy followed by a linear head adds no linear expressivity. Gains alone do not establish transfer of teacher knowledge.",
                   "Cora uses the same validation mask for epoch and learning-rate selection; WikiCS uses separate official masks.",
