@@ -80,6 +80,7 @@ A linear proxy and linear head add no linear expressivity; gains alone cannot es
 
 The report distinguishes training that reaches its epoch limit from a best checkpoint at that limit.
 CPU latency covers warm, full-graph inference. It excludes teacher generation, loading, and preprocessing.
+Each selected model receives three warm-up passes and ten timed passes. Timing summaries are descriptive, not hardware comparisons.
 
 ## Plan review
 

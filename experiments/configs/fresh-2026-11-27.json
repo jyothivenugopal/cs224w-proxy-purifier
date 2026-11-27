@@ -79,7 +79,7 @@
     "weight_decay": 0.0005
   },
   "latency": {
-    "warmup": 10,
-    "repeats": 40
+    "warmup": 3,
+    "repeats": 10
   }
 }
