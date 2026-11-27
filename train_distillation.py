@@ -175,19 +175,21 @@ def fit_head(head, features, labels, train_mask, val_mask, *, epochs, patience,
              learning_rate, weight_decay):
     """Fit on training labels and select on validation labels; never inspect test rows."""
     features = features.detach()
+    train_features, train_labels = features[train_mask], labels[train_mask]
+    val_features, val_labels = features[val_mask], labels[val_mask]
     optimizer = torch.optim.Adam(head.parameters(), lr=learning_rate, weight_decay=weight_decay)
     history, best_state, best_loss, best_epoch = [], None, math.inf, 0
     for epoch in range(1, epochs + 1):
         head.train()
         optimizer.zero_grad(set_to_none=True)
-        loss = F.cross_entropy(head(features[train_mask]), labels[train_mask])
+        loss = F.cross_entropy(head(train_features), train_labels)
         if not bool(torch.isfinite(loss)):
             raise RuntimeError("Non-finite classifier loss; run aborted.")
         loss.backward()
         optimizer.step()
         head.eval()
         with torch.no_grad():
-            val_loss = F.cross_entropy(head(features[val_mask]), labels[val_mask]).item()
+            val_loss = F.cross_entropy(head(val_features), val_labels).item()
         if not math.isfinite(val_loss):
             raise RuntimeError("Non-finite classifier validation loss; run aborted.")
         history.append({"epoch": epoch, "train_loss": loss.item(), "val_loss": val_loss})

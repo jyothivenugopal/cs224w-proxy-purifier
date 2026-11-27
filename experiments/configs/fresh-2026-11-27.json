@@ -1,0 +1,85 @@
+{
+  "datasets": {
+    "cora": {
+      "splits": [
+        0
+      ],
+      "seeds": [
+        101,
+        102,
+        103,
+        104,
+        105
+      ]
+    },
+    "wikics": {
+      "splits": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "seeds": [
+        101,
+        102,
+        103,
+        104,
+        105
+      ]
+    }
+  },
+  "architectures": [
+    "gcn",
+    "sage"
+  ],
+  "device": "cpu",
+  "cpu_threads": 4,
+  "selection": "group_mean_validation_loss",
+  "backbone": {
+    "hidden_dim": 64,
+    "embedding_dim": 64,
+    "dropout": 0.5,
+    "learning_rate": 0.01,
+    "weight_decay": 0.0005,
+    "max_epochs": 500,
+    "patience": 100
+  },
+  "alignment": {
+    "epochs": 200,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.0005,
+    "lambda_kl": 0.001,
+    "hidden_dim": 512,
+    "dropout": 0.1
+  },
+  "head": {
+    "lrs": [
+      0.0005,
+      0.002,
+      0.01
+    ],
+    "epochs": 6000,
+    "patience": 150,
+    "weight_decay": 0.0005
+  },
+  "latency": {
+    "warmup": 10,
+    "repeats": 40
+  }
+}
