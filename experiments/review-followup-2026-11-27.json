@@ -1,0 +1,53 @@
+{
+  "reviewed_commit": "c2d1f7fe2d5b95f5faf3fff1fad3151024fbe3b5",
+  "scope": "Frozen text brief with code, tests, protocol, result tables, and draft claims. Reviewers did not execute training or verification.",
+  "reviews": {
+    "claude": {
+      "requested_model": "claude-fable-5-2-high",
+      "catalogue_label": "Claude Fable 5.2 1M (NO ZDR)",
+      "reported_model": "Claude Fable 5.2 300K High",
+      "mode": "code",
+      "cursor_version": "2026.11.22-e9042b2",
+      "status": "success",
+      "model_verification": "known_runtime_label",
+      "finished_at": "2026-11-27T16:13:36.059355+00:00"
+    },
+    "gemini": {
+      "requested_model": "gemini-4-carbon-high",
+      "catalogue_label": "Gemini 4 Carbon  High",
+      "reported_model": "Gemini 4 Carbon 300K High",
+      "mode": "code",
+      "cursor_version": "2026.11.22-e9042b2",
+      "status": "success",
+      "model_verification": "known_runtime_label",
+      "finished_at": "2026-11-27T16:15:27.502895+00:00"
+    },
+    "reconcile": {
+      "requested_model": "claude-fable-5-2-high",
+      "catalogue_label": "Claude Fable 5.2 1M (NO ZDR)",
+      "reported_model": "Claude Fable 5.2 300K High",
+      "mode": "code",
+      "cursor_version": "2026.11.22-e9042b2",
+      "status": "success",
+      "model_verification": "known_runtime_label",
+      "finished_at": "2026-11-27T16:18:35.605845+00:00"
+    }
+  },
+  "provenance_limit": "Exact requested CLI IDs and version-specific runtime labels were checked. Backend identity, context capacity, and retention policy were not independently verified.",
+  "applied_changes": [
+    "State that the full model has no consistent advantage over simpler controls under these MiniLM budgets.",
+    "Report seed variation, proxy parity, differing WikiCS head rates, and concentrated epoch-cap hits.",
+    "Verify selection, training-record hashes, source snapshots, summaries, and report text within the published archive.",
+    "Compress large JSON files losslessly; retain V1 support and compare every evidence payload.",
+    "Correct the evaluation status observation timestamp label; the launch timestamp is unavailable."
+  ],
+  "measured_results_changed": false,
+  "training_rerun": false,
+  "raw_checkpoints_rescored": false,
+  "evidence_checks": {
+    "tests_passed": 156,
+    "cuda_tests_skipped": 4,
+    "preserved_payloads": 16,
+    "saved_prediction_sets_verified": 1050
+  }
+}

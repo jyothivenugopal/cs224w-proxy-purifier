@@ -27,8 +27,9 @@ The protocol includes commands for fresh teacher generation, training, selection
 ### November 27 results
 
 The fresh CPU study completed 210 backbone fits and 1,050 model evaluations.
-The full model improved mean Cora accuracy over the frozen probe, but fell below it on WikiCS for both backbones.
-These results show mixed gains under the declared MiniLM and training budgets.
+These MiniLM runs show no consistent advantage for the full model over simpler controls under the declared training budgets.
+The full model's mean accuracy exceeded the frozen probe on Cora and fell below it on WikiCS.
+The simpler linear proxy matched or exceeded the full model's mean accuracy in all four groups.
 
 | Dataset | Backbone | Frozen probe accuracy | Full accuracy | Full minus probe, points |
 |---|---|---:|---:|---:|
@@ -40,26 +41,34 @@ These results show mixed gains under the declared MiniLM and training budgets.
 Accuracy uses percent. Each entry shows the mean and sample SD across five seed means.
 WikiCS first averages its 20 splits within each seed. The splits share a graph and test nodes; no significance claim follows.
 
-The full model exceeded the no-KL variant in all four group means.
-Only two of five Cora seeds favored full over no-KL for each backbone; all five WikiCS seed means favored full.
-Each variant selects its own rate, so these comparisons include that tuning choice.
 The full model and proxy tied at 80.40% on Cora GCN; the proxy scored slightly higher on Cora GraphSAGE.
+Variation across seeds exceeded the full model's mean Cora gains over the frozen probe.
+On WikiCS, the frozen probe exceeded the full model in all five seed means for both backbones.
 Full inference also took longer than the frozen probe in all four groups on this CPU.
 
+The full model exceeded the no-KL variant in all four group means.
+Only two of five Cora seeds favored full over no-KL for each backbone; all five WikiCS seed means favored full.
+The WikiCS variants selected different head rates, so those comparisons include tuning choices and do not isolate KL.
+
 Seventy-two of 840 selected heads reached 6,000 epochs, and 20 chose that final epoch.
+Most cap hits occurred in WikiCS GCN full (47 of 100) and WikiCS GraphSAGE no-KL (23 of 100).
+Those groups account for all 20 final-epoch selections: 17 and three, respectively.
 The study does not establish full convergence. MiniLM replaces the paper's teacher; RelBench was not rerun.
 
 Read the [full results](experiments/results/fresh-2026-11-27/RESULTS.md),
 [figure](experiments/results/fresh-2026-11-27/results.png), and
 [published evidence guide](experiments/results/fresh-2026-11-27/PUBLICATION.md).
-Independent checks verified all predictions and all 1,216 compared summary fields.
+Independent checks recomputed scores from all 1,050 saved prediction sets and verified 1,216 summary fields.
 All selected models reloaded with zero logit drift and zero prediction changes.
 
 ```sh
 python export_benchmark.py --verify experiments/results/fresh-2026-11-27
 ```
 
-The command checks the published files and recomputes test and validation accuracy and macro-F1 with NumPy.
+The command checks file hashes, source snapshots, all 16 rate choices, and all 2,520 candidate records.
+It recomputes test and validation accuracy and macro-F1 with NumPy, then checks the full summary and report text.
+The 12.39 MB archive compresses five large JSON files; all decoded evidence matches the original export.
+Both archive versions remain readable. The [preservation audit](experiments/publication-preservation-2026-11-27.json) records the byte comparisons.
 Full checkpoints and logits remain local; the PR includes their hashes and compact predictions.
 
 ### Benchmark modules
@@ -70,10 +79,11 @@ Full checkpoints and logits remain local; the PR includes their hashes and compa
 | `benchmark_models.py` | Match GCN and GraphSAGE controls and reload checkpoints |
 | `run_benchmark.py` | Fit the full matrix, freeze validation choices, then score test predictions |
 | `summarize_benchmark.py` | Recompute scores and summarize paired results |
+| `benchmark_evidence_audit.py` | Check published selections, summaries, and report text against saved records |
 | `export_benchmark.py` | Publish compact evidence and verify it with NumPy |
 
 The [environment record](experiments/environment-2026-11-27.json) lists the CPU and package versions.
-The [validation record](experiments/validation-2026-11-27.json) records 113 passing tests and four CUDA skips.
+The [validation record](experiments/validation-2026-11-27.json) records 156 passing tests and four CUDA skips.
 The [selection audit](experiments/selection-audit-2026-11-27.json) checks all 16 selected rates before test scoring.
 The [result audit](experiments/results-audit-2026-11-27.json) independently checks the final matrix and summary.
 The [precision audit](experiments/score-precision-2026-11-27.json) explains the float32 allowance used when checking macro-F1.

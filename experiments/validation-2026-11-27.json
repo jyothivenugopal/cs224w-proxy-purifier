@@ -1,20 +1,21 @@
 {
-  "checked_at_utc": "2026-11-27T15:52:02.758277+00:00",
+  "checked_at_utc": "2026-11-27T16:23:24.479398+00:00",
   "command": "python -m pytest tests -q",
   "exit_code": 0,
-  "passed": 113,
+  "passed": 156,
   "skipped": 4,
   "skipped_scope": "CUDA hardware checks; this study uses CPU",
-  "seconds": 4.98,
+  "seconds": 7.26,
   "warnings": "Existing torch.jit.script and PyG typing deprecation warnings",
-  "reason": "Final suite after a float32 score-audit regression fix; training source and raw results unchanged",
-  "head_commit_at_check": "8d279d6be3d0cd382f20412f12ed4755942b3cc1",
+  "reason": "Final suite for lossless V2 export and semantic evidence audit; training source and measured results unchanged",
+  "head_commit_at_check": "c2d1f7fe2d5b95f5faf3fff1fad3151024fbe3b5",
   "worktree_changes_included": true,
   "source_file_sha256": {
     "benchmark_data.py": "ab9cb2ef9af0606c9f5a2a2cfb3399f5ea610f4bf0f0384065f5f96afbf12b92",
+    "benchmark_evidence_audit.py": "79835faf5768b375c0955770de1db773151e0c13fbeaf5a42c5a42580fa3e965",
     "benchmark_models.py": "4bb8806f14152e63a8476498266e5fbb500968b98e39991f6029667b38a4b083",
     "embed_cora.py": "58609e0c69df094ca1a6a1a88f8298b0d2e93cc01c72401194a4d0dd86053d3d",
-    "export_benchmark.py": "fcb5117c78a0f28ac5ecef4a2c8ba62c15e3a682ad456b322b5a24ca1fa7aa1a",
+    "export_benchmark.py": "feb73a166a48891da63c8e36dad81d8004d88f3c724fd35615d9ad1a8c2fd698",
     "gnn.py": "70e1c0b004c9c2eb4d55a2fed1fbfe3b89c0d4e58c3eeb36b57ec99f9deb55ef",
     "prepare_cora_text.py": "6732d800e10005b9ff41f64aacc7c5f25fe25442b7842bc8e4b23cb993d763ad",
     "run_benchmark.py": "2636efdb4e5fd9f236d41d3201e146b4e58698b29016a45e2761380a83553d57",
@@ -23,7 +24,8 @@
     "tests/__init__.py": "169e5536621103a30a6053304e888e43b2267e8cc5e212ee12b4ebcf7b5b6c55",
     "tests/test_benchmark.py": "9bc7f65ffcf448418d749d45f4b702ed32a65071c73d29cd8606244035312006",
     "tests/test_benchmark_data.py": "156e159facecde11e5c1b16139a80e2f24c53b598e63b9480448812eead4ab6c",
-    "tests/test_benchmark_export.py": "02eadc6b86b9ecd4ca746046937d2a4753089eac90d33fd10292f8acfc50e292",
+    "tests/test_benchmark_evidence_audit.py": "cd4211f070a0a187851662e8ae8895f85c174784e0026007e2301381daac3aa2",
+    "tests/test_benchmark_export.py": "9649385e025cee7f71755f39a1c035454765f3c177bace964bbfa5b510421256",
     "tests/test_benchmark_report.py": "38e966be456b86493e5ccd1c1b07310c8ae345fd83858a8d6102f2a93d53c10d",
     "tests/test_cora_embeddings.py": "47bb22a4ce4b825b6bc4d2b3f93dff5573e2ba95737242b6849fbb98fb5007b7",
     "tests/test_cora_training.py": "4af8a07e3f88f0af96a7179b5cfec17f301d756f7276e99e1d6c59f70d778c21",
@@ -33,7 +35,7 @@
     "train_cora.py": "660ff81e03ea62a32c1e235b6fe85a86af5862f06a365861ca196c67422bf810",
     "train_distillation.py": "da8a8e071a476668c6ee168b8ff6b23ca73caa8444a404034f499e78b02002e4"
   },
-  "raw_log_sha256": "d1053c95a21ef33263b7835472d7c01c5b052bebf0ebb99b0691fe955a4e3bb5",
+  "raw_log_sha256": "7a49af5d766bb1c5bf316526fe6bcb4c9e412b70aceef221a83b57835595ffaa",
   "raw_log_availability": "Local test log; not included because runtime warnings contain machine paths",
   "preceding_checks": [
     {
@@ -84,6 +86,44 @@
           }
         }
       ]
+    },
+    {
+      "checked_at_utc": "2026-11-27T15:52:02.758277+00:00",
+      "command": "python -m pytest tests -q",
+      "exit_code": 0,
+      "passed": 113,
+      "skipped": 4,
+      "skipped_scope": "CUDA hardware checks; this study uses CPU",
+      "seconds": 4.98,
+      "warnings": "Existing torch.jit.script and PyG typing deprecation warnings",
+      "reason": "Final suite after a float32 score-audit regression fix; training source and raw results unchanged",
+      "head_commit_at_check": "8d279d6be3d0cd382f20412f12ed4755942b3cc1",
+      "worktree_changes_included": true,
+      "source_file_sha256": {
+        "benchmark_data.py": "ab9cb2ef9af0606c9f5a2a2cfb3399f5ea610f4bf0f0384065f5f96afbf12b92",
+        "benchmark_models.py": "4bb8806f14152e63a8476498266e5fbb500968b98e39991f6029667b38a4b083",
+        "embed_cora.py": "58609e0c69df094ca1a6a1a88f8298b0d2e93cc01c72401194a4d0dd86053d3d",
+        "export_benchmark.py": "fcb5117c78a0f28ac5ecef4a2c8ba62c15e3a682ad456b322b5a24ca1fa7aa1a",
+        "gnn.py": "70e1c0b004c9c2eb4d55a2fed1fbfe3b89c0d4e58c3eeb36b57ec99f9deb55ef",
+        "prepare_cora_text.py": "6732d800e10005b9ff41f64aacc7c5f25fe25442b7842bc8e4b23cb993d763ad",
+        "run_benchmark.py": "2636efdb4e5fd9f236d41d3201e146b4e58698b29016a45e2761380a83553d57",
+        "run_cora.py": "ba5a695cf33f5d066baa8abc0ce35e26ed152571bd80a3bc5723e74344278496",
+        "summarize_benchmark.py": "fbc8b23a1cb95ca0a0e649002ac39b61a5cb6040ff8b1b62b9f2f7e46f465aae",
+        "tests/__init__.py": "169e5536621103a30a6053304e888e43b2267e8cc5e212ee12b4ebcf7b5b6c55",
+        "tests/test_benchmark.py": "9bc7f65ffcf448418d749d45f4b702ed32a65071c73d29cd8606244035312006",
+        "tests/test_benchmark_data.py": "156e159facecde11e5c1b16139a80e2f24c53b598e63b9480448812eead4ab6c",
+        "tests/test_benchmark_export.py": "02eadc6b86b9ecd4ca746046937d2a4753089eac90d33fd10292f8acfc50e292",
+        "tests/test_benchmark_report.py": "38e966be456b86493e5ccd1c1b07310c8ae345fd83858a8d6102f2a93d53c10d",
+        "tests/test_cora_embeddings.py": "47bb22a4ce4b825b6bc4d2b3f93dff5573e2ba95737242b6849fbb98fb5007b7",
+        "tests/test_cora_training.py": "4af8a07e3f88f0af96a7179b5cfec17f301d756f7276e99e1d6c59f70d778c21",
+        "tests/test_integration.py": "2508a1c1604fbac4c20cd693e774dcec200271d100fd04a2cbfe5a02257c6b2f",
+        "tests/test_knowledge_compression_loss.py": "74d8f5531160799a52471b00ae3e352b84bd3a53e1fc2897f33a9ec47c308832",
+        "tests/test_proxy_purifier.py": "e3561f83ff02ee85f76124c8e3c8b9c1965c2b47290c42fe8d139d84bd966184",
+        "train_cora.py": "660ff81e03ea62a32c1e235b6fe85a86af5862f06a365861ca196c67422bf810",
+        "train_distillation.py": "da8a8e071a476668c6ee168b8ff6b23ca73caa8444a404034f499e78b02002e4"
+      },
+      "raw_log_sha256": "d1053c95a21ef33263b7835472d7c01c5b052bebf0ebb99b0691fe955a4e3bb5",
+      "raw_log_availability": "Local test log; not included because runtime warnings contain machine paths"
     }
   ]
 }

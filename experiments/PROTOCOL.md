@@ -93,6 +93,11 @@ Independent review and tests checked the useful suggestions: mask roles, frozen 
 We retained global validation selection and added an intermediate learning rate.
 We fixed the head budget at 6,000 epochs before training.
 
+A later code and results review used the same requested models after an exact, CLI-version-specific display-name fix.
+Both independent reviews and Claude reconciliation completed on the frozen PR head `c2d1f7f`.
+The follow-up tightened claims about the linear proxy and training limits, and added checks across the published evidence.
+The study's training source, frozen selection, and measured results remain unchanged.
+
 ## Reproduction
 
 Use the recorded package versions in the run manifest and an existing compatible environment.

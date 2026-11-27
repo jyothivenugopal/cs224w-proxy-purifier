@@ -1,4 +1,4 @@
-"""Publish compact benchmark evidence, or audit an export using only NumPy.
+"""Publish compact benchmark evidence and audit saved claims without loading models.
 
 python export_benchmark.py RUN_DIR experiments/results/RUN_ID
 python export_benchmark.py --verify experiments/results/RUN_ID
@@ -6,11 +6,13 @@ python export_benchmark.py --verify experiments/results/RUN_ID
 import argparse
 import gzip
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import re
 import shutil
 import tempfile
+import zlib
 
 import numpy as np
 
@@ -19,6 +21,8 @@ MASKS = ("train_mask", "stopping_mask", "val_mask", "test_mask")
 SHARED = ("labels", "node_index", *MASKS)
 COPIED = ("config.json", "manifest.json", "selection.json", "results.json",
           "summary.json", "RESULTS.md", "results.png", "prediction_audit.json")
+COMPRESSED_JSON = ("results.json", "raw_artifacts.json",
+                   "prediction_audit.json", "compact_audit.json", "compact_index.json")
 # Allow bounded float32 F1 division/reduction error for at most ten classes.
 # Accuracy has one rounded division; node counts must match exactly.
 METRIC_TOLERANCES = {"accuracy": 1e-7, "macro_f1": 1e-6, "n_nodes": 0}
@@ -37,12 +41,32 @@ def json_digest(value, *, ensure_ascii=True):
                                      ensure_ascii=ensure_ascii, allow_nan=False).encode()).hexdigest()
 
 
+def gunzip(data, name):
+    try:
+        return gzip.decompress(data)
+    except (OSError, EOFError, zlib.error) as exc:
+        raise ValueError(f"Invalid gzip evidence: {name}") from exc
+
+
+def read_json_bytes(path):
+    """Read a logical JSON name in either format without choosing between duplicates."""
+    path = Path(path)
+    plain = path.with_suffix("") if path.suffix == ".gz" else path
+    packed = plain.with_name(plain.name + ".gz")
+    if plain.exists() and packed.exists():
+        raise ValueError(f"Ambiguous JSON evidence: {plain.name} and {packed.name}")
+    if packed.exists():
+        return gunzip(packed.read_bytes(), packed.name)
+    return plain.read_bytes()
+
+
 def read_json(path):
-    return json.loads(Path(path).read_text())
+    return json.loads(read_json_bytes(path))
 
 
 def write_json(path, value):
-    Path(path).write_text(json.dumps(value, indent=2, allow_nan=False) + "\n")
+    data = (json.dumps(value, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    Path(path).write_bytes(gzip.compress(data, mtime=0) if Path(path).suffix == ".gz" else data)
 
 
 def portable(value):
@@ -161,23 +185,74 @@ def audit_compact(root):
 
 
 def verify_export(root):
-    """Check every published byte, then recompute validation and test scores."""
+    """Check archived bytes, source, selected models, summaries, reports, and scores."""
     root = Path(root)
     manifest = read_json(root / "export_manifest.json")
     signature = manifest.pop("manifest_sha256")
     if json_digest(manifest) != signature:
         raise ValueError("Export manifest checksum mismatch")
+    if (manifest.get("schema_version"), manifest.get("format")) not in (
+            (1, "cs224w-compact-evidence-v1"), (2, "cs224w-compact-evidence-v2")):
+        raise ValueError("Unsupported export format or schema version")
     actual_files = {path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file()}
+    if any(name.endswith(".json") and name + ".gz" in actual_files for name in actual_files):
+        raise ValueError("Ambiguous JSON evidence: both plain and gzip files exist")
     if actual_files != set(manifest["files"]) | {"export_manifest.json"}:
         raise ValueError("Publication file inventory differs")
     for name, evidence in manifest["files"].items():
         path = within(root, name)
         if path.stat().st_size != evidence["bytes"] or sha256(path) != evidence["sha256"]:
             raise ValueError(f"Publication checksum mismatch: {name}")
+        if manifest["schema_version"] == 2 and name.endswith(".json.gz"):
+            data = gunzip(path.read_bytes(), name)
+            if (len(data) != evidence.get("uncompressed_bytes") or
+                    hashlib.sha256(data).hexdigest() != evidence.get("uncompressed_sha256")):
+                raise ValueError(f"Uncompressed publication checksum mismatch: {name}")
+    run_bytes = read_json_bytes(root / "manifest.json")
+    if hashlib.sha256(run_bytes).hexdigest() != manifest["run_manifest_sha256"]:
+        raise ValueError("Run manifest checksum mismatch")
+    run_manifest = json.loads(run_bytes)
+    verify_source_snapshot(root, run_manifest)
+    config, selection = read_json(root / "config.json"), read_json(root / "selection.json")
+    result_bytes = read_json_bytes(root / "results.json")
+    results, summary = json.loads(result_bytes), read_json(root / "summary.json")
+    config_hash = json_digest(config)
+    if (run_manifest["config"] != config or any(item["config_sha256"] != config_hash
+                                               for item in (run_manifest, selection, results))):
+        raise ValueError("Configuration identity mismatch")
+    if results["selection_sha256"] != hashlib.sha256(read_json_bytes(root / "selection.json")).hexdigest():
+        raise ValueError("Frozen selection checksum mismatch")
+    if summary["results_sha256"] != hashlib.sha256(result_bytes).hexdigest():
+        raise ValueError("Summary results checksum mismatch")
     audit = audit_compact(root)
     if audit != read_json(root / "compact_audit.json"):
         raise ValueError("Stored compact audit differs")
-    return audit
+    # Load only this adjacent analysis helper, including under isolated Python -I.
+    spec = importlib.util.spec_from_file_location(
+        "_benchmark_evidence_audit", Path(__file__).with_name("benchmark_evidence_audit.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    checks = module.audit_analysis(config, selection, results, summary,
+                                   (root / "RESULTS.md").read_text(),
+                                   read_json(root / "training_evidence.json"))
+    return {**audit, "analysis_checks": checks}
+
+
+def verify_source_snapshot(root, run_manifest):
+    """Validate archived source identities without consulting a later checkout."""
+    source = run_manifest["source"]
+    files = source["file_sha256"]
+    if not files or json_digest(files) != source["source_sha256"]:
+        raise ValueError("Source manifest checksum mismatch")
+    snapshots = read_json(Path(root) / "source_snapshot.json")
+    if set(snapshots) != set(files):
+        raise ValueError("Source snapshot file inventory differs from run manifest")
+    for name, expected in files.items():
+        snapshot = snapshots[name]
+        text = snapshot.get("text")
+        if (not isinstance(text, str) or snapshot.get("sha256") != expected or
+                hashlib.sha256(text.encode("utf-8")).hexdigest() != expected):
+            raise ValueError(f"Source snapshot checksum mismatch: {name}")
 
 
 def sample_curve(history, best_epoch=None, points=51):
@@ -275,8 +350,8 @@ def _build_export(source, destination, source_dir):
     expected_jobs = {job_key(row) for row in results["records"]}
     if set(training) != expected_jobs:
         raise ValueError("Training evidence does not cover the result matrix")
-    with gzip.open(destination / "training_evidence.json.gz", "wt") as stream:
-        json.dump(training, stream, separators=(",", ":"), allow_nan=False)
+    (destination / "training_evidence.json.gz").write_bytes(gzip.compress(
+        json.dumps(training, separators=(",", ":"), allow_nan=False).encode("utf-8"), mtime=0))
 
     for name in config["datasets"]:
         dataset_dir = source / "datasets" / name
@@ -312,10 +387,10 @@ def _build_export(source, destination, source_dir):
         path = within(source_dir, name)
         if sha256(path) != expected_hash:
             raise ValueError(f"Source differs from the recorded run: {name}")
-        snapshots[name] = {"sha256": expected_hash, "text": path.read_text()}
+        snapshots[name] = {"sha256": expected_hash, "text": path.read_bytes().decode("utf-8")}
     portable(snapshots)
-    with gzip.open(destination / "source_snapshot.json.gz", "wt") as stream:
-        json.dump(snapshots, stream, separators=(",", ":"))
+    (destination / "source_snapshot.json.gz").write_bytes(gzip.compress(
+        json.dumps(snapshots, separators=(",", ":")).encode("utf-8"), mtime=0))
     write_json(destination / "raw_artifacts.json", {
         "scope": "Paths are relative to the original local run. Every listed hash was checked at export.",
         "availability": "Raw checkpoints, graph tensors, teacher tensors, full logits and full curves remain local. They are not included or downloadable from this PR.",
@@ -327,7 +402,11 @@ def _build_export(source, destination, source_dir):
         "Labels, all four split masks, and row indices appear once per dataset and split. "
         "The compact audit recomputes test and validation scores with NumPy.\n\n"
         "Run `python export_benchmark.py --verify experiments/results/<run-id>` from the repository root. "
-        "This checks every exported file and recomputes each score.\n\n"
+        "This checks every exported file and recomputes each score. "
+        "It also checks validation choices, selected-model metadata, summaries, and the report.\n\n"
+        "Verbose JSON uses lossless gzip in format v2. Decompression restores the original JSON bytes. "
+        "The verifier also accepts format v1 and checks archived source text against the run manifest. "
+        "It does not compare the archive with a later checkout.\n\n"
         "The original result and training records retain relative paths and hashes for raw evidence. "
         "Raw checkpoints, full logits, teacher tensors, graph tensors, and complete curves remain local. "
         "They are not included or downloadable from this PR. "
@@ -335,11 +414,20 @@ def _build_export(source, destination, source_dir):
         "`training_evidence.json.gz` includes all candidate metadata and sampled curves. "
         "Each curve retains up to 51 evenly spaced rows and the selected best epoch. "
         "`source_snapshot.json.gz` stores the exact source files named in the run manifest. "
-        "`raw_artifacts.json` lists verified hashes and sizes of the original artifacts. "
-        "`export_manifest.json` hashes every published artifact except itself, and carries its own content hash.\n")
+        "`raw_artifacts.json.gz` lists verified hashes and sizes of the original artifacts. "
+        "`export_manifest.json` hashes every published artifact except itself, and carries its own content hash. "
+        "For compressed JSON, it records both container and uncompressed hashes and sizes.\n")
+    for name in COMPRESSED_JSON:
+        path = destination / name
+        path.with_name(name + ".gz").write_bytes(gzip.compress(path.read_bytes(), mtime=0))
+        path.unlink()
     exported = {path.relative_to(destination).as_posix(): {"sha256": sha256(path), "bytes": path.stat().st_size}
                 for path in sorted(destination.rglob("*")) if path.is_file()}
-    export_manifest = {"schema_version": 1, "format": "cs224w-compact-evidence-v1",
+    for name, item in exported.items():
+        if name.endswith(".json.gz"):
+            data = gunzip((destination / name).read_bytes(), name)
+            item.update(uncompressed_sha256=hashlib.sha256(data).hexdigest(), uncompressed_bytes=len(data))
+    export_manifest = {"schema_version": 2, "format": "cs224w-compact-evidence-v2",
                        "run_manifest_sha256": sha256(source / "manifest.json"), "files": exported}
     export_manifest["manifest_sha256"] = json_digest(export_manifest)
     write_json(destination / "export_manifest.json", export_manifest)
