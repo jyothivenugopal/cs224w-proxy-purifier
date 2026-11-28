@@ -27,7 +27,7 @@ The protocol includes commands for fresh teacher generation, training, selection
 ### November 27 results
 
 The fresh CPU study completed 210 backbone fits and 1,050 model evaluations.
-These MiniLM runs show no consistent advantage for the full model over simpler controls under the declared training budgets.
+These MiniLM runs show no consistent advantage for the full model over the frozen probe or linear proxy within these training budgets.
 The full model's mean accuracy exceeded the frozen probe on Cora and fell below it on WikiCS.
 The simpler linear proxy matched or exceeded the full model's mean accuracy in all four groups.
 
@@ -58,17 +58,25 @@ The study does not establish full convergence. MiniLM replaces the paper's teach
 Read the [full results](experiments/results/fresh-2026-11-27/RESULTS.md),
 [figure](experiments/results/fresh-2026-11-27/results.png), and
 [published evidence guide](experiments/results/fresh-2026-11-27/PUBLICATION.md).
-Independent checks recomputed scores from all 1,050 saved prediction sets and verified 1,216 summary fields.
-All selected models reloaded with zero logit drift and zero prediction changes.
+Independent checks recomputed scores from all 1,050 saved prediction sets.
+The [original result audit](experiments/results-audit-2026-11-27.json) independently compared 1,216 summary fields and summarizes the stored reload checks.
+The original evaluation recorded zero logit drift and zero prediction changes after reload for all 1,050 models.
 
 ```sh
 python export_benchmark.py --verify experiments/results/fresh-2026-11-27
 ```
 
 The command checks file hashes, source snapshots, all 16 rate choices, and all 2,520 candidate records.
-It recomputes test and validation accuracy and macro-F1 with NumPy, then checks the full summary and report text.
+It recomputes test and validation accuracy and macro-F1 with NumPy, then checks 1,269 summary values and the exact report text.
+The two audit counts differ because they cover different fields.
+
+Use the exporter, `benchmark_evidence_audit.py`, and `summarize_benchmark.py` from the same checked-out commit as the archive.
+The semantic check reuses that commit's summary renderer; later changes to its output can make an unchanged archive fail verification.
+Validation used Python 3.13.5 and NumPy 2.5.5 on macOS; other runtime versions and operating systems remain unverified.
+Only the archived training-source check is independent of the current training checkout.
+
 The 12.39 MB archive compresses five large JSON files; all decoded evidence matches the original export.
-Both archive versions remain readable. The [preservation audit](experiments/publication-preservation-2026-11-27.json) records the byte comparisons.
+Both archive versions remain readable. The [preservation audit](experiments/publication-preservation-2026-11-28.json) records the byte comparisons.
 Full checkpoints and logits remain local; the PR includes their hashes and compact predictions.
 
 ### Benchmark modules
@@ -83,9 +91,10 @@ Full checkpoints and logits remain local; the PR includes their hashes and compa
 | `export_benchmark.py` | Publish compact evidence and verify it with NumPy |
 
 The [environment record](experiments/environment-2026-11-27.json) lists the CPU and package versions.
-The [validation record](experiments/validation-2026-11-27.json) records 156 passing tests and four CUDA skips.
+The [validation record](experiments/validation-2026-11-28.json) records 160 passing tests and four CUDA skips.
 The [selection audit](experiments/selection-audit-2026-11-27.json) checks all 16 selected rates before test scoring.
 The [result audit](experiments/results-audit-2026-11-27.json) independently checks the final matrix and summary.
+The [supporting-evidence audit](experiments/supporting-evidence-audit-2026-11-28.json) checks teacher identities, recorded raw-artifact hashes, prediction metadata, and sampled curves.
 The [precision audit](experiments/score-precision-2026-11-27.json) explains the float32 allowance used when checking macro-F1.
 
 ## Modules

@@ -233,7 +233,7 @@ def verify_export(root):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     checks = module.audit_analysis(config, selection, results, summary,
-                                   (root / "RESULTS.md").read_text(),
+                                   (root / "RESULTS.md").read_text(encoding="utf-8"),
                                    read_json(root / "training_evidence.json"))
     return {**audit, "analysis_checks": checks}
 
@@ -280,7 +280,7 @@ def _build_export(source, destination, source_dir):
         if name.endswith(".json"):
             portable(read_json(path))
         elif name.endswith(".md"):
-            portable(path.read_text())
+            portable(path.read_text(encoding="utf-8"))
         shutil.copyfile(path, destination / name)
     config = read_json(source / "config.json")
     manifest = read_json(source / "manifest.json")
@@ -342,7 +342,7 @@ def _build_export(source, destination, source_dir):
         for name, expected_hash in record["artifact_sha256"].items():
             path = evidence(f"jobs/{key}/{name}", expected_hash)
             if name.endswith(".json.gz"):
-                with gzip.open(path, "rt") as stream:
+                with gzip.open(path, "rt", encoding="utf-8") as stream:
                     history = json.load(stream)
                 portable(history)
                 curves[name] = sample_curve(history, best.get(name))
@@ -395,7 +395,7 @@ def _build_export(source, destination, source_dir):
         "scope": "Paths are relative to the original local run. Every listed hash was checked at export.",
         "availability": "Raw checkpoints, graph tensors, teacher tensors, full logits and full curves remain local. They are not included or downloadable from this PR.",
         "files": raw})
-    (destination / "PUBLICATION.md").write_text(
+    (destination / "PUBLICATION.md").write_bytes((
         "# Published benchmark evidence\n\n"
         "Read [RESULTS.md](RESULTS.md) for the measured results.\n\n"
         "This folder contains compact integer predictions for every model and node. "
@@ -404,9 +404,13 @@ def _build_export(source, destination, source_dir):
         "Run `python export_benchmark.py --verify experiments/results/<run-id>` from the repository root. "
         "This checks every exported file and recomputes each score. "
         "It also checks validation choices, selected-model metadata, summaries, and the report.\n\n"
+        "Use `export_benchmark.py`, `benchmark_evidence_audit.py`, and `summarize_benchmark.py` "
+        "from the same reviewed commit and recorded environment. "
+        "Summary and report checks reuse that commit's renderer. "
+        "Archived training-source checks use only stored source and the run manifest; "
+        "they do not compare the current training checkout.\n\n"
         "Verbose JSON uses lossless gzip in format v2. Decompression restores the original JSON bytes. "
-        "The verifier also accepts format v1 and checks archived source text against the run manifest. "
-        "It does not compare the archive with a later checkout.\n\n"
+        "The verifier also accepts format v1.\n\n"
         "The original result and training records retain relative paths and hashes for raw evidence. "
         "Raw checkpoints, full logits, teacher tensors, graph tensors, and complete curves remain local. "
         "They are not included or downloadable from this PR. "
@@ -416,7 +420,7 @@ def _build_export(source, destination, source_dir):
         "`source_snapshot.json.gz` stores the exact source files named in the run manifest. "
         "`raw_artifacts.json.gz` lists verified hashes and sizes of the original artifacts. "
         "`export_manifest.json` hashes every published artifact except itself, and carries its own content hash. "
-        "For compressed JSON, it records both container and uncompressed hashes and sizes.\n")
+        "For compressed JSON, it records both container and uncompressed hashes and sizes.\n").encode("utf-8"))
     for name in COMPRESSED_JSON:
         path = destination / name
         path.with_name(name + ".gz").write_bytes(gzip.compress(path.read_bytes(), mtime=0))

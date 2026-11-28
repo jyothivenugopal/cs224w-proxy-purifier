@@ -1,0 +1,33 @@
+{
+  "checked_at_utc": "2026-11-28T17:40:12.323652+00:00",
+  "base_commit": "7c93f200e64628f8a22288a2f43fad554002daa6",
+  "status": "passed",
+  "changed_publication_files": [
+    "PUBLICATION.md",
+    "export_manifest.json"
+  ],
+  "unchanged_evidence_payloads": 16,
+  "payload_sha256": {
+    "compact_audit.json.gz": "61936c7f06062bf75bd5d5f08b3dafacecade40e23570eb460471eba5e882be0",
+    "summary.json": "e40faef62976f60dc3281c7e85645233491a4edb6f7f91a2fe87bb284d11c240",
+    "compact_index.json.gz": "05dc772bbeb8c4cdf1d1f922d49059d0522e29044b89c39aea023d4ac698197e",
+    "results.png": "9f9e75c010aac87dcc6eae764da053ab6acb5bcb0c2170710df01806d2408c30",
+    "source_snapshot.json.gz": "eac620be46418ca3017f1d9b4a35933fb6fe267bdd5bf86fc8c022d81ac143b9",
+    "config.json": "216fca6b7867b9e11a120c69de31338cfc8c200869b385ff29a8d69837b70c1e",
+    "predictions.npz": "4607ec883bb4e26a8e094cdeec8add97876de8ba7d7b1ce6580d2d27f9330378",
+    "results.json.gz": "3398c18218c6122c22528ae268f48669b7d559477fede1c28b304ca20c56999a",
+    "raw_artifacts.json.gz": "ca014c8d2f91545cd2389189b082a37543d8a6671269121780b7846cfb0b2c57",
+    "RESULTS.md": "dd75071ca21443919dc6f0d4b4c083a0e3c17455f6d1781222416e566bccec1b",
+    "prediction_audit.json.gz": "f23165404cf64e4d408631d99c70ca84009f994ad64ade81fa7b6e2658146500",
+    "manifest.json": "e43ed5d9779ae80122762b3aa307a9ac33bc880199d268eff19a94e1fc854d5e",
+    "selection.json": "cebb49f22ed5bdd5496ac537b454143eb0490b7c04d0a3858f44145b841fc7a4",
+    "training_evidence.json.gz": "340ee4f81b45a3ccc9972e50f24d632105503ba10af270c4f92178ddeaac8a29",
+    "datasets/cora/teacher_manifest.json": "ee207a45650ce3d659a70561d2c7dff52bfe0ae2ad584420135d02aede378cf7",
+    "datasets/wikics/teacher_manifest.json": "b470027abb0122cf0f57424e0b5262aac177e27f80256a33cc5507e29a18463c"
+  },
+  "previous_export_manifest_sha256": "f19d2e915e5618156c2055072d0cae0f75f4ebbfbbab0f30f66cdef23837796c",
+  "export_manifest_sha256": "9c63d54c9aa66b138ea7e6c69bd58065ae6268c015a27a101daf63b635ccb171",
+  "publication_guide_sha256": "aecd97f09a1d88718d165ff1bb64fd31dd677353fdb5e63dae7900da5df393b6",
+  "total_publication_bytes": 12389362,
+  "preceding_preservation_record": "experiments/publication-preservation-2026-11-27.json"
+}

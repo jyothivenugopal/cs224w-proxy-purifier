@@ -4,8 +4,8 @@
   "run_manifest_sha256": "e43ed5d9779ae80122762b3aa307a9ac33bc880199d268eff19a94e1fc854d5e",
   "files": {
     "PUBLICATION.md": {
-      "sha256": "abc4233de33ecff757a9a1c6bb02da10b67452cc7ff888539431e42713aa5f67",
-      "bytes": 1622
+      "sha256": "aecd97f09a1d88718d165ff1bb64fd31dd677353fdb5e63dae7900da5df393b6",
+      "bytes": 1838
     },
     "RESULTS.md": {
       "sha256": "dd75071ca21443919dc6f0d4b4c083a0e3c17455f6d1781222416e566bccec1b",
@@ -86,5 +86,5 @@
       "uncompressed_bytes": 16946139
     }
   },
-  "manifest_sha256": "117943bdce861fdb7b92fce47d8d0548c203408176b3ab1fa92ccad1e50081d6"
+  "manifest_sha256": "57e32f04c052393fa7df131c47c896c17cd86bc0720ae439a2561217c7428efa"
 }

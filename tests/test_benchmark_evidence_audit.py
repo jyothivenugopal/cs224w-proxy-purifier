@@ -128,7 +128,40 @@ def test_rejects_selection_disagreement_even_after_record_resigning(kind):
         del fixture["training_evidence"]["wikics-gcn-split00-seed43"]
     else:
         fixture["selection"]["training_record_sha256"]["wikics-gcn-split00-seed42"] = "0" * 64
-    with pytest.raises(ValueError):
+    expected_error = {
+        "wrong_choice": "validation-selected index", "wrong_tie": "validation-selected index",
+        "candidate_mean": "selection mean", "candidate_loss": "selection mean",
+        "missing_group": "selection group grid", "missing_training": "training evidence grid",
+        "record_hash": "frozen training record",
+    }[kind]
+    with pytest.raises(ValueError, match=expected_error):
+        audit_analysis(**fixture)
+
+
+@pytest.mark.parametrize("tied", [False, True], ids=["higher-validation-loss", "wrong-tie-break"])
+def test_rejects_wrong_selection_with_consistent_results_and_claims(tied):
+    fixture = make_analysis_fixture(lrs=(.02, .01), tied=tied)
+    audit_analysis(**fixture)
+    choice = fixture["selection"]["selections"]["wikics/gcn/full"]
+    choice["selected_index"] = 1 - choice["selected_index"]
+    choice["learning_rate"] = fixture["config"]["head"]["lrs"][choice["selected_index"]]
+    for row in fixture["results"]["records"]:
+        if row["variant"] != "full":
+            continue
+        record = fixture["training_evidence"][f"wikics-gcn-split00-seed{row['seed']}"]["record"]
+        candidate = record["variants"]["full"]["candidates"][choice["selected_index"]]
+        row.update({key: candidate[key] for key in ("validation_loss", "best_epoch", "epochs_run",
+                                                  "stopped_at_limit", "best_epoch_at_limit")})
+        row["head_lr"] = candidate["learning_rate"]
+        row["backbone_state_sha256"] = record["backbone_state_sha256"]
+    refresh_training_hashes(fixture)
+    selection_bytes = (json.dumps(fixture["selection"], indent=2, allow_nan=False) + "\n").encode()
+    fixture["results"]["selection_sha256"] = hashlib.sha256(selection_bytes).hexdigest()
+    result_bytes = (json.dumps(fixture["results"], indent=2, allow_nan=False) + "\n").encode()
+    fixture["summary"] = summarize(fixture["results"], fixture["config"])
+    fixture["summary"]["results_sha256"] = hashlib.sha256(result_bytes).hexdigest()
+    fixture["report_text"] = report_markdown(fixture["summary"])
+    with pytest.raises(ValueError, match="wikics/gcn/full validation-selected index"):
         audit_analysis(**fixture)
 
 

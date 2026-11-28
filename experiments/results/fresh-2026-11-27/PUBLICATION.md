@@ -6,7 +6,9 @@ This folder contains compact integer predictions for every model and node. Label
 
 Run `python export_benchmark.py --verify experiments/results/<run-id>` from the repository root. This checks every exported file and recomputes each score. It also checks validation choices, selected-model metadata, summaries, and the report.
 
-Verbose JSON uses lossless gzip in format v2. Decompression restores the original JSON bytes. The verifier also accepts format v1 and checks archived source text against the run manifest. It does not compare the archive with a later checkout.
+Use `export_benchmark.py`, `benchmark_evidence_audit.py`, and `summarize_benchmark.py` from the same reviewed commit and recorded environment. Summary and report checks reuse that commit's renderer. Archived training-source checks use only stored source and the run manifest; they do not compare the current training checkout.
+
+Verbose JSON uses lossless gzip in format v2. Decompression restores the original JSON bytes. The verifier also accepts format v1.
 
 The original result and training records retain relative paths and hashes for raw evidence. Raw checkpoints, full logits, teacher tensors, graph tensors, and complete curves remain local. They are not included or downloadable from this PR. The compact archive cannot rerun model inference or audit calibration.
 

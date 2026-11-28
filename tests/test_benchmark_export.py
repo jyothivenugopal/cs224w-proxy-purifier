@@ -2,6 +2,7 @@
 import gzip
 import hashlib
 import json
+from pathlib import Path
 import shutil
 
 import numpy as np
@@ -78,7 +79,7 @@ def run(tmp_path):
     summary = {**summarize(results, config), "results_sha256": sha256(root / "results.json")}
     write_json(root / "summary.json", summary)
     write_json(root / "prediction_audit.json", {"status": "passed", "records_checked": 10})
-    (root / "RESULTS.md").write_text(report_markdown(summary))
+    (root / "RESULTS.md").write_bytes(report_markdown(summary).encode("utf-8"))
     (root / "results.png").write_bytes(b"fixture chart bytes")
     return root, code, tmp_path / "published"
 
@@ -104,6 +105,34 @@ def test_roundtrip_copies_evidence_and_recomputes_scores_without_tensors(run):
     assert str(root) not in read_json_bytes(output / "raw_artifacts.json").decode()
     with pytest.raises(FileExistsError):
         export_run(root, output, source_dir=code)
+
+
+@pytest.mark.parametrize("stage", ["export", "verify"])
+def test_text_io_uses_utf8_lf_when_platform_defaults_differ(run, monkeypatch, stage):
+    root, code, output = run
+    report = (root / "RESULTS.md").read_bytes()
+    assert "±" in report.decode("utf-8")
+    with pytest.raises(UnicodeDecodeError):
+        report.decode("ascii")
+    if stage == "verify":
+        export_run(root, output, source_dir=code)
+    read_text = Path.read_text
+    write_text = Path.write_text
+
+    def ascii_default_read(path, encoding=None, errors=None, **kwargs):
+        return read_text(path, encoding=encoding or "ascii", errors=errors, **kwargs)
+
+    def platform_default_write(path, data, encoding=None, errors=None, newline=None):
+        return write_text(path, data, encoding=encoding or "ascii", errors=errors,
+                          newline="\r\n" if newline is None else newline)
+
+    monkeypatch.setattr(Path, "read_text", ascii_default_read)
+    monkeypatch.setattr(Path, "write_text", platform_default_write)
+    audit = export_run(root, output, source_dir=code) if stage == "export" else verify_export(output)
+    assert audit["records_checked"] == 10
+    assert audit["analysis_checks"]["report_checked"] is True
+    assert (output / "RESULTS.md").read_bytes() == report
+    assert b"\r\n" not in (output / "PUBLICATION.md").read_bytes()
 
 
 def test_detects_published_file_tamper(run):
