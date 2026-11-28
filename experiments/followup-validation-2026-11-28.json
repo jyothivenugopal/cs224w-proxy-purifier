@@ -10,7 +10,9 @@
       "tests/test_followup_report.py": "5f1f17d196aa6be30cddb6b0d868ded190ebbc4fbb92ca09cec331b90baf0256"
     },
     "worktree_base_commit": "b0b704f26492ca3a74fe5e6f00e8d1c5e4670d55",
-    "scope": "Full suite after report-order correction; source hashes identify the tested files."
+    "scope": "Full suite after report-order correction; source hashes identify the tested files.",
+    "source_commit": "1d11ea6b68e55ea338a5e772cc56ea1424b62303",
+    "committed_source_hashes_match": true
   },
   "followup_publication": {
     "counts": {
@@ -76,21 +78,15 @@
     "mismatches": 0,
     "scope": "Four prespecified jobs; unchanged control path with identity permutations and no heads or test scoring."
   },
-  "previous_clean_git_archive": {
-    "status": "passed",
-    "commit": "b0574f90d265ff8e1c703b450859dd12f3cb94c4",
-    "receipt": "experiments/followup-clean-archive-2026-11-28.json",
-    "raw_runs_present": false
-  },
   "review_update_preservation": "experiments/followup-review-preservation-2026-11-28.json",
   "clean_git_archive": {
     "status": "passed",
-    "commit": "1a04ffd35fe525e1b5a0068f716436bf5e02881b",
-    "receipt": "experiments/followup-clean-archive-review-2026-11-28.json",
+    "commit": "1d11ea6b68e55ea338a5e772cc56ea1424b62303",
+    "receipt": "experiments/followup-clean-archive-final-2026-11-28.json",
     "raw_runs_present": false,
     "selection_verification": "external_bytes"
   },
-  "amended_at_utc": "2026-11-28T20:56:20.553713+00:00",
+  "amended_at_utc": "2026-11-28T20:57:34.190283+00:00",
   "reviewed_head_code_binding": {
     "tested_commit": "1a04ffd35fe525e1b5a0068f716436bf5e02881b",
     "reviewed_head": "b0b704f26492ca3a74fe5e6f00e8d1c5e4670d55",
@@ -121,5 +117,20 @@
     }
   ],
   "render_preservation": "experiments/followup-render-preservation-2026-11-28.json",
-  "review_receipt": "experiments/followup-thanos-review-2026-11-28.json"
+  "review_receipt": "experiments/followup-thanos-review-2026-11-28.json",
+  "clean_git_archive_history": [
+    {
+      "status": "passed",
+      "commit": "b0574f90d265ff8e1c703b450859dd12f3cb94c4",
+      "receipt": "experiments/followup-clean-archive-2026-11-28.json",
+      "raw_runs_present": false
+    },
+    {
+      "status": "passed",
+      "commit": "1a04ffd35fe525e1b5a0068f716436bf5e02881b",
+      "receipt": "experiments/followup-clean-archive-review-2026-11-28.json",
+      "raw_runs_present": false,
+      "selection_verification": "external_bytes"
+    }
+  ]
 }
