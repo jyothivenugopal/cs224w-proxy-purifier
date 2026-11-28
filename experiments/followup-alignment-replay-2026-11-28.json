@@ -1,0 +1,227 @@
+{
+  "audit_script_sha256": "21ddd7330347d9449a7e128bb1c5a66bc38e2db105dd65f2c36087c620a33274",
+  "cases": [
+    {
+      "alignment_rows": 200,
+      "all_parameter_tensors_equal": true,
+      "control_path": "shuffled_proxy",
+      "exact_alignment_history": true,
+      "initial_state_sha256": "bdf2a492818cc5b13ba280d3e450bfce20dae2e0f1600476d2ba1b7f7ceca7eb",
+      "job": {
+        "architecture": "gcn",
+        "dataset": "cora",
+        "seed": 101,
+        "split": 0
+      },
+      "mismatched_tensor_keys": [],
+      "original_history_canonical_sha256": "3c4786927cc0302856e7ce136830e676740ce2dfd878a8345ba11bca3d732dc5",
+      "original_initial_state_sha256": "bdf2a492818cc5b13ba280d3e450bfce20dae2e0f1600476d2ba1b7f7ceca7eb",
+      "original_state_sha256": "1831868b40df7a673eea62e50e7ff421ecf532a2ec35482072b3a9f80a7ae596",
+      "original_variant": "proxy",
+      "replayed_history_canonical_sha256": "3c4786927cc0302856e7ce136830e676740ce2dfd878a8345ba11bca3d732dc5",
+      "replayed_state_sha256": "1831868b40df7a673eea62e50e7ff421ecf532a2ec35482072b3a9f80a7ae596",
+      "status": "pass"
+    },
+    {
+      "alignment_rows": 200,
+      "all_parameter_tensors_equal": true,
+      "control_path": "shuffled_full",
+      "exact_alignment_history": true,
+      "initial_state_sha256": "8a9af5a40c78e3c1a7665e13e761f606b1c0223a50b4b2690d50cbe4d4599074",
+      "job": {
+        "architecture": "gcn",
+        "dataset": "cora",
+        "seed": 101,
+        "split": 0
+      },
+      "mismatched_tensor_keys": [],
+      "original_history_canonical_sha256": "5a4691a7bc4eb4d2ef27db636331b945d0aaf390c3767bd88937097a1faa891f",
+      "original_initial_state_sha256": "8a9af5a40c78e3c1a7665e13e761f606b1c0223a50b4b2690d50cbe4d4599074",
+      "original_state_sha256": "2c5d037ad468c07e744fc4614a4afe25cd2aa78a1a25e4429f0d901a34e69736",
+      "original_variant": "full",
+      "replayed_history_canonical_sha256": "5a4691a7bc4eb4d2ef27db636331b945d0aaf390c3767bd88937097a1faa891f",
+      "replayed_state_sha256": "2c5d037ad468c07e744fc4614a4afe25cd2aa78a1a25e4429f0d901a34e69736",
+      "status": "pass"
+    },
+    {
+      "alignment_rows": 200,
+      "all_parameter_tensors_equal": true,
+      "control_path": "shuffled_proxy",
+      "exact_alignment_history": true,
+      "initial_state_sha256": "bdf2a492818cc5b13ba280d3e450bfce20dae2e0f1600476d2ba1b7f7ceca7eb",
+      "job": {
+        "architecture": "sage",
+        "dataset": "cora",
+        "seed": 101,
+        "split": 0
+      },
+      "mismatched_tensor_keys": [],
+      "original_history_canonical_sha256": "993feb0a08abdbe1172605815b56e6151576828f5b1c28df364090e0dd71d93d",
+      "original_initial_state_sha256": "bdf2a492818cc5b13ba280d3e450bfce20dae2e0f1600476d2ba1b7f7ceca7eb",
+      "original_state_sha256": "9046466cf4ecac8b0960402e1248a0bea07613a5cfdca0a53f5a051172e201f6",
+      "original_variant": "proxy",
+      "replayed_history_canonical_sha256": "993feb0a08abdbe1172605815b56e6151576828f5b1c28df364090e0dd71d93d",
+      "replayed_state_sha256": "9046466cf4ecac8b0960402e1248a0bea07613a5cfdca0a53f5a051172e201f6",
+      "status": "pass"
+    },
+    {
+      "alignment_rows": 200,
+      "all_parameter_tensors_equal": true,
+      "control_path": "shuffled_full",
+      "exact_alignment_history": true,
+      "initial_state_sha256": "8a9af5a40c78e3c1a7665e13e761f606b1c0223a50b4b2690d50cbe4d4599074",
+      "job": {
+        "architecture": "sage",
+        "dataset": "cora",
+        "seed": 101,
+        "split": 0
+      },
+      "mismatched_tensor_keys": [],
+      "original_history_canonical_sha256": "89cbf3c033b13238996801ca2ef03cbd204be594b042bb854eee1c3b7d209e1e",
+      "original_initial_state_sha256": "8a9af5a40c78e3c1a7665e13e761f606b1c0223a50b4b2690d50cbe4d4599074",
+      "original_state_sha256": "ae2adcf08d5f774b5878ffdceabbaceb57f77767f6760c6edd109ef30d0a2185",
+      "original_variant": "full",
+      "replayed_history_canonical_sha256": "89cbf3c033b13238996801ca2ef03cbd204be594b042bb854eee1c3b7d209e1e",
+      "replayed_state_sha256": "ae2adcf08d5f774b5878ffdceabbaceb57f77767f6760c6edd109ef30d0a2185",
+      "status": "pass"
+    },
+    {
+      "alignment_rows": 200,
+      "all_parameter_tensors_equal": true,
+      "control_path": "shuffled_proxy",
+      "exact_alignment_history": true,
+      "initial_state_sha256": "bdf2a492818cc5b13ba280d3e450bfce20dae2e0f1600476d2ba1b7f7ceca7eb",
+      "job": {
+        "architecture": "gcn",
+        "dataset": "wikics",
+        "seed": 101,
+        "split": 0
+      },
+      "mismatched_tensor_keys": [],
+      "original_history_canonical_sha256": "b39a5119b4025ed03cbd1b90f34be394fabed5d49b673c53594ab889a0706e63",
+      "original_initial_state_sha256": "bdf2a492818cc5b13ba280d3e450bfce20dae2e0f1600476d2ba1b7f7ceca7eb",
+      "original_state_sha256": "8e056b9c0904301021eed07a6d5b4a28deab82352b4a749f79aa265c086d8e03",
+      "original_variant": "proxy",
+      "replayed_history_canonical_sha256": "b39a5119b4025ed03cbd1b90f34be394fabed5d49b673c53594ab889a0706e63",
+      "replayed_state_sha256": "8e056b9c0904301021eed07a6d5b4a28deab82352b4a749f79aa265c086d8e03",
+      "status": "pass"
+    },
+    {
+      "alignment_rows": 200,
+      "all_parameter_tensors_equal": true,
+      "control_path": "shuffled_full",
+      "exact_alignment_history": true,
+      "initial_state_sha256": "8a9af5a40c78e3c1a7665e13e761f606b1c0223a50b4b2690d50cbe4d4599074",
+      "job": {
+        "architecture": "gcn",
+        "dataset": "wikics",
+        "seed": 101,
+        "split": 0
+      },
+      "mismatched_tensor_keys": [],
+      "original_history_canonical_sha256": "876725894c7d08683ae3d55aee26123aea52f9eaf4b32cb4c1b66ede9c8b7645",
+      "original_initial_state_sha256": "8a9af5a40c78e3c1a7665e13e761f606b1c0223a50b4b2690d50cbe4d4599074",
+      "original_state_sha256": "492e776a5a61fa29ca2e3cd631fe73e16af1bb7d73a5336dc6caf8ea0e76c462",
+      "original_variant": "full",
+      "replayed_history_canonical_sha256": "876725894c7d08683ae3d55aee26123aea52f9eaf4b32cb4c1b66ede9c8b7645",
+      "replayed_state_sha256": "492e776a5a61fa29ca2e3cd631fe73e16af1bb7d73a5336dc6caf8ea0e76c462",
+      "status": "pass"
+    },
+    {
+      "alignment_rows": 200,
+      "all_parameter_tensors_equal": true,
+      "control_path": "shuffled_proxy",
+      "exact_alignment_history": true,
+      "initial_state_sha256": "bdf2a492818cc5b13ba280d3e450bfce20dae2e0f1600476d2ba1b7f7ceca7eb",
+      "job": {
+        "architecture": "sage",
+        "dataset": "wikics",
+        "seed": 101,
+        "split": 0
+      },
+      "mismatched_tensor_keys": [],
+      "original_history_canonical_sha256": "1943ebfa7a5ff276d58164479797efbe882f9d0f8e7d83582f74ec2a6d1d8a73",
+      "original_initial_state_sha256": "bdf2a492818cc5b13ba280d3e450bfce20dae2e0f1600476d2ba1b7f7ceca7eb",
+      "original_state_sha256": "c70b95bac3143b4e46a1cfa0dd1eac48235bd9f9013442241c76cb6781a07237",
+      "original_variant": "proxy",
+      "replayed_history_canonical_sha256": "1943ebfa7a5ff276d58164479797efbe882f9d0f8e7d83582f74ec2a6d1d8a73",
+      "replayed_state_sha256": "c70b95bac3143b4e46a1cfa0dd1eac48235bd9f9013442241c76cb6781a07237",
+      "status": "pass"
+    },
+    {
+      "alignment_rows": 200,
+      "all_parameter_tensors_equal": true,
+      "control_path": "shuffled_full",
+      "exact_alignment_history": true,
+      "initial_state_sha256": "8a9af5a40c78e3c1a7665e13e761f606b1c0223a50b4b2690d50cbe4d4599074",
+      "job": {
+        "architecture": "sage",
+        "dataset": "wikics",
+        "seed": 101,
+        "split": 0
+      },
+      "mismatched_tensor_keys": [],
+      "original_history_canonical_sha256": "e63a0e57fb0b7a43a5fa538cb26c0f5d6ff4716b04fbd3e8e5acde8ce46bfc7f",
+      "original_initial_state_sha256": "8a9af5a40c78e3c1a7665e13e761f606b1c0223a50b4b2690d50cbe4d4599074",
+      "original_state_sha256": "919a9d859e34df8c23ac92012775b653edd8293da30d6c2a34c6a3448563442c",
+      "original_variant": "full",
+      "replayed_history_canonical_sha256": "e63a0e57fb0b7a43a5fa538cb26c0f5d6ff4716b04fbd3e8e5acde8ce46bfc7f",
+      "replayed_state_sha256": "919a9d859e34df8c23ac92012775b653edd8293da30d6c2a34c6a3448563442c",
+      "status": "pass"
+    }
+  ],
+  "completed_at_utc": "2026-11-28T20:33:49.395844+00:00",
+  "control_producer_sha256": "0fdf3b5545224a2b242c1c1c89bc113acc2a380ed4cb208196e2b8ea68e3928f",
+  "coverage": {
+    "alignment_fits": 8,
+    "alignment_history_rows_compared": 1600,
+    "head_fit_calls": 0,
+    "head_fit_slots_explicitly_skipped": 24,
+    "identity_permutations": 4,
+    "jobs": 4,
+    "representation_tensor_sets_compared": 8,
+    "test_scoring_calls": 0
+  },
+  "elapsed_seconds": 3.1131538749978063,
+  "findings": [],
+  "followup_config_sha256": "431838ed64fc706a6f53f615970943012c5237c4c04c7adb21acdfebfd010c78",
+  "identity_mappings": [
+    {
+      "job": "cora-gcn-split00-seed101",
+      "mapping_sha256": "af73dbcd42e908b9f130f576bca2f154bc8f35403adbe45002041796a96f7823",
+      "training_rows": 140
+    },
+    {
+      "job": "cora-sage-split00-seed101",
+      "mapping_sha256": "af73dbcd42e908b9f130f576bca2f154bc8f35403adbe45002041796a96f7823",
+      "training_rows": 140
+    },
+    {
+      "job": "wikics-gcn-split00-seed101",
+      "mapping_sha256": "bcc3164ea70e3ba3295c5811cc8d9c2f1589802b5160a8cc3f13bd64edbf2b67",
+      "training_rows": 580
+    },
+    {
+      "job": "wikics-sage-split00-seed101",
+      "mapping_sha256": "bcc3164ea70e3ba3295c5811cc8d9c2f1589802b5160a8cc3f13bd64edbf2b67",
+      "training_rows": 580
+    }
+  ],
+  "limitations": [
+    "Covers four prespecified jobs: seed101 split0 for each dataset and architecture, not all 210 jobs.",
+    "Temporary replay artifacts were compared, hashed, and removed after the checks; original artifacts remain unchanged.",
+    "Comparison uses exact tensor equality and exact decoded history-row equality, not serialized checkpoint byte identity."
+  ],
+  "method": "Called unchanged train_followup_controls.train_job with identity training-row permutations for shuffled_proxy/shuffled_full. Head fit function was replaced with a no-op; direct head/budget fitting and test evaluation were guarded to fail. Budget and other control arms were excluded.",
+  "planned_at_utc": "2026-11-28T20:33:46.313356+00:00",
+  "schema_version": 1,
+  "scope": "Positive-control replay of alignment code path and dropout matching only. No new benchmark performance result; no head fitting or test scoring.",
+  "source": {
+    "config_sha256": "216fca6b7867b9e11a120c69de31338cfc8c200869b385ff29a8d69837b70c1e",
+    "manifest_sha256": "e43ed5d9779ae80122762b3aa307a9ac33bc880199d268eff19a94e1fc854d5e",
+    "results_sha256": "e3654b73bfda6ae7a4b9088cf58e32e8174b65f5a976802d5e20a42f81002fb8",
+    "selection_sha256": "cebb49f22ed5bdd5496ac537b454143eb0490b7c04d0a3858f44145b841fc7a4",
+    "source_sha256": "3ff803644e73597aa5b831be8a23d6ae82d589c18d17cd1558df4c3fe1bb3cb3"
+  },
+  "status": "pass"
+}

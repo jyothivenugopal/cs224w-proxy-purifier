@@ -2,10 +2,13 @@
   "status": "passed",
   "recorded_at_utc": "2026-11-28T20:21:18.542682+00:00",
   "tests": {
-    "passed": 194,
+    "passed": 204,
     "cuda_skipped": 4,
-    "log_sha256": "7eb58f0135864ea4ffa46309902f4d8d43b46c3a509a3a6eb5829299075dcb8e",
-    "source_commit": "e86aa01"
+    "log_sha256": "a4bd099f216ace85e6664280b7e55b91880e38e6ece6bd125ed1c7437b730fa7",
+    "code_files": {
+      "summarize_followup.py": "e27b885f4856608682ac044914c82da84af77d2de460621ee2e9da03247d835b",
+      "tests/test_followup_report.py": "c5411fdfb56b1c1784f417941c5d196a86a036913a4d4043d5b240403ad45713"
+    }
   },
   "followup_publication": {
     "counts": {
@@ -15,10 +18,11 @@
     },
     "exact_prefix_refits_reported": 514,
     "model_records": 6300,
+    "selection_verification": "external_bytes",
     "status": "passed"
   },
   "independent_numeric_audit": {
-    "checks": 97853,
+    "checks": 99993,
     "mismatches": 0,
     "torch_imported": false
   },
@@ -48,7 +52,8 @@
   "figure": {
     "visually_checked": true,
     "checked": "Readable labels, legend, all four panels, zero reference, seed-SD caption; plotted values reference verified summary.",
-    "receipt_sha256": "74ba019103fe05c84838a764d78dc9f259adbbe23287fe907739f42ded4449ae"
+    "receipt_sha256": "630abab23cbbca117d35e00c6ada0bd923a8e78b902b4efd9078eee5c3557e07",
+    "preserved_png_bytes": true
   },
   "limitations": [
     "CPU verification only; four CUDA checks skipped.",
@@ -57,11 +62,29 @@
     "Full raw tensors and checkpoints remain local; the publication carries compact predictions and hashes.",
     "This follow-up reuses previously exposed graphs, test sets, backbones, and teacher vectors."
   ],
-  "publication_manifest_sha256": "8eb7bd7a8691531fd06a36f2b9c63a8c2adb242a83c89209261721e2b49f3ed8",
-  "clean_git_archive": {
+  "publication_manifest_sha256": "185ed29b7b3b481d5ca0796a3e4c9212462364c384bb804dc375c9a0c0fb97fa",
+  "previous_tests": {
+    "passed": 194,
+    "cuda_skipped": 4,
+    "log_sha256": "7eb58f0135864ea4ffa46309902f4d8d43b46c3a509a3a6eb5829299075dcb8e",
+    "source_commit": "e86aa01"
+  },
+  "alignment_aggregate_audit": {
+    "checks": 1568,
+    "mismatches": 0,
+    "scope": "Reaggregates saved diagnostic scalars, not fresh tensor measurements."
+  },
+  "alignment_replay": {
+    "representations": 8,
+    "history_rows": 1600,
+    "mismatches": 0,
+    "scope": "Four prespecified jobs; unchanged control path with identity permutations and no heads or test scoring."
+  },
+  "previous_clean_git_archive": {
     "status": "passed",
     "commit": "b0574f90d265ff8e1c703b450859dd12f3cb94c4",
     "receipt": "experiments/followup-clean-archive-2026-11-28.json",
     "raw_runs_present": false
-  }
+  },
+  "review_update_preservation": "experiments/followup-review-preservation-2026-11-28.json"
 }

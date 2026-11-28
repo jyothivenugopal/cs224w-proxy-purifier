@@ -118,6 +118,28 @@ def _check_selection(selection, training, variants, original_config):
                 "Validation-selected control index mismatch")
 
 
+def _check_shuffle(bundle, key, job, train_mask, training, settings, shared):
+    filename = f"controls/jobs/{key}/shuffle_mapping.json.gz"
+    require(sha(unpack(bundle, filename)) == training["artifact_sha256"]["shuffle_mapping.json.gz"],
+            "Shuffle artifact checksum mismatch")
+    mapping = read(bundle, filename)
+    require(mapping["mapping_sha256"] == digest({k: v for k, v in mapping.items() if k != "mapping_sha256"}),
+            "Shuffle mapping checksum mismatch")
+    require({k: v for k, v in mapping.items() if k not in ("train_node_indices", "source_node_indices")} == training["shuffle"],
+            "Shuffle training metadata mismatch")
+    nodes, mapped = mapping["train_node_indices"], mapping["source_node_indices"]
+    require(all(type(n) is int for n in nodes + mapped)
+            and nodes == np.flatnonzero(train_mask).tolist() and sorted(mapped) == nodes,
+            "Shuffle permutation must preserve exactly the training pool")
+    expected_seed = job["seed"] + settings["shuffle_seed_offset"] + settings["shuffle_split_multiplier"] * job["split"] + settings["shuffle_dataset_offsets"][job["dataset"]]
+    require(mapping["seed"] == expected_seed and mapping["architecture_independent"] is True
+            and mapping["scope"] == "within training pool only"
+            and mapping["fixed_points"] == sum(a == b for a, b in zip(nodes, mapped)), "Shuffle scope or fixed-point mismatch")
+    identity = (job["dataset"], job["split"], job["seed"])
+    require(identity not in shared or shared[identity] == mapping, "Cross-architecture shuffle mapping mismatch")
+    shared[identity] = mapping
+
+
 def _audit(bundle, arrays, sources):
     """Check immutable source links, complete grids, metadata, and every saved score."""
     config = read(bundle, "config.json")
@@ -192,7 +214,7 @@ def _audit(bundle, arrays, sources):
                 require([c["index"] for c in candidates] == list(range(len(rates)))
                         and [c["learning_rate"] for c in candidates] == rates, "Training candidate grid mismatch")
     _check_selection(selection, controls, CONTROLS, oc)
-    flat, alignment, expected_arrays, refits = {}, {}, set(), 0
+    flat, alignment, expected_arrays, refits, shuffle_maps = {}, {}, set(), 0, {}
     for job in jobs:
         key = job_key(job)
         shared = f"{job['dataset']}-split{job['split']:02d}"
@@ -205,6 +227,7 @@ def _audit(bundle, arrays, sources):
             require(not np.any(masks[a] & masks[b]), "Overlapping supervised masks")
         require(np.array_equal(masks["stopping"], masks["val"]) if job["dataset"] == "cora"
                 else not np.any(masks["stopping"] & masks["val"]), "Stopping/validation role mismatch")
+        _check_shuffle(bundle, key, job, masks["train"], controls[key], config["controls"], shuffle_maps)
         expected_arrays.update(f"{shared}__{name}" for name in SHARED)
         for name in ("labels", "node_index", "train_mask", "stopping_mask", "val_mask", "test_mask"):
             require(array_digest(arrays[f"{shared}__{name}"]) == original_content["shared"][f"{shared}__{name}"], "Original shared prediction content mismatch")
@@ -320,7 +343,8 @@ def summarize(oc, config, flat, alignment, refits, sources):
                  "true_minus_shuffled_proxy": (("original", "proxy"), ("control", "shuffled_proxy")),
                  "true_minus_shuffled_full": (("original", "full"), ("control", "shuffled_full")),
                  "proxy_kl_minus_proxy": (("control", "proxy_kl"), ("original", "proxy")),
-                 "proxy_kl_minus_full": (("control", "proxy_kl"), ("original", "full"))}
+                 "proxy_kl_minus_full": (("control", "proxy_kl"), ("original", "full")),
+                 "shuffled_full_minus_true_no_kl": (("control", "shuffled_full"), ("original", "purifier"))}
     for dataset, spec in oc["datasets"].items():
         for arch in oc["architectures"]:
             jobs = {(se, sp): f"{dataset}-{arch}-split{sp:02d}-seed{se}" for se in spec["seeds"] for sp in spec["splits"]}
@@ -349,7 +373,12 @@ def summarize(oc, config, flat, alignment, refits, sources):
                                           for metric in ("accuracy", "macro_f1")} for pool in ("val", "test")}}
                     group["caps"][f"{kind}/{variant}"] = {"selected_reached": sum(r["stopped_at_limit"] for r in selected.values()),
                         "selected_best_at_limit": sum(r["best_epoch_at_limit"] for r in selected.values()),
-                        "all_candidates_reached": sum(flat[key, kind, variant, i]["stopped_at_limit"] for key in jobs.values() for i in range(len(oc["head"]["lrs"]))) }
+                        "all_candidates_reached": sum(flat[key, kind, variant, i]["stopped_at_limit"] for key in jobs.values() for i in range(len(oc["head"]["lrs"]))),
+                        "by_rate": {str(rate): {"n_jobs": len(jobs),
+                            "reached": sum(flat[key, kind, variant, i]["stopped_at_limit"] for key in jobs.values()),
+                            "best_at_limit": sum(flat[key, kind, variant, i]["best_epoch_at_limit"] for key in jobs.values()),
+                            "refits": sum(flat[key, kind, variant, i].get("refit") is True for key in jobs.values())}
+                            for i, rate in enumerate(oc["head"]["lrs"])}}
             for variant in ("train_mean", "proxy", "purifier", "full"):
                 group["alignment"][variant] = {}
                 for state in (("baseline",) if variant == "train_mean" else ("trained", "initial")):
@@ -376,18 +405,31 @@ def report_markdown(summary):
                 lines.append(f"| {name} | {rate} | {contrast} | {acc['mean']:+.3f} ± {acc['sample_sd']:.3f} | {f1['mean']:+.5f} ± {f1['sample_sd']:.5f} |")
     lines += ["", "Budget contrast change means (full minus no-KL at the extended budget) minus the original contrast at the same rate.",
               "Unaffected pairs reuse original heads. All rows remain in the comparison; rates were not selected from these test results.", "",
+              "Shuffled full minus true no-KL is descriptive. Without shuffled no-KL, it cannot identify a fraction of the KL effect.", "",
               "## Separately selected pipelines", "", "Control rates use their frozen validation choices. Budget rows keep the original pipeline rate.", "",
               "| Group | Pipeline | Rate | Test accuracy | Test macro-F1 | Selected cap hits |", "|---|---|---:|---:|---:|---:|"]
     for name, group in summary["groups"].items():
         for pipeline, values in group["selected_pipelines"].items():
             a, f = (values["scores"]["test"][m]["seed_means"] for m in ("accuracy", "macro_f1"))
             lines.append(f"| {name} | {pipeline} | {values['rates'][0]} | {100*a['mean']:.3f} ± {100*a['sample_sd']:.3f} | {f['mean']:.5f} ± {f['sample_sd']:.5f} | {group['caps'][pipeline]['selected_reached']} |")
-    lines += ["", "## Alignment on nontraining nodes", "", "These evaluation-mode statistics come from saved producer records. The compact verifier cannot recompute them without tensors.", "",
-              "| Group | Variant/state | Summed-feature MSE | Mean cosine |", "|---|---|---:|---:|"]
+    rates = list(next(iter(summary["groups"].values()))["rates"])
+    lines += ["", "## Cap hits at every rate", "", "Each cell shows cap hits / jobs (best epoch at cap). Budget rows include unchanged heads that were reused.", "",
+              "| Group | Pipeline | " + " | ".join(rates) + " |", "|---|---|" + "---:|" * len(rates)]
+    for name, group in summary["groups"].items():
+        for pipeline, values in group["caps"].items():
+            cells = [f"{v['reached']}/{v['n_jobs']} ({v['best_at_limit']} best)" for v in values["by_rate"].values()]
+            lines.append(f"| {name} | {pipeline} | " + " | ".join(cells) + " |")
+    lines += ["", "## Alignment on training and nontraining nodes", "", "These evaluation-mode statistics come from saved producer records. The compact verifier cannot recompute them without tensors.",
+              "Values average splits within each seed, then average seed means. Norm SD is the recorded within-pool SD, averaged in the same way.", "",
+              "| Group | Variant/state | Pool | Summed-feature MSE | Mean cosine | Mean norm | Norm SD | Feature variance | Teacher variance |",
+              "|---|---|---|---:|---:|---:|---:|---:|---:|"]
     for name, group in summary["groups"].items():
         for variant, states in group["alignment"].items():
             for state, pools in states.items():
-                lines.append(f"| {name} | {variant}/{state} | {pools['nontrain']['mse_sum_features']['seed_means']['mean']:.5f} | {pools['nontrain']['cosine_mean']['seed_means']['mean']:.5f} |")
+                for pool in ("train", "nontrain"):
+                    values = [pools[pool][metric]["seed_means"]["mean"] for metric in (
+                        "mse_sum_features", "cosine_mean", "feature_norm_mean", "feature_norm_sd", "feature_variance_mean", "teacher_variance_mean")]
+                    lines.append(f"| {name} | {variant}/{state} | {pool} | " + " | ".join(f"{v:.5f}" for v in values) + " |")
     lines += ["", "The compressed evidence retains all classification pools. The summary includes validation/test contrasts and all alignment pools.",
               "The saved diagnostics directory covers class-level errors, timing dispersion, and logged training losses.", ""]
     return "\n".join(lines)
@@ -398,10 +440,12 @@ def _file_inventory(root):
             for p in sorted(root.rglob("*")) if p.is_file() and p != root / "publication_manifest.json"}
 
 
-def write_publication(output, config_bytes, bundle, arrays, sources, saved):
+def write_publication(output, config_bytes, bundle, arrays, sources, saved, frozen_selection=None):
     output = Path(output)
     require(not output.exists(), "Publication output already exists")
     require(set(saved) == set(SAVED_FILES), "Saved diagnostic file grid mismatch")
+    if frozen_selection is not None:
+        require(unpack(bundle, "controls/selection.json") == Path(frozen_selection).read_bytes(), "External frozen selection bytes mismatch")
     bundle = {**bundle, "saved_hashes.json": packed(canonical({name: sha(data) for name, data in saved.items()}))}
     oc, config, flat, alignment, refits = audit(bundle, arrays, sources)
     require(json.loads(config_bytes) == config, "Frozen config copy mismatch")
@@ -416,16 +460,16 @@ def write_publication(output, config_bytes, bundle, arrays, sources, saved):
     for name, data in saved.items():
         require(Path(name).name == name, "Invalid saved diagnostic filename")
         (output / "saved" / name).write_bytes(data)
-    manifest = {"format": "cs224w-followup-v1", "files": _file_inventory(output), "config_sha256": sha(config_bytes)}
+    manifest = {"format": "cs224w-followup-v2", "files": _file_inventory(output), "config_sha256": sha(config_bytes)}
     manifest["manifest_sha256"] = digest(manifest)
     (output / "publication_manifest.json").write_bytes(canonical(manifest) + b"\n")
-    return verify(output)
+    return verify(output, frozen_selection)
 
 
-def verify(output):
+def verify(output, frozen_selection=None):
     output = Path(output)
     manifest = json.loads((output / "publication_manifest.json").read_bytes())
-    require(manifest["format"] == "cs224w-followup-v1" and manifest["manifest_sha256"] == digest({k: v for k, v in manifest.items() if k != "manifest_sha256"}), "Publication manifest checksum mismatch")
+    require(manifest["format"] == "cs224w-followup-v2" and manifest["manifest_sha256"] == digest({k: v for k, v in manifest.items() if k != "manifest_sha256"}), "Publication manifest checksum mismatch")
     require(manifest["files"] == _file_inventory(output), "Publication file inventory mismatch")
     required = {"config.json", "evidence.json.gz", "source_snapshot.json.gz", "summary.json.gz", "predictions.npz", "RESULTS.md",
                 *("saved/" + name for name in SAVED_FILES)}
@@ -433,6 +477,8 @@ def verify(output):
     require(sha((output / "config.json").read_bytes()) == manifest["config_sha256"], "Publication config checksum mismatch")
     load = lambda name: json.loads(gzip.decompress((output / name).read_bytes()))
     bundle, sources = load("evidence.json.gz"), load("source_snapshot.json.gz")
+    if frozen_selection is not None:
+        require(unpack(bundle, "controls/selection.json") == Path(frozen_selection).read_bytes(), "External frozen selection bytes mismatch")
     require(read(bundle, "saved_hashes.json") == {name: sha((output / "saved" / name).read_bytes()) for name in SAVED_FILES}, "Saved diagnostic hash link mismatch")
     require(unpack(bundle, "config.json") == (output / "config.json").read_bytes(), "Frozen config bytes mismatch")
     with np.load(output / "predictions.npz", allow_pickle=False) as arrays:
@@ -440,15 +486,17 @@ def verify(output):
     summary = summarize(oc, config, flat, alignment, refits, sources)
     require(summary == load("summary.json.gz"), "Derived follow-up summary mismatch")
     require(report_markdown(summary) == (output / "RESULTS.md").read_text(encoding="utf-8"), "Derived follow-up report mismatch")
-    return {"status": "passed", "model_records": len(flat), "counts": summary["counts"], "exact_prefix_refits_reported": refits}
+    return {"status": "passed", "model_records": len(flat), "counts": summary["counts"], "exact_prefix_refits_reported": refits,
+            "selection_verification": "external_bytes" if frozen_selection is not None else "internal_only"}
 
 
-def publish(original_publication, saved, evaluation, controls, config_path, output):
+def publish(original_publication, saved, evaluation, controls, config_path, output, frozen_selection):
     paths = [Path(p).resolve() for p in (original_publication, saved, evaluation, controls)]
     original_publication, saved, evaluation, controls = paths
     output = Path(output).resolve()
     require(all(output != p and p not in output.parents and output not in p.parents for p in paths), "Publication must be separate from every input")
     require(not output.exists(), "Publication output already exists")
+    require((controls / "selection.json").read_bytes() == Path(frozen_selection).read_bytes(), "External frozen selection bytes mismatch")
     spec = importlib.util.spec_from_file_location("_original_export", Path(__file__).with_name("export_benchmark.py"))
     exporter = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(exporter)
@@ -477,7 +525,8 @@ def publish(original_publication, saved, evaluation, controls, config_path, outp
     jobs = read(bundle, "original/manifest.json")["planned_jobs"]
     for job in jobs:
         key, shared = job_key(job), f"{job['dataset']}-split{job['split']:02d}"
-        bundle[f"controls/jobs/{key}/training.json"] = packed((controls / "jobs" / key / "training.json").read_bytes())
+        for name in ("training.json", "shuffle_mapping.json.gz"):
+            bundle[f"controls/jobs/{key}/{name}"] = packed((controls / "jobs" / key / name).read_bytes())
         for directory, prefix in ((evaluation / "jobs" / key, f"evaluation/jobs/{key}"),
                                    (controls / "evaluation" / key, f"controls/evaluation/{key}")):
             for name in ("record.json.gz", "complete.json"):
@@ -509,18 +558,20 @@ def publish(original_publication, saved, evaluation, controls, config_path, outp
     saved_detail = json.loads(gzip.decompress(saved_files["diagnostics.json.gz"]))
     require(saved_detail["script_sha256"] == sources["diagnostics_saved.py"]["sha256"], "Saved diagnostic implementation mismatch")
     require(saved_detail["source_sha256"] == {p.relative_to(original_publication).as_posix(): sha(p.read_bytes()) for p in original_publication.rglob("*") if p.is_file()}, "Saved diagnostic original source mismatch")
-    return write_publication(output, unpack(bundle, "config.json"), bundle, arrays, sources, saved_files)
+    return write_publication(output, unpack(bundle, "config.json"), bundle, arrays, sources, saved_files, frozen_selection)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verify", type=Path)
+    parser.add_argument("--frozen-selection", type=Path,
+                        help="Committed selection JSON; required to publish, optional external byte anchor for --verify")
     for name in ("original-publication", "saved", "evaluation", "controls", "config", "output"):
         parser.add_argument("--" + name, type=Path)
     args = parser.parse_args()
     if args.verify:
-        result = verify(args.verify)
+        result = verify(args.verify, args.frozen_selection)
     else:
-        require(all(getattr(args, n) is not None for n in ("original_publication", "saved", "evaluation", "controls", "config", "output")), "All publication input paths are required")
-        result = publish(args.original_publication, args.saved, args.evaluation, args.controls, args.config, args.output)
+        require(all(getattr(args, n) is not None for n in ("original_publication", "saved", "evaluation", "controls", "config", "output", "frozen_selection")), "All publication input paths, including --frozen-selection, are required")
+        result = publish(args.original_publication, args.saved, args.evaluation, args.controls, args.config, args.output, args.frozen_selection)
     print(json.dumps(result, sort_keys=True))

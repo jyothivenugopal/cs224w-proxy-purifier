@@ -35,7 +35,7 @@ No selected full/no-KL head remains capped; 70 candidates across all rates still
 Alignment and teacher-only limits remain. These are descriptive, post-hoc results on previously exposed test sets.
 
 The [follow-up verifier](experiments/FOLLOWUP_REPRODUCTION.md) recomputes all saved classification scores with NumPy.
-The suite passed 194 tests, with four CUDA skips. The original November 27 publication remains byte-identical.
+The suite passed 204 tests, with four CUDA skips. The original November 27 publication remains byte-identical.
 
 ### November 27 results
 

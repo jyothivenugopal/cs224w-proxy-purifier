@@ -17,14 +17,15 @@
     "unique_dataset_split_seed_rate_combinations": 315,
     "architecture_copies_are_not_independent": true
   },
-  "publication_summary_sha256": "c589405499fe8cdc8b68be30fe4640f7e3ce381c577c21067f94e5268dd275e1",
+  "publication_summary_sha256": "ba249e0553e8fbca8811243106dc806465efa333c6a4d6dd407a9cd274975a95",
   "publication_comparison": "completed",
-  "checks": 97853,
+  "checks": 99993,
   "mismatches": [],
   "torch_imported": false,
   "detailed_receipt": {
-    "path": "experiments/audits/followup-numeric-2026-11-28.json.gz",
-    "decoded_sha256": "512126674caadea260cb0827030d400009716c1367595ca18e6df188709a86c6",
-    "sha256": "59d65f815f727e4b617a428a29e0c06d9fc2eeea318a78dd0475bc0d74d8c8f2"
-  }
+    "path": "experiments/audits/followup-numeric-v2-2026-11-28.json.gz",
+    "decoded_sha256": "fca1a5affe988154801df0fefda4bfb1730e8af03da001a2c6a50642ac208a11",
+    "sha256": "4071d49d5b9492bdeef01642efd239ecf12cdec656021031bf376ba3a0cbdf81"
+  },
+  "previous_receipt": "experiments/audits/followup-numeric-2026-11-28.json.gz"
 }

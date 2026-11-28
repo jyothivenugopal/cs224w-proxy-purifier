@@ -9,18 +9,31 @@ Run these commands from the repository root with the recorded NumPy version:
 
 ```sh
 python -I export_benchmark.py --verify experiments/results/fresh-2026-11-27
-python -I summarize_followup.py --verify experiments/results/followup-2026-11-28
+python -I summarize_followup.py --verify experiments/results/followup-2026-11-28 \
+  --frozen-selection experiments/frozen/followup-2026-11-28-selection.json
 ```
 
-The follow-up verifier recomputes classification scores from compact predictions and checks the frozen selections, summaries, and report.
-It also checks recorded source identities, complete grids, budget eligibility, and evidence relationships.
+The follow-up verifier recomputes classification scores from compact predictions and checks selections, summaries, and the report.
+The external selection file must match the bundled selection bytes exactly, including whitespace.
+The result reports `selection_verification: external_bytes` when this check passes.
+Without `--frozen-selection`, verification checks internal consistency only and reports `internal_only`.
+File equality does not prove commit or scoring times. Review the separate Git and execution receipts.
+
+The V2 archive includes each recorded shuffle map and checks its hashes, training pool, fixed points, and agreement across architectures.
+These checks verify the recorded permutations; they do not replay Torch's random generator.
+Retain fixed points; do not redraw a permutation based on outcomes.
+The verifier also checks recorded source identities, complete grids, budget eligibility, and evidence relationships.
 It does not train models, rerun inference, or independently reconstruct alignment statistics from tensors.
 Full checkpoints, tensors, complete loss curves, and their recorded hashes remain in the local run folders.
 The saved diagnostic report covers the original predictions and sampled curves; its files carry hashes in the follow-up publication.
+Use an archive's recorded verifier revision for older formats. The current verifier requires V2 mapping evidence.
 
 ## Run the frozen follow-up
 
 These commands require the retained original run at `runs/fresh-2026-11-27` and the recorded Torch environment.
+Exact history replay also requires the original CPU architecture and numerical environment.
+Matching package versions alone does not guarantee identical floating-point results on different hardware.
+Do not relax replay checks to accept a different trajectory.
 The compact publication alone cannot supply those tensors or checkpoints.
 The configuration pins the original raw inputs and training source. The loader rejects mismatches.
 Use a new output directory for a different run; do not overwrite existing evidence or change the archived configuration.
@@ -51,9 +64,16 @@ python train_followup_controls.py \
   --output runs/followup-2026-11-28/controls --phase train
 ```
 
-Use `--job-start` and `--job-count` for disjoint training slices, with one CPU thread each and at most six workers.
+For parallel work, replace the full training command with slices defined by `--job-start` and `--job-count`.
+Run one slice without `--resume` first to create the manifest, then wait for that slice to finish.
+Start the remaining disjoint slices with `--resume`, one CPU thread each, and at most six workers.
+For example, six 35-job slices start at 0, 35, 70, 105, 140, and 175.
+Apply the same initialization rule when splitting checkpoint evaluation across workers.
 Use `--resume` only for the identical configuration, implementation, runtime, and source.
 Completed jobs undergo checks; failed partial directories remain available for inspection.
+Do not remove a job lock while its worker runs.
+After a crash, confirm the worker has stopped before removing its stale `.lock` directory; preserve every `.partial-*` directory.
+Resume reruns an incomplete job and checks completed jobs. It does not continue a partial optimizer state.
 
 4. Select control rates from validation cross-entropy.
 
@@ -64,9 +84,12 @@ python train_followup_controls.py \
   --output runs/followup-2026-11-28/controls --phase select
 ```
 
-5. Commit an exact copy of the selection file before new test scoring.
-6. Record its SHA-256 value as `selection_hash`.
+5. Commit an exact copy at `experiments/frozen/followup-2026-11-28-selection.json` before new control test scoring.
+6. Record that file's SHA-256 value as `selection_hash`.
 7. Evaluate every candidate with that frozen hash.
+
+The command requires the SHA-256 of the exact file bytes, not the hash of parsed or reformatted JSON.
+Producer records also use a canonical JSON hash for internal links; that value differs from the file hash.
 
 ```sh
 python train_followup_controls.py \
@@ -85,8 +108,11 @@ python -I summarize_followup.py \
   --evaluation runs/followup-2026-11-28/evaluation \
   --controls runs/followup-2026-11-28/controls \
   --config experiments/configs/followup-2026-11-28.json \
+  --frozen-selection experiments/frozen/followup-2026-11-28-selection.json \
   --output experiments/results/followup-2026-11-28
 ```
 
 This workflow analyzes previously exposed test sets. It does not create an untouched benchmark through new seeds or additional controls.
+The report includes every arm and rate in its cap table, plus training and nontraining alignment statistics.
+Shuffled full minus true no-KL is descriptive; the missing shuffled no-KL arm prevents attribution of a fraction of the KL effect.
 A fresh training reproduction needs new raw-input pins and a separately frozen configuration; it must preserve its own provenance.

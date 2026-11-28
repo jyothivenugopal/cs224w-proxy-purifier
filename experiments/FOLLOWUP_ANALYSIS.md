@@ -1,13 +1,13 @@
 # Follow-up analysis — November 28, 2026
 
-The follow-up supports a narrower finding: KL and correct teacher-row pairing help the full model under this fixed setup.
-They do not establish a consistent advantage over the frozen probe or simpler linear proxy.
+On WikiCS, full exceeds no-KL, and true teacher rows outperform shuffled rows at each tested head rate.
+Full still trails the frozen probe and simpler linear proxy in mean accuracy.
 The original results remain unchanged. RelBench was not rerun.
 
 We retained both graphs, both backbones, all five seeds, all 20 WikiCS splits, and all three head rates.
 The new work added 2,520 control-head fits and 514 paired budget refits.
 The publication contains 6,300 candidate prediction sets, including reevaluated and reused models; these are not independent experiments.
-We committed the [plan](FOLLOWUP-2026-11-28.md) before new runs and [validation choices](frozen/followup-2026-11-28-selection.json) before new test scoring.
+We committed the [plan](FOLLOWUP-2026-11-28.md) before new runs and [validation choices](frozen/followup-2026-11-28-selection.json) before new control test scoring.
 This remains a post-hoc analysis of previously exposed test sets.
 
 ## What the controls show
@@ -29,14 +29,26 @@ Cora differences remain smaller than their variation across seeds.
 The WikiCS finding therefore survives both the matched-rate check and this fixed budget increase.
 
 Correct teacher rows improved full-model mean accuracy and macro-F1 in all four groups at every rate.
-Every WikiCS seed mean favored true rows; Cora had positive means or ties.
-This supports a role for node-to-text pairing in this setup. It does not identify a uniquely semantic mechanism.
+Every WikiCS seed mean favored true rows on accuracy and macro-F1.
+Cora accuracy had 25 positive seed means and five ties across its two backbones, three rates, and five seeds.
+Cora macro-F1 had 28 positive and two negative seed means.
+These comparisons support a role for node-to-text pairing in this setup. They do not identify a uniquely semantic mechanism.
+
 For the linear proxy, true-minus-shuffled accuracy ranged from −0.080 to +0.100 points across the four groups and rates.
 KL without the purifier changed proxy accuracy by −0.020 to +0.020 points.
 
+A linear proxy followed by a linear head adds no linear expressivity.
+Equal expressivity does not guarantee equal results under finite training, regularization, and early stopping.
+
+Shuffled full also exceeds true-row no-KL on WikiCS by about 0.29–0.33 accuracy points.
+This comparison changes both KL and row pairing. It cannot identify what fraction of the KL effect depends on pairing.
+The missing shuffled no-KL arm prevents a complete interaction test.
+Feature scale or variance could contribute, but these controls do not establish either mechanism.
+
 The original validation-selected full model still trails the WikiCS probe and proxy in mean accuracy.
 Cora gains over probes remain small relative to seed variation; the selected proxy matches or exceeds full in mean accuracy.
-Macro-F1 adds nuance: selected WikiCS GCN full gains 0.001159 over the probe despite lower accuracy.
+Macro-F1 adds nuance: selected WikiCS GCN full gains 0.001159 over the probe, with seed SD 0.001185.
+Its accuracy is lower. The corresponding GraphSAGE macro-F1 difference is −0.001075.
 Class-level diagnostics show gains for small classes 0, 6, and 8, alongside losses elsewhere.
 The [saved diagnostics](results/followup-2026-11-28/saved/DIAGNOSTICS.md) report the class changes and paired error counts.
 
@@ -44,6 +56,7 @@ The [saved diagnostics](results/followup-2026-11-28/saved/DIAGNOSTICS.md) report
 
 This classifier uses MiniLM vectors at inference. It is not a teacher-free model or a ceiling on complementary information.
 GCN and GraphSAGE copies match exactly, so the table counts each dataset/split/seed/rate combination once.
+Teacher-only seed SD reflects head initialization; the teacher vectors stay fixed.
 Values show mean ± sample SD across five seed means; WikiCS first averages its 20 splits.
 
 | Dataset | Head rate | Accuracy, percent | Macro-F1 | Heads at 6,000 epochs | Best epoch at limit |
@@ -63,7 +76,8 @@ The direct teacher result is schedule-dependent. The fixed plan did not extend t
 
 All 514 refits reproduced their original saved history prefixes exactly.
 No validation-selected full or no-KL head remains at its limit after the fixed increase.
-Across all rates, 70 of 514 refits still reach 12,000 epochs; 19 choose that final epoch.
+Across all rates, 70 of 362 originally capped heads still reach 12,000 epochs; 19 choose that final epoch.
+The 514 refits include those 362 heads and 152 paired heads that had already stopped.
 All remaining cap hits use rate 0.0005. The other 746 candidates reuse original heads.
 
 | Group | Full candidates still capped | No-KL candidates still capped | Selected full/no-KL capped |
@@ -74,19 +88,26 @@ All remaining cap hits use rate 0.0005. The other 746 candidates reuse original 
 | WikiCS / GraphSAGE | 0 | 10 | 0/0 |
 
 This resolves the selected-head cap concern for these comparisons, but does not establish convergence.
-Alignment still uses the original 200 epochs. Group mean squared errors improve from initialization but remain worse than a training-mean teacher baseline.
+Alignment still uses the original 200 epochs.
+Group mean squared errors improve from initialization but remain above a constant training-mean teacher baseline on training and nontraining nodes.
+Full has higher squared error and lower cosine similarity than no-KL. Its output variance and norm are higher.
+The [full tables](results/followup-2026-11-28/RESULTS.md) show these measurements by pool.
 This shows weak teacher matching under this schedule; it does not prove that semantic information is absent.
+Full optimizes squared error plus KL. Squared error alone cannot establish convergence or nonconvergence of that combined objective.
 Neither this follow-up nor its teacher-only control establishes performance under an optimized alignment schedule.
 
 ## Verification and remaining scope
 
-All 194 tests passed; four CUDA tests skipped on this CPU.
-Independent NumPy checks recomputed every candidate score and compared 97,853 values without mismatches.
+All 204 tests passed; four CUDA tests skipped on this CPU.
+Independent NumPy checks recomputed every candidate score and compared 99,993 values without mismatches.
 A separate audit checked all 514 saved history prefixes, 105 shuffle pairs, and 315 teacher-head pairs across architectures.
+An identity-permutation replay matched eight original representation states and all 1,600 alignment-history rows across four prespecified jobs.
+It used the control alignment path with true targets and disabled head fitting and test scoring.
 The compact verifier checks stored classification scores and evidence links; it does not rerun training, inference, or alignment measurements.
 Full checkpoints and tensors remain local. The PR includes compact predictions, source snapshots, and artifact hashes.
 
 The study uses two graphs, one MiniLM teacher, shared test nodes, and previously exposed test sets.
+Cora has one public split and shares its stopping and validation mask. WikiCS keeps those masks separate.
 Seed SD describes this run; it is not a confidence interval or evidence from independent datasets.
 These checks support a bounded result about this adaptation. They do not establish a general failure of the paper’s Vicuna method.
 

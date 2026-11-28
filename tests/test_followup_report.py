@@ -68,7 +68,8 @@ def evidence():
     put(bundle, "original/results.json.gz", original_results)
     config = {"source": {"git_commit": "frozen-original", "source_sha256": report.digest(hashes)},
               "evaluation": {"variants": list(report.ORIGINAL), "candidate_indices": [0, 1, 2]},
-              "controls": {"variants": list(report.CONTROLS), "candidate_indices": [0, 1, 2]},
+              "controls": {"variants": list(report.CONTROLS), "candidate_indices": [0, 1, 2],
+                           "shuffle_seed_offset": 3000, "shuffle_split_multiplier": 10000, "shuffle_dataset_offsets": {"wikics": 1000000}},
               "budget_sensitivity": {"variants": list(report.BUDGET), "candidate_indices": [0, 1, 2], "head_epochs": 20, "expected_pairs": 1}}
     for name, field in (("config.json", "config_sha256"), ("manifest.json", "manifest_sha256"),
                         ("selection.json", "selection_sha256"), ("export_manifest.json", "publication_manifest_sha256")):
@@ -90,6 +91,14 @@ def evidence():
         new = {**job, "manifest_sha256": report.digest(manifests["controls"]), "followup_config_sha256": report.digest(config),
                "source_training_sha256": osel["training_record_sha256"][key], "backbone_state_sha256": old["backbone_state_sha256"],
                "controls": {}, "budget": {}, "artifact_sha256": {}}
+        mapping = {"seed": job["seed"] + 3000 + 10000 * job["split"] + 1000000,
+                   "train_node_indices": [0, 6, 7], "source_node_indices": [6, 0, 7], "fixed_points": 1,
+                   "architecture_independent": True, "scope": "within training pool only"}
+        mapping["mapping_sha256"] = report.digest(mapping)
+        mapping_name = f"controls/jobs/{key}/shuffle_mapping.json.gz"
+        put(bundle, mapping_name, mapping)
+        new["shuffle"] = {k: v for k, v in mapping.items() if k not in ("train_node_indices", "source_node_indices")}
+        new["artifact_sha256"]["shuffle_mapping.json.gz"] = report.sha(report.unpack(bundle, mapping_name))
         for variant in report.CONTROLS:
             new["controls"][variant] = {"candidates": [candidate(i, variant, key) for i in range(3)]}
         for variant in report.BUDGET:
@@ -121,10 +130,10 @@ def evidence():
     controls_result_rows = []
     for job in jobs:
         key, shared = report.job_key(job), f"wikics-split{job['split']:02d}"
-        labels = np.array([0, 1, 0, 1, 0, 1], dtype=np.uint8)
-        masks = {pool: np.isin(np.arange(6), nodes) for pool, nodes in {
-            "train": [0], "stopping": [1], "val": [2, 3], "test": [4, 5], "nontrain": [1, 2, 3, 4, 5]}.items()}
-        arrays.update({shared + "__labels": labels, shared + "__node_index": np.arange(6),
+        labels = np.array([0, 1, 0, 1, 0, 1, 0, 1], dtype=np.uint8)
+        masks = {pool: np.isin(np.arange(8), nodes) for pool, nodes in {
+            "train": [0, 6, 7], "stopping": [1], "val": [2, 3], "test": [4, 5], "nontrain": [1, 2, 3, 4, 5]}.items()}
+        arrays.update({shared + "__labels": labels, shared + "__node_index": np.arange(8),
                        **{f"{shared}__{pool}_mask": mask for pool, mask in masks.items()}})
         for producer in ("evaluation", "controls"):
             rows = []
@@ -134,7 +143,7 @@ def evidence():
                     for i in range(3):
                         c = (old_records[key]["variants"] if kind == "original" else new_records[key]["controls" if kind == "control" else "budget"])[variant]["candidates"][i]
                         pred = labels.copy()
-                        if variant in ("full", "shuffled_proxy") and i == 0:
+                        if variant in ("full", "shuffled_proxy", "shuffled_full") and i == 0:
                             pred[4] = 1
                         arrays[report.pred_key(job, kind, variant, i)] = pred
                         row = {"variant": variant, "candidate_index": i, "prediction_key": f"pred_{kind}_{variant}_{i}",
@@ -152,7 +161,9 @@ def evidence():
                 payload["selection_sha256"] = report.digest(selection)
                 controls_result_rows.extend({**job, **row} for row in rows)
             else:
-                stats = {pool: {"n_nodes": int(mask.sum()), "mse_sum_features": .5, "cosine_mean": .7} for pool, mask in masks.items()}
+                stats = {pool: {"n_nodes": int(mask.sum()), "mse_sum_features": .5, "cosine_mean": .7,
+                               "feature_norm_mean": 1.2, "feature_norm_sd": .1,
+                               "feature_variance_mean": .2, "teacher_variance_mean": .3} for pool, mask in masks.items()}
                 payload["alignment"] = {"train_mean": stats, **{v: {"trained": stats, "initial": stats,
                     "initial_state_sha256": old_records[key]["variants"][v]["initial_representation_state_sha256"],
                     "trained_state_sha256": old_records[key]["variants"][v]["representation_state_sha256"]} for v in ("proxy", "purifier", "full")}}
@@ -180,6 +191,154 @@ def resign(path):
     (path / "publication_manifest.json").write_bytes(report.canonical(manifest))
 
 
+def refresh_control_links(bundle):
+    """Re-sign every control link after a coherent evidence edit."""
+    selection = report.read(bundle, "controls/selection.json")
+    jobs = report.read(bundle, "original/manifest.json")["planned_jobs"]
+    for job in jobs:
+        key = report.job_key(job)
+        selection["training_record_sha256"][key] = report.sha(report.unpack(bundle, f"controls/jobs/{key}/training.json"))
+    put(bundle, "controls/selection.json", selection)
+    rows = []
+    for job in jobs:
+        key = report.job_key(job)
+        training = report.read(bundle, f"controls/jobs/{key}/training.json")
+        prefix = f"controls/evaluation/{key}"
+        payload = report.read(bundle, prefix + "/record.json.gz")
+        payload.update(selection_sha256=report.digest(selection), training_record_sha256=selection["training_record_sha256"][key])
+        for row in payload["records"]:
+            if row["kind"] == "control":
+                row["validation_loss"] = training["controls"][row["variant"]]["candidates"][row["candidate_index"]]["validation_loss"]
+                choice = selection["selections"][f"{job['dataset']}/{job['architecture']}/{row['variant']}"]["selected_index"]
+                row["selected_by_validation"] = row["candidate_index"] == choice
+        put(bundle, prefix + "/record.json.gz", payload)
+        receipt = report.read(bundle, prefix + "/complete.json")
+        receipt["record_sha256"] = report.sha(report.unpack(bundle, prefix + "/record.json.gz"))
+        put(bundle, prefix + "/complete.json", receipt)
+        rows.extend({**job, **row} for row in payload["records"])
+    result = report.read(bundle, "controls/results.json")
+    result.update(records=rows, selection_sha256=report.sha(report.unpack(bundle, "controls/selection.json")))
+    put(bundle, "controls/results.json", result)
+
+
+@pytest.mark.parametrize("change", ["whitespace", "coherent_choice"])
+def test_external_frozen_selection_rejects_self_consistent_replacement(evidence, tmp_path, change):
+    bundle, arrays, sources = evidence
+    frozen = tmp_path / "frozen-selection.json"
+    frozen.write_bytes(report.unpack(bundle, "controls/selection.json"))
+    output = tmp_path / "publication"
+    status = report.write_publication(output, report.unpack(bundle, "config.json"), bundle, arrays, sources, SAVED, frozen)
+    assert status["selection_verification"] == "external_bytes"
+    selection = report.read(bundle, "controls/selection.json")
+    if change == "coherent_choice":
+        for key in selection["training_record_sha256"]:
+            name = f"controls/jobs/{key}/training.json"
+            training = report.read(bundle, name)
+            training["controls"]["teacher"]["candidates"][0]["validation_loss"] = .1
+            put(bundle, name, training)
+        choice = selection["selections"]["wikics/gcn/teacher"]
+        choice.update(selected_index=0, learning_rate=.001)
+        choice["candidates"][0]["mean_validation_loss"] = .1
+        put(bundle, "controls/selection.json", selection)
+        refresh_control_links(bundle)
+    else:
+        bundle["controls/selection.json"] = report.packed(json.dumps(selection, indent=2).encode() + b"\n")
+        result = report.read(bundle, "controls/results.json")
+        result["selection_sha256"] = report.sha(report.unpack(bundle, "controls/selection.json"))
+        put(bundle, "controls/results.json", result)
+    derived = report.summarize(*report.audit(bundle, arrays, sources), sources)
+    for name, value in (("evidence.json.gz", bundle), ("summary.json.gz", derived)):
+        if name == "evidence.json.gz":
+            value = {**value, "saved_hashes.json": report.packed(report.canonical({n: report.sha(b) for n, b in SAVED.items()}))}
+        (output / name).write_bytes(gzip.compress(report.canonical(value), mtime=0))
+    (output / "RESULTS.md").write_text(report.report_markdown(derived), encoding="utf-8")
+    resign(output)
+    assert report.verify(output)["selection_verification"] == "internal_only"
+    with pytest.raises(ValueError, match="External frozen selection bytes mismatch"):
+        report.verify(output, frozen)
+    with pytest.raises(ValueError, match="External frozen selection bytes mismatch"):
+        report.write_publication(tmp_path / "refused", report.unpack(bundle, "config.json"), bundle, arrays, sources, SAVED, frozen)
+    assert not (tmp_path / "refused").exists()
+
+
+@pytest.mark.parametrize("change,error", [("artifact", "Shuffle artifact checksum"), ("digest", "Shuffle mapping checksum"),
+                                           ("pool", "exactly the training pool"), ("fixed_points", "fixed-point"),
+                                           ("missing", "Malformed follow-up evidence")])
+def test_resigned_shuffle_evidence_rejected(evidence, tmp_path, change, error):
+    bundle, arrays, sources = evidence
+    output = tmp_path / "publication"
+    report.write_publication(output, report.unpack(bundle, "config.json"), bundle, arrays, sources, SAVED)
+    bundle = json.loads(gzip.decompress((output / "evidence.json.gz").read_bytes()))
+    key = "wikics-gcn-split00-seed1"
+    name = f"controls/jobs/{key}/shuffle_mapping.json.gz"
+    mapping = report.read(bundle, name)
+    mapping["source_node_indices"] = [6, 0, 1] if change == "pool" else [6, 0, 7]
+    mapping["fixed_points"] = 0 if change in ("fixed_points", "digest", "artifact") else 1
+    if change != "digest":
+        mapping["mapping_sha256"] = report.digest({k: v for k, v in mapping.items() if k != "mapping_sha256"})
+    put(bundle, name, mapping)
+    if change != "artifact":
+        training_name = f"controls/jobs/{key}/training.json"
+        training = report.read(bundle, training_name)
+        training["artifact_sha256"]["shuffle_mapping.json.gz"] = report.sha(report.unpack(bundle, name))
+        training["shuffle"] = {k: v for k, v in mapping.items() if k not in ("train_node_indices", "source_node_indices")}
+        put(bundle, training_name, training)
+        refresh_control_links(bundle)
+    if change == "missing":
+        del bundle[name]
+    (output / "evidence.json.gz").write_bytes(gzip.compress(report.canonical(bundle), mtime=0))
+    resign(output)
+    with pytest.raises(ValueError, match=error):
+        report.verify(output)
+
+
+def test_shuffle_maps_match_across_architectures_and_allow_fixed_points(evidence):
+    bundle, arrays, _ = evidence
+    key = "wikics-gcn-split00-seed1"
+    training = report.read(bundle, f"controls/jobs/{key}/training.json")
+    settings = report.read(bundle, "config.json")["controls"]
+    job = {k: training[k] for k in ("dataset", "architecture", "split", "seed")}
+    mask = arrays["wikics-split00__train_mask"]
+    shared = {}
+    report._check_shuffle(bundle, key, job, mask, training, settings, shared)
+    sage = {**job, "architecture": "sage"}
+    sage_key = report.job_key(sage)
+    name = f"controls/jobs/{sage_key}/shuffle_mapping.json.gz"
+    bundle[name] = bundle[f"controls/jobs/{key}/shuffle_mapping.json.gz"]
+    report._check_shuffle(bundle, sage_key, sage, mask, training, settings, shared)
+    mapping = report.read(bundle, name)
+    mapping["source_node_indices"] = [0, 7, 6]  # Valid pool and fixed-point count, different map.
+    mapping["mapping_sha256"] = report.digest({k: v for k, v in mapping.items() if k != "mapping_sha256"})
+    put(bundle, name, mapping)
+    changed = copy.deepcopy(training)
+    changed["shuffle"] = {k: v for k, v in mapping.items() if k not in ("train_node_indices", "source_node_indices")}
+    changed["artifact_sha256"]["shuffle_mapping.json.gz"] = report.sha(report.unpack(bundle, name))
+    with pytest.raises(ValueError, match="Cross-architecture shuffle mapping"):
+        report._check_shuffle(bundle, sage_key, sage, mask, changed, settings, shared)
+
+
+def test_added_contrast_caps_and_alignment_tables(evidence):
+    bundle, arrays, sources = evidence
+    summary = report.summarize(*report.audit(bundle, arrays, sources), sources)
+    group = summary["groups"]["wikics/gcn"]
+    contrast = group["rates"]["0.001"]["shuffled_full_minus_true_no_kl"]["test"]
+    assert contrast["accuracy_pp"]["per_seed"] == {"1": -50, "2": -50}
+    assert contrast["macro_f1"]["seed_means"]["mean"] == pytest.approx(-2 / 3)
+    assert group["caps"]["budget/full"]["by_rate"]["0.001"] == {"n_jobs": 4, "reached": 1, "best_at_limit": 1, "refits": 1}
+    assert group["caps"]["control/teacher"]["by_rate"]["0.01"]["reached"] == 0
+    text = report.report_markdown(summary)
+    assert "Without shuffled no-KL" in text
+    assert "| wikics/gcn | train_mean/baseline | train | 0.50000 | 0.70000 | 1.20000 | 0.10000 | 0.20000 | 0.30000 |" in text
+    assert "| wikics/gcn | full/trained | nontrain |" in text
+
+
+def test_publication_cli_requires_external_selection(tmp_path):
+    result = subprocess.run([sys.executable, "-I", str(Path(report.__file__).resolve()),
+                             *[value for flag in ("original-publication", "saved", "evaluation", "controls", "config", "output")
+                               for value in ("--" + flag, str(tmp_path / flag))]], capture_output=True, text=True)
+    assert result.returncode != 0 and "including --frozen-selection" in result.stderr
+
+
 def test_complete_publication_is_deterministic_and_isolated_without_torch(evidence, tmp_path):
     bundle, arrays, sources = evidence
     for name in ("one", "two"):
@@ -188,9 +347,12 @@ def test_complete_publication_is_deterministic_and_isolated_without_torch(eviden
         assert status["exact_prefix_refits_reported"] == 2
     contents = lambda p: {x.relative_to(p): x.read_bytes() for x in p.rglob("*") if x.is_file()}
     assert contents(tmp_path / "one") == contents(tmp_path / "two")
-    code = "import runpy,sys;sys.argv=[sys.argv[1],'--verify',sys.argv[2]];runpy.run_path(sys.argv[0],run_name='__main__');assert not any(k=='torch' or k.startswith('torch.') for k in sys.modules)"
-    result = subprocess.run([sys.executable, "-I", "-c", code, str(Path(report.__file__).resolve()), str(tmp_path / "one")], capture_output=True, text=True)
+    frozen = tmp_path / "frozen-selection.json"
+    frozen.write_bytes(report.unpack(bundle, "controls/selection.json"))
+    code = "import runpy,sys;sys.argv=[sys.argv[1],'--verify',sys.argv[2],'--frozen-selection',sys.argv[3]];runpy.run_path(sys.argv[0],run_name='__main__');assert not any(k=='torch' or k.startswith('torch.') for k in sys.modules)"
+    result = subprocess.run([sys.executable, "-I", "-c", code, str(Path(report.__file__).resolve()), str(tmp_path / "one"), str(frozen)], capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout)["selection_verification"] == "external_bytes"
 
 
 @pytest.mark.parametrize("kind", ["summary", "report", "predictions", "source", "missing_candidate", "saved", "missing_file"])
