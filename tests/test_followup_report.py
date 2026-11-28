@@ -1,0 +1,270 @@
+"""A complete synthetic follow-up verifies without Torch and resists re-signed edits."""
+import copy
+import gzip
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+import numpy as np
+import pytest
+
+import summarize_followup as report
+
+SAVED = {"diagnostics.json.gz": gzip.compress(b'{"fixture": true}', mtime=0),
+         "summary.json": b'{"fixture": true}\n', "DIAGNOSTICS.md": b"Synthetic saved-diagnostic payload.\n"}
+
+
+def put(bundle, name, value):
+    data = report.canonical(value)
+    bundle[name] = report.packed(gzip.compress(data, mtime=0) if name.endswith(".gz") else data)
+
+
+def candidate(index, variant, key, cap=False):
+    return {"index": index, "learning_rate": [.001, .01, .1][index],
+            "validation_loss": [1.0, .5, .8][index], "best_epoch": 10 if cap else 3,
+            "epochs_run": 10 if cap else 5, "stopped_at_limit": cap, "best_epoch_at_limit": cap,
+            "head_file": f"{variant}_{index}.pt", "history_file": f"{variant}_{index}.json.gz",
+            "head_sha256": report.sha(f"{key}/{variant}/{index}".encode())}
+
+
+@pytest.fixture
+def evidence():
+    bundle, arrays = {}, {}
+    sources = {name: {"text": f"# {name}\n", "sha256": report.sha(f"# {name}\n".encode())}
+               for name in ("followup_common.py", "evaluate_followup.py", "train_followup_controls.py", "summarize_followup.py", "diagnostics_saved.py")}
+    oc = {"datasets": {"wikics": {"splits": [0, 1], "seeds": [1, 2]}}, "architectures": ["gcn"],
+          "head": {"lrs": [.001, .01, .1], "epochs": 10}}
+    jobs = [{"dataset": "wikics", "architecture": "gcn", "split": sp, "seed": se} for sp in [0, 1] for se in [1, 2]]
+    old_source = {"model.py": {"text": "# training source\n", "sha256": report.sha(b"# training source\n")}}
+    hashes = {name: value["sha256"] for name, value in old_source.items()}
+    om = {"config": oc, "config_sha256": report.digest(oc), "planned_jobs": jobs, "runtime": {},
+          "source": {"file_sha256": hashes, "source_sha256": report.digest(hashes)}}
+    osel = {"config_sha256": report.digest(oc), "training_record_sha256": {}, "selections": {}}
+    for variant in report.ORIGINAL:
+        osel["selections"][f"wikics/gcn/{variant}"] = {"selected_index": 1, "learning_rate": .01}
+    old_records = {}
+    for j, job in enumerate(jobs):
+        key = report.job_key(job)
+        old = {**job, "backbone_state_sha256": report.sha(key.encode()), "backbone_config": {"num_classes": 2}, "variants": {}, "artifact_sha256": {}}
+        for variant in report.ORIGINAL:
+            cs = [candidate(i, variant, key, j == 0 and variant == "full" and i == 0) for i in range(3)]
+            old["variants"][variant] = {"candidates": cs, "initial_representation_state_sha256": report.sha((variant + "initial").encode()),
+                                        "representation_state_sha256": report.sha((variant + "trained").encode())}
+            for c in cs:
+                old["artifact_sha256"][c["history_file"]] = report.sha(c["history_file"].encode())
+                old["artifact_sha256"][c["head_file"]] = c["head_sha256"]
+        old_records[key] = old
+        put(bundle, f"original/training/{key}.json", old)
+        osel["training_record_sha256"][key] = report.sha(report.unpack(bundle, f"original/training/{key}.json"))
+    for name, value in (("config.json", oc), ("manifest.json", om), ("selection.json", osel),
+                         ("export_manifest.json", {"format": "fixture-v2", "files": {"predictions.npz": {"sha256": "0" * 64}}}), ("source_snapshot.json.gz", old_source)):
+        put(bundle, "original/" + name, value)
+    original_results = {"config_sha256": report.digest(oc), "selection_sha256": report.sha(report.unpack(bundle, "original/selection.json")),
+                        "records": [{**job, "variant": variant,
+                                     "validation": {"accuracy": 1.0, "macro_f1": 1.0, "n_nodes": 2},
+                                     "test": {"accuracy": 1.0, "macro_f1": 1.0, "n_nodes": 2}}
+                                    for job in jobs for variant in ("joint", *report.ORIGINAL)]}
+    put(bundle, "original/results.json.gz", original_results)
+    config = {"source": {"git_commit": "frozen-original", "source_sha256": report.digest(hashes)},
+              "evaluation": {"variants": list(report.ORIGINAL), "candidate_indices": [0, 1, 2]},
+              "controls": {"variants": list(report.CONTROLS), "candidate_indices": [0, 1, 2]},
+              "budget_sensitivity": {"variants": list(report.BUDGET), "candidate_indices": [0, 1, 2], "head_epochs": 20, "expected_pairs": 1}}
+    for name, field in (("config.json", "config_sha256"), ("manifest.json", "manifest_sha256"),
+                        ("selection.json", "selection_sha256"), ("export_manifest.json", "publication_manifest_sha256")):
+        config["source"][field] = report.sha(report.unpack(bundle, "original/" + name))
+    config["source"]["results_sha256"] = report.sha(gzip.decompress(report.unpack(bundle, "original/results.json.gz")))
+    put(bundle, "config.json", config)
+    manifests = {}
+    for kind in ("evaluation", "controls"):
+        names = ("followup_common.py", "evaluate_followup.py") + (("train_followup_controls.py",) if kind == "controls" else ())
+        manifests[kind] = {"kind": "saved_candidate_evaluation" if kind == "evaluation" else "controls_and_budget",
+                           "followup_config_sha256": report.digest(config), "runtime": {},
+                           "source": {k: v for k, v in config["source"].items() if k not in ("git_commit", "publication_manifest_sha256")},
+                           "implementation_sha256": {name: sources[name]["sha256"] for name in names}}
+        put(bundle, kind + "/manifest.json", manifests[kind])
+    selection = {"manifest_sha256": report.digest(manifests["controls"]), "training_record_sha256": {}, "selections": {}}
+    new_records = {}
+    for job in jobs:
+        key = report.job_key(job); old = old_records[key]
+        new = {**job, "manifest_sha256": report.digest(manifests["controls"]), "followup_config_sha256": report.digest(config),
+               "source_training_sha256": osel["training_record_sha256"][key], "backbone_state_sha256": old["backbone_state_sha256"],
+               "controls": {}, "budget": {}, "artifact_sha256": {}}
+        for variant in report.CONTROLS:
+            new["controls"][variant] = {"candidates": [candidate(i, variant, key) for i in range(3)]}
+        for variant in report.BUDGET:
+            cs = []
+            for i, orig in enumerate(old["variants"][variant]["candidates"]):
+                affected = any(old["variants"][v]["candidates"][i]["stopped_at_limit"] for v in report.BUDGET)
+                c = {**orig, "refit": affected}
+                if affected:
+                    c.update(head_sha256=report.sha((orig["head_sha256"] + "extended").encode()), epochs_run=20,
+                             best_epoch=20, stopped_at_limit=True, best_epoch_at_limit=True,
+                             exact_history_prefix=True, original_best_state_verified=True,
+                             original_head_sha256=orig["head_sha256"], original_history_sha256=old["artifact_sha256"][orig["history_file"]],
+                             original_epochs_run=orig["epochs_run"], original_best_epoch=orig["best_epoch"])
+                cs.append(c)
+            new["budget"][variant] = {"candidates": cs}
+        new_records[key] = new
+        for section in ("controls", "budget"):
+            for variant, info in new[section].items():
+                for c in info["candidates"]:
+                    if section == "controls" or c["refit"]:
+                        new["artifact_sha256"][c["head_file"]] = c["head_sha256"]
+        put(bundle, f"controls/jobs/{key}/training.json", new)
+        selection["training_record_sha256"][key] = report.sha(report.unpack(bundle, f"controls/jobs/{key}/training.json"))
+    for variant in report.CONTROLS:
+        selection["selections"][f"wikics/gcn/{variant}"] = {"selected_index": 1, "learning_rate": .01,
+            "candidates": [{"index": i, "learning_rate": rate, "mean_validation_loss": [1.0, .5, .8][i], "n_jobs": 4}
+                           for i, rate in enumerate(oc["head"]["lrs"])]}
+    put(bundle, "controls/selection.json", selection)
+    controls_result_rows = []
+    for job in jobs:
+        key, shared = report.job_key(job), f"wikics-split{job['split']:02d}"
+        labels = np.array([0, 1, 0, 1, 0, 1], dtype=np.uint8)
+        masks = {pool: np.isin(np.arange(6), nodes) for pool, nodes in {
+            "train": [0], "stopping": [1], "val": [2, 3], "test": [4, 5], "nontrain": [1, 2, 3, 4, 5]}.items()}
+        arrays.update({shared + "__labels": labels, shared + "__node_index": np.arange(6),
+                       **{f"{shared}__{pool}_mask": mask for pool, mask in masks.items()}})
+        for producer in ("evaluation", "controls"):
+            rows = []
+            families = (("original", report.ORIGINAL),) if producer == "evaluation" else (("control", report.CONTROLS), ("budget", report.BUDGET))
+            for kind, variants in families:
+                for variant in variants:
+                    for i in range(3):
+                        c = (old_records[key]["variants"] if kind == "original" else new_records[key]["controls" if kind == "control" else "budget"])[variant]["candidates"][i]
+                        pred = labels.copy()
+                        if variant in ("full", "shuffled_proxy") and i == 0:
+                            pred[4] = 1
+                        arrays[report.pred_key(job, kind, variant, i)] = pred
+                        row = {"variant": variant, "candidate_index": i, "prediction_key": f"pred_{kind}_{variant}_{i}",
+                               **{field: c[field] for field in ("learning_rate", "validation_loss", "head_sha256", "best_epoch", "epochs_run", "stopped_at_limit", "best_epoch_at_limit")},
+                               "scores": {pool: report.score(pred, labels, mask, 2) for pool, mask in masks.items()}}
+                        if kind == "original":row["selected_original"] = i == 1
+                        else:row.update(kind=kind, selected_by_validation=i == 1, refit=c.get("refit"),
+                                        teacher_required_at_inference=kind == "control" and variant == "teacher",
+                                        architecture_independent_duplicate=kind == "control" and variant == "teacher")
+                        rows.append(row)
+            payload = {"job": job, "num_classes": 2, "run_identity_sha256": report.digest(manifests[producer]),
+                       "training_record_sha256": (osel if producer == "evaluation" else selection)["training_record_sha256"][key],
+                       "backbone_state_sha256": old_records[key]["backbone_state_sha256"], "records": rows}
+            if producer == "controls":
+                payload["selection_sha256"] = report.digest(selection)
+                controls_result_rows.extend({**job, **row} for row in rows)
+            else:
+                stats = {pool: {"n_nodes": int(mask.sum()), "mse_sum_features": .5, "cosine_mean": .7} for pool, mask in masks.items()}
+                payload["alignment"] = {"train_mean": stats, **{v: {"trained": stats, "initial": stats,
+                    "initial_state_sha256": old_records[key]["variants"][v]["initial_representation_state_sha256"],
+                    "trained_state_sha256": old_records[key]["variants"][v]["representation_state_sha256"]} for v in ("proxy", "purifier", "full")}}
+            prefix = f"evaluation/jobs/{key}" if producer == "evaluation" else f"controls/evaluation/{key}"
+            put(bundle, prefix + "/record.json.gz", payload)
+            put(bundle, prefix + "/complete.json", {"job": job, "run_identity_sha256": payload["run_identity_sha256"],
+                "record_sha256": report.sha(report.unpack(bundle, prefix + "/record.json.gz"))})
+    put(bundle, "controls/results.json", {"records": controls_result_rows, "n_jobs": 4, "n_model_results": 72,
+        "selection_sha256": report.sha(report.unpack(bundle, "controls/selection.json")), "manifest_sha256": report.digest(manifests["controls"])})
+    content = {"source_npz_sha256": "0" * 64, "shared": {}, "selected_predictions": {}}
+    for job in jobs:
+        key, shared = report.job_key(job), f"wikics-split{job['split']:02d}"
+        for name in ("labels", "node_index", "train_mask", "stopping_mask", "val_mask", "test_mask"):
+            content["shared"][f"{shared}__{name}"] = report.array_digest(arrays[f"{shared}__{name}"])
+        for variant in report.ORIGINAL:
+            content["selected_predictions"][f"{key}-{variant}"] = report.array_digest(arrays[report.pred_key(job, "original", variant, 1)])
+    put(bundle, "original/compact_content.json", content)
+    return bundle, arrays, sources
+
+
+def resign(path):
+    manifest = json.loads((path / "publication_manifest.json").read_bytes())
+    manifest["files"] = report._file_inventory(path)
+    manifest["manifest_sha256"] = report.digest({k: v for k, v in manifest.items() if k != "manifest_sha256"})
+    (path / "publication_manifest.json").write_bytes(report.canonical(manifest))
+
+
+def test_complete_publication_is_deterministic_and_isolated_without_torch(evidence, tmp_path):
+    bundle, arrays, sources = evidence
+    for name in ("one", "two"):
+        status = report.write_publication(tmp_path / name, report.unpack(bundle, "config.json"), bundle, arrays, sources, SAVED)
+        assert status["counts"] == {"original": 48, "control": 48, "budget": 24}
+        assert status["exact_prefix_refits_reported"] == 2
+    contents = lambda p: {x.relative_to(p): x.read_bytes() for x in p.rglob("*") if x.is_file()}
+    assert contents(tmp_path / "one") == contents(tmp_path / "two")
+    code = "import runpy,sys;sys.argv=[sys.argv[1],'--verify',sys.argv[2]];runpy.run_path(sys.argv[0],run_name='__main__');assert not any(k=='torch' or k.startswith('torch.') for k in sys.modules)"
+    result = subprocess.run([sys.executable, "-I", "-c", code, str(Path(report.__file__).resolve()), str(tmp_path / "one")], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize("kind", ["summary", "report", "predictions", "source", "missing_candidate", "saved", "missing_file"])
+def test_resigned_publication_rejects_semantic_tampering(evidence, tmp_path, kind):
+    bundle, arrays, sources = evidence
+    output = tmp_path / "publication"
+    report.write_publication(output, report.unpack(bundle, "config.json"), bundle, arrays, sources, SAVED)
+    if kind == "summary":
+        data = json.loads(gzip.decompress((output / "summary.json.gz").read_bytes()))
+        data["counts"]["original"] -= 1
+        (output / "summary.json.gz").write_bytes(gzip.compress(report.canonical(data), mtime=0))
+    elif kind == "report":
+        (output / "RESULTS.md").write_text("Unrelated claims", encoding="utf-8")
+    elif kind == "predictions":
+        arrays["wikics-gcn-split00-seed1__original__probe__0"][4] = 1
+        np.savez_compressed(output / "predictions.npz", **arrays)
+    elif kind == "source":
+        sources["evaluate_followup.py"]["text"] += "# Changed implementation\n"
+        sources["evaluate_followup.py"]["sha256"] = report.sha(sources["evaluate_followup.py"]["text"].encode())
+        (output / "source_snapshot.json.gz").write_bytes(gzip.compress(report.canonical(sources), mtime=0))
+    elif kind == "saved":
+        (output / "saved" / "DIAGNOSTICS.md").write_text("Changed saved claims", encoding="utf-8")
+    elif kind == "missing_file":
+        (output / "saved" / "DIAGNOSTICS.md").unlink()
+    else:
+        bundle = json.loads(gzip.decompress((output / "evidence.json.gz").read_bytes()))
+        prefix = "evaluation/jobs/wikics-gcn-split00-seed1"
+        data = report.read(bundle, prefix + "/record.json.gz");data["records"].pop()
+        put(bundle, prefix + "/record.json.gz", data)
+        receipt = report.read(bundle, prefix + "/complete.json")
+        receipt["record_sha256"] = report.sha(report.unpack(bundle, prefix + "/record.json.gz"))
+        put(bundle, prefix + "/complete.json", receipt)
+        (output / "evidence.json.gz").write_bytes(gzip.compress(report.canonical(bundle), mtime=0))
+    resign(output)
+    with pytest.raises(ValueError, match={"summary": "summary", "report": "report", "predictions": "score", "source": "implementation",
+                                         "missing_candidate": "candidate grid", "saved": "Saved diagnostic hash", "missing_file": "required-file grid"}[kind]):
+        report.verify(output)
+
+
+def test_coherent_wrong_selection_fails_at_validation_choice(evidence):
+    bundle, arrays, sources = evidence
+    selection = report.read(bundle, "controls/selection.json")
+    selection["selections"]["wikics/gcn/shuffled_proxy"].update(selected_index=0, learning_rate=.001)
+    put(bundle, "controls/selection.json", selection)
+    with pytest.raises(ValueError, match="Validation-selected control index"):
+        report.audit(bundle, arrays, sources)
+
+
+def test_missing_prefix_proof_rejected_after_training_hashes_refresh(evidence):
+    bundle, arrays, sources = evidence
+    name = "controls/jobs/wikics-gcn-split00-seed1/training.json"
+    training = report.read(bundle, name)
+    training["budget"]["full"]["candidates"][0]["exact_history_prefix"] = False
+    put(bundle, name, training)
+    selection = report.read(bundle, "controls/selection.json")
+    selection["training_record_sha256"]["wikics-gcn-split00-seed1"] = report.sha(report.unpack(bundle, name))
+    put(bundle, "controls/selection.json", selection)
+    for seed in [1, 2]:
+        for split in [0, 1]:
+            prefix = f"controls/evaluation/wikics-gcn-split{split:02d}-seed{seed}"
+            record = report.read(bundle, prefix + "/record.json.gz")
+            record["selection_sha256"] = report.digest(selection)
+            record["training_record_sha256"] = selection["training_record_sha256"][report.job_key(record["job"])]
+            put(bundle, prefix + "/record.json.gz", record)
+            receipt = report.read(bundle, prefix + "/complete.json")
+            receipt["record_sha256"] = report.sha(report.unpack(bundle, prefix + "/record.json.gz"))
+            put(bundle, prefix + "/complete.json", receipt)
+    with pytest.raises(ValueError, match="Budget prefix identity"):
+        report.audit(bundle, arrays, sources)
+
+
+def test_original_selected_vectors_link_all_nodes_not_only_test_scores(evidence):
+    bundle, arrays, sources = evidence
+    key = "wikics-gcn-split00-seed1__original__probe__1"
+    arrays[key][0] = 1  # Test and validation scores remain unchanged.
+    with pytest.raises(ValueError, match="Original selected prediction content"):
+        report.audit(bundle, arrays, sources)
