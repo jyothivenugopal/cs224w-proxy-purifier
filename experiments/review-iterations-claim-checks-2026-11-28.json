@@ -1,0 +1,36 @@
+{
+  "checks": 129,
+  "covered_claims": [
+    "all-rate paired accuracy and macro-F1 effects and seed signs",
+    "selected versus matched-rate scope",
+    "cap counts and asymmetric budget coverage",
+    "alignment comparison to initialization and training-mean baseline",
+    "paired five-seed means and sample SD",
+    "recorded plan/selection chronology and exact frozen selection bytes"
+  ],
+  "detailed_receipt": "/tmp/cs224w-bb97ffb-scientific-consistency-20261128.json",
+  "detailed_receipt_sha256": "8b52b50a114eb855f5ddb6d5ed4ff72bcf503001a47378bb8ba049145eff86b4",
+  "failures": [],
+  "limits": [
+    "The review checks existing exposed-data results; it creates no independent confirmatory evidence.",
+    "Local timestamps do not prove wall-clock chronology independently.",
+    "Missing shuffled noKL and fixed alignment budget remain explicit study limits."
+  ],
+  "recommended_substantive_changes": [],
+  "recorded_at_utc": "2026-11-28T21:58:39.407140+00:00",
+  "reviewed_commit": "bb97ffbb896e3778afc0fbc2b508597532aba0ad",
+  "scope": "Independent compact-summary arithmetic and scientific/prose consistency review. No new inference, training, prediction scoring, or rerun of the 99,993-check audit.",
+  "source_sha256": {
+    "/Users/kevin.lee1/.codex/worktrees/fresh-cora-wikics-analysis/cs224w-proxy-purifier/experiments/FOLLOWUP_ANALYSIS.md": "fda62fc6bfcfe015c4bf71bf8344759089637db2c69a9d3b889b7fa050477e36",
+    "/Users/kevin.lee1/.codex/worktrees/fresh-cora-wikics-analysis/cs224w-proxy-purifier/experiments/followup-execution-2026-11-28.json": "5ce4a6e27c7d709858f17353e6273f01463f801197c21ea11c19a5d507195d7b",
+    "/Users/kevin.lee1/.codex/worktrees/fresh-cora-wikics-analysis/cs224w-proxy-purifier/experiments/frozen/followup-2026-11-28-selection.json": "f10b9fc377cef2921817f85b9b87c313a52ae8a99ba772891c21ae98f94432d5",
+    "/Users/kevin.lee1/.codex/worktrees/fresh-cora-wikics-analysis/cs224w-proxy-purifier/experiments/results/followup-2026-11-28/saved/DIAGNOSTICS.md": "8611bd53c34869d6b56ea13bd9223c54fcc47a11e9dedb85c58f136f103d61de",
+    "/Users/kevin.lee1/.codex/worktrees/fresh-cora-wikics-analysis/cs224w-proxy-purifier/experiments/results/followup-2026-11-28/summary.json.gz": "d26da7fba22c6e6f4a94afce4731e926505975a582e1795a8135e549ca7e9f3a",
+    "/Users/kevin.lee1/.codex/worktrees/fresh-cora-wikics-analysis/cs224w-proxy-purifier/experiments/results/fresh-2026-11-27/summary.json": "e40faef62976f60dc3281c7e85645233491a4edb6f7f91a2fe87bb284d11c240",
+    "/Users/kevin.lee1/.codex/worktrees/fresh-cora-wikics-analysis/cs224w-proxy-purifier/runs/followup-2026-11-28/numeric-audit-interpretation.json": "b16ab7112eb3d471f927d4fa4dbdd247da2460763563bdcc97d4fd70c209f7af",
+    "/tmp/cs224w-ta-reply.md": "3d7c85cf5b400acfc7ec3720ca869080eb3df2dcb22d35d85cce8b29e39d35b3",
+    "/tmp/cs224w_claim_check_bb97ffb.py": "89a762bfd22953c78d6da02a696c51361864623165cb251f8b453c8101e6a998"
+  },
+  "status": "passed",
+  "substantive_scientific_or_prose_errors_found": 0
+}

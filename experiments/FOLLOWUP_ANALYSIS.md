@@ -111,7 +111,7 @@ Neither this follow-up nor its teacher-only control establishes performance unde
 
 ## Verification and remaining scope
 
-All 206 tests passed; four CUDA tests skipped on this CPU.
+All 233 tests passed; four CUDA tests skipped on this CPU.
 A separate NumPy implementation recomputed validation and test scores for all 6,300 candidates.
 It completed 99,993 checks without mismatches. The compact verifier also checks the other three score pools.
 A separate audit checked all 514 saved history prefixes, 105 shuffle pairs, and 315 teacher-head pairs across architectures.
@@ -128,7 +128,7 @@ These checks support a bounded result about this adaptation. They do not establi
 See the [execution guide](FOLLOWUP_REPRODUCTION.md), [training audit](followup-training-audit-2026-11-28.json),
 [numeric audit](followup-numeric-audit-2026-11-28.json), and [validation receipt](followup-validation-2026-11-28.json).
 
-## Review and final corrections
+## Earlier review and corrections
 
 Claude Fable 5.2 and Gemini 4 Carbon completed independent scientific and code reviews, followed by reconciliation.
 The scientific review rated this study 7/10 and evidence for full over simpler controls 2/10.
@@ -142,3 +142,6 @@ Two regression tests cover this change. The full suite passed 206 tests, with fo
 The report, predictions, and plotted values remain unchanged; only the publisher hash changes in the summary.
 The models reviewed the preceding revision; local checks verified this final correction.
 See the [review record](followup-thanos-review-2026-11-28.json) and [preservation check](followup-render-preservation-2026-11-28.json).
+
+The [review log](REVIEW_ITERATIONS-2026-11-28.md) tracks the three additional rounds.
+Their consistency checks preserve the published results.

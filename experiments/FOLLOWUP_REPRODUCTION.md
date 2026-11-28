@@ -5,7 +5,7 @@ The original publication remains unchanged. Follow-up files belong in a separate
 
 ## Verify the published results
 
-Run these commands from the repository root with the recorded NumPy version:
+Run these commands from the repository root with the verified environment: Python 3.13.5 and NumPy 2.5.5.
 
 ```sh
 python -I export_benchmark.py --verify experiments/results/fresh-2026-11-27
@@ -23,6 +23,8 @@ The V2 archive includes each recorded shuffle map and checks its hashes, trainin
 These checks verify the recorded permutations; they do not replay Torch's random generator.
 Retain fixed points; do not redraw a permutation based on outcomes.
 The verifier also checks recorded source identities, complete grids, budget eligibility, and evidence relationships.
+Teacher copies must agree across architectures, and reused budget heads must match their original predictions.
+The saved diagnostics must match the recorded script and original file inventory. Alignment records require all producer fields.
 It does not train models, rerun inference, or independently reconstruct alignment statistics from tensors.
 Full checkpoints, tensors, complete loss curves, and their recorded hashes remain in the local run folders.
 The saved diagnostic report covers the original predictions and sampled curves; its files carry hashes in the follow-up publication.

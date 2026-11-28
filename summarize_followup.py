@@ -17,6 +17,12 @@ BUDGET = ("purifier", "full")
 POOLS = ("train", "stopping", "val", "test", "nontrain")
 SHARED = ("labels", "node_index", *(f"{p}_mask" for p in POOLS))
 SAVED_FILES = ("diagnostics.json.gz", "summary.json", "DIAGNOSTICS.md")
+SOURCE_FILES = {"followup_common.py", "evaluate_followup.py", "train_followup_controls.py",
+                "diagnostics_saved.py", "summarize_followup.py"}
+ALIGNMENT_FIELDS = {"n_nodes", "mse_sum_features", "cosine_mean", "feature_norm_mean", "feature_norm_sd",
+                    "feature_variance_mean", "teacher_variance_mean", "kl_graph_to_teacher"}
+UNCHANGED_HEAD_FIELDS = ("validation_loss", "stopping_loss", "best_epoch", "epochs_run", "stopped_at_limit", "best_epoch_at_limit")
+STOPPING_LOSS_TOLERANCE = 1e-6
 
 
 def require(value, message):
@@ -165,6 +171,7 @@ def _audit(bundle, arrays, sources):
     require(set(old_sources) == set(om["source"]["file_sha256"]), "Original source snapshot grid mismatch")
     for name, item in old_sources.items():
         require(sha(item["text"].encode()) == item["sha256"] == om["source"]["file_sha256"][name], "Original source snapshot checksum mismatch")
+    require(set(sources) == SOURCE_FILES, "Follow-up source snapshot grid mismatch")
     for name, item in sources.items():
         require(sha(item["text"].encode()) == item["sha256"], "Follow-up source snapshot checksum mismatch")
     jobs = [{"dataset": d, "architecture": a, "split": sp, "seed": se}
@@ -215,6 +222,7 @@ def _audit(bundle, arrays, sources):
                         and [c["learning_rate"] for c in candidates] == rates, "Training candidate grid mismatch")
     _check_selection(selection, controls, CONTROLS, oc)
     flat, alignment, expected_arrays, refits, shuffle_maps = {}, {}, set(), 0, {}
+    teacher_copies = {}
     for job in jobs:
         key = job_key(job)
         shared = f"{job['dataset']}-split{job['split']:02d}"
@@ -272,6 +280,8 @@ def _audit(bundle, arrays, sources):
                 else:
                     require(originals[key]["artifact_sha256"][candidate["head_file"]] == candidate["head_sha256"], "Original head artifact link mismatch")
                 if kind == "budget":
+                    require(type(row["refit"]) is bool and type(candidate["refit"]) is bool,
+                            "Budget refit fields must be booleans")
                     affected = any(originals[key]["variants"][v]["candidates"][i]["stopped_at_limit"] for v in BUDGET)
                     require(row["refit"] == candidate["refit"] == affected, "Budget eligibility mismatch")
                     if affected:
@@ -280,11 +290,33 @@ def _audit(bundle, arrays, sources):
                                 and candidate["original_history_sha256"] == originals[key]["artifact_sha256"][original[i]["history_file"]]
                                 and candidate["original_epochs_run"] == original[i]["epochs_run"]
                                 and candidate["original_best_epoch"] == original[i]["best_epoch"], "Budget prefix identity mismatch")
+                        require(candidate["epochs_run"] >= original[i]["epochs_run"]
+                                and candidate["best_epoch"] >= original[i]["best_epoch"]
+                                and candidate["stopping_loss"] <= original[i]["stopping_loss"] + STOPPING_LOSS_TOLERANCE,
+                                "Budget replay epoch or stopping-loss mismatch")
+                        if not original[i]["stopped_at_limit"]:
+                            require(all(candidate[field] == original[i][field] for field in UNCHANGED_HEAD_FIELDS),
+                                    "Uncapped budget partner metadata mismatch")
                         refits += 1
                     else:
-                        require(candidate["head_sha256"] == original[i]["head_sha256"], "Unchanged budget candidate mismatch")
+                        require(all(candidate[field] == original[i][field] for field in (*UNCHANGED_HEAD_FIELDS, "head_file", "head_sha256")),
+                                "Unchanged budget candidate mismatch")
                 key_pred = pred_key(job, kind, variant, i)
                 expected_arrays.add(key_pred)
+                if kind == "budget" and not candidate["refit"]:
+                    require(np.array_equal(arrays[key_pred], arrays[pred_key(job, "original", variant, i)]),
+                            "Reused budget prediction mismatch")
+                if kind == "budget" and candidate["refit"] and not original[i]["stopped_at_limit"]:
+                    require(np.array_equal(arrays[key_pred], arrays[pred_key(job, "original", variant, i)]),
+                            "Uncapped budget partner prediction mismatch")
+                if kind == "control" and variant == "teacher":
+                    identity = (job["dataset"], job["split"], job["seed"], i)
+                    metadata = (candidate["head_sha256"], candidate["validation_loss"], selected)
+                    require(identity not in teacher_copies or metadata == teacher_copies[identity][0],
+                            "Cross-architecture teacher metadata mismatch")
+                    require(identity not in teacher_copies or np.array_equal(arrays[key_pred], teacher_copies[identity][1]),
+                            "Cross-architecture teacher prediction mismatch")
+                    teacher_copies[identity] = (metadata, arrays[key_pred])
                 if kind == "original" and i == selected:
                     require(array_digest(arrays[key_pred]) == original_content["selected_predictions"][f"{key}-{variant}"], "Original selected prediction content mismatch")
                 require(set(row["scores"]) == set(POOLS), "Candidate score pool mismatch")
@@ -310,6 +342,7 @@ def _audit(bundle, arrays, sources):
                     for state, pools in states.items():
                         require(set(pools) == set(POOLS), "Alignment pool grid mismatch")
                         for pool, stats in pools.items():
+                            require(set(stats) == ALIGNMENT_FIELDS, "Alignment statistic field grid mismatch")
                             require(stats["n_nodes"] == int(masks[pool].sum()) and all(math.isfinite(x) for x in stats.values()), "Invalid recorded alignment statistics")
                 alignment[key] = {"job": job, "values": align}
     require(set(arrays.files if hasattr(arrays, "files") else arrays) == expected_arrays, "Compact prediction array grid mismatch")
@@ -458,6 +491,25 @@ def _file_inventory(root):
             for p in sorted(root.rglob("*")) if p.is_file() and p != root / "publication_manifest.json"}
 
 
+def source_snapshot(root, names):
+    sources = {}
+    for name in sorted(names):
+        raw = (Path(root) / name).read_bytes()
+        sources[name] = {"text": raw.decode("utf-8"), "sha256": sha(raw)}
+    return sources
+
+
+def _check_saved_provenance(saved, bundle, sources):
+    try:
+        detail = json.loads(gzip.decompress(saved["diagnostics.json.gz"]))
+        expected = {name: item["sha256"] for name, item in read(bundle, "original/export_manifest.json")["files"].items()}
+        expected["export_manifest.json"] = sha(unpack(bundle, "original/export_manifest.json"))
+        require(detail["script_sha256"] == sources["diagnostics_saved.py"]["sha256"], "Saved diagnostic implementation mismatch")
+        require(detail["source_sha256"] == expected, "Saved diagnostic original source mismatch")
+    except (KeyError, TypeError) as exc:
+        raise ValueError(f"Malformed saved diagnostic provenance: {exc}") from exc
+
+
 def write_publication(output, config_bytes, bundle, arrays, sources, saved, frozen_selection=None):
     output = Path(output)
     require(not output.exists(), "Publication output already exists")
@@ -466,6 +518,7 @@ def write_publication(output, config_bytes, bundle, arrays, sources, saved, froz
         require(unpack(bundle, "controls/selection.json") == Path(frozen_selection).read_bytes(), "External frozen selection bytes mismatch")
     bundle = {**bundle, "saved_hashes.json": packed(canonical({name: sha(data) for name, data in saved.items()}))}
     oc, config, flat, alignment, refits = audit(bundle, arrays, sources)
+    _check_saved_provenance(saved, bundle, sources)
     require(json.loads(config_bytes) == config, "Frozen config copy mismatch")
     summary = summarize(oc, config, flat, alignment, refits, sources)
     output.mkdir(parents=True)
@@ -497,10 +550,12 @@ def verify(output, frozen_selection=None):
     bundle, sources = load("evidence.json.gz"), load("source_snapshot.json.gz")
     if frozen_selection is not None:
         require(unpack(bundle, "controls/selection.json") == Path(frozen_selection).read_bytes(), "External frozen selection bytes mismatch")
-    require(read(bundle, "saved_hashes.json") == {name: sha((output / "saved" / name).read_bytes()) for name in SAVED_FILES}, "Saved diagnostic hash link mismatch")
+    saved = {name: (output / "saved" / name).read_bytes() for name in SAVED_FILES}
+    require(read(bundle, "saved_hashes.json") == {name: sha(data) for name, data in saved.items()}, "Saved diagnostic hash link mismatch")
     require(unpack(bundle, "config.json") == (output / "config.json").read_bytes(), "Frozen config bytes mismatch")
     with np.load(output / "predictions.npz", allow_pickle=False) as arrays:
         oc, config, flat, alignment, refits = audit(bundle, arrays, sources)
+    _check_saved_provenance(saved, bundle, sources)
     summary = summarize(oc, config, flat, alignment, refits, sources)
     saved_summary = load("summary.json.gz")
     require(summary == saved_summary, "Derived follow-up summary mismatch")
@@ -571,8 +626,7 @@ def publish(original_publication, saved, evaluation, controls, config_path, outp
     for name in ("evaluation/manifest.json", "controls/manifest.json"):
         source_names.update(read(bundle, name)["implementation_sha256"])
     require(all(Path(name).name == name for name in source_names), "Invalid implementation filename")
-    sources = {name: {"text": (code_root / name).read_text(encoding="utf-8"), "sha256": sha((code_root / name).read_bytes())}
-               for name in sorted(source_names)}
+    sources = source_snapshot(code_root, source_names)
     saved_files = {name: (saved / name).read_bytes() for name in ("diagnostics.json.gz", "summary.json", "DIAGNOSTICS.md")}
     saved_detail = json.loads(gzip.decompress(saved_files["diagnostics.json.gz"]))
     require(saved_detail["script_sha256"] == sources["diagnostics_saved.py"]["sha256"], "Saved diagnostic implementation mismatch")

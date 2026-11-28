@@ -11,8 +11,12 @@ import pytest
 
 import summarize_followup as report
 
-SAVED = {"diagnostics.json.gz": gzip.compress(b'{"fixture": true}', mtime=0),
-         "summary.json": b'{"fixture": true}\n', "DIAGNOSTICS.md": b"Synthetic saved-diagnostic payload.\n"}
+def saved_payload(bundle, sources):
+    hashes = {name: item["sha256"] for name, item in report.read(bundle, "original/export_manifest.json")["files"].items()}
+    hashes["export_manifest.json"] = report.sha(report.unpack(bundle, "original/export_manifest.json"))
+    detail = {"script_sha256": sources["diagnostics_saved.py"]["sha256"], "source_sha256": hashes}
+    return {"diagnostics.json.gz": gzip.compress(report.canonical(detail), mtime=0),
+            "summary.json": b'{"fixture": true}\n', "DIAGNOSTICS.md": b"Synthetic saved-diagnostic payload.\n"}
 
 
 def put(bundle, name, value):
@@ -22,27 +26,27 @@ def put(bundle, name, value):
 
 def candidate(index, variant, key, cap=False):
     return {"index": index, "learning_rate": [.001, .01, .1][index],
-            "validation_loss": [1.0, .5, .8][index], "best_epoch": 10 if cap else 3,
+            "validation_loss": [1.0, .5, .8][index], "stopping_loss": [.8, .4, .7][index], "best_epoch": 10 if cap else 3,
             "epochs_run": 10 if cap else 5, "stopped_at_limit": cap, "best_epoch_at_limit": cap,
             "head_file": f"{variant}_{index}.pt", "history_file": f"{variant}_{index}.json.gz",
             "head_sha256": report.sha(f"{key}/{variant}/{index}".encode())}
 
 
-@pytest.fixture
-def evidence():
+def make_evidence(architectures=("gcn",)):
     bundle, arrays = {}, {}
     sources = {name: {"text": f"# {name}\n", "sha256": report.sha(f"# {name}\n".encode())}
                for name in ("followup_common.py", "evaluate_followup.py", "train_followup_controls.py", "summarize_followup.py", "diagnostics_saved.py")}
-    oc = {"datasets": {"wikics": {"splits": [0, 1], "seeds": [1, 2]}}, "architectures": ["gcn"],
+    oc = {"datasets": {"wikics": {"splits": [0, 1], "seeds": [1, 2]}}, "architectures": list(architectures),
           "head": {"lrs": [.001, .01, .1], "epochs": 10}}
-    jobs = [{"dataset": "wikics", "architecture": "gcn", "split": sp, "seed": se} for sp in [0, 1] for se in [1, 2]]
+    jobs = [{"dataset": "wikics", "architecture": arch, "split": sp, "seed": se} for arch in architectures for sp in [0, 1] for se in [1, 2]]
     old_source = {"model.py": {"text": "# training source\n", "sha256": report.sha(b"# training source\n")}}
     hashes = {name: value["sha256"] for name, value in old_source.items()}
     om = {"config": oc, "config_sha256": report.digest(oc), "planned_jobs": jobs, "runtime": {},
           "source": {"file_sha256": hashes, "source_sha256": report.digest(hashes)}}
     osel = {"config_sha256": report.digest(oc), "training_record_sha256": {}, "selections": {}}
-    for variant in report.ORIGINAL:
-        osel["selections"][f"wikics/gcn/{variant}"] = {"selected_index": 1, "learning_rate": .01}
+    for arch in architectures:
+        for variant in report.ORIGINAL:
+            osel["selections"][f"wikics/{arch}/{variant}"] = {"selected_index": 1, "learning_rate": .01}
     old_records = {}
     for j, job in enumerate(jobs):
         key = report.job_key(job)
@@ -100,18 +104,21 @@ def evidence():
         new["shuffle"] = {k: v for k, v in mapping.items() if k not in ("train_node_indices", "source_node_indices")}
         new["artifact_sha256"]["shuffle_mapping.json.gz"] = report.sha(report.unpack(bundle, mapping_name))
         for variant in report.CONTROLS:
-            new["controls"][variant] = {"candidates": [candidate(i, variant, key) for i in range(3)]}
+            candidate_key = f"{job['dataset']}-split{job['split']}-seed{job['seed']}" if variant == "teacher" else key
+            new["controls"][variant] = {"candidates": [candidate(i, variant, candidate_key) for i in range(3)]}
         for variant in report.BUDGET:
             cs = []
             for i, orig in enumerate(old["variants"][variant]["candidates"]):
                 affected = any(old["variants"][v]["candidates"][i]["stopped_at_limit"] for v in report.BUDGET)
                 c = {**orig, "refit": affected}
                 if affected:
-                    c.update(head_sha256=report.sha((orig["head_sha256"] + "extended").encode()), epochs_run=20,
-                             best_epoch=20, stopped_at_limit=True, best_epoch_at_limit=True,
+                    c.update(head_sha256=report.sha((orig["head_sha256"] + "extended").encode()),
                              exact_history_prefix=True, original_best_state_verified=True,
                              original_head_sha256=orig["head_sha256"], original_history_sha256=old["artifact_sha256"][orig["history_file"]],
                              original_epochs_run=orig["epochs_run"], original_best_epoch=orig["best_epoch"])
+                    if orig["stopped_at_limit"]:
+                        c.update(epochs_run=20, best_epoch=20, stopped_at_limit=True, best_epoch_at_limit=True,
+                                 stopping_loss=orig["stopping_loss"] - .01)
                 cs.append(c)
             new["budget"][variant] = {"candidates": cs}
         new_records[key] = new
@@ -122,10 +129,11 @@ def evidence():
                         new["artifact_sha256"][c["head_file"]] = c["head_sha256"]
         put(bundle, f"controls/jobs/{key}/training.json", new)
         selection["training_record_sha256"][key] = report.sha(report.unpack(bundle, f"controls/jobs/{key}/training.json"))
-    for variant in report.CONTROLS:
-        selection["selections"][f"wikics/gcn/{variant}"] = {"selected_index": 1, "learning_rate": .01,
-            "candidates": [{"index": i, "learning_rate": rate, "mean_validation_loss": [1.0, .5, .8][i], "n_jobs": 4}
-                           for i, rate in enumerate(oc["head"]["lrs"])]}
+    for arch in architectures:
+        for variant in report.CONTROLS:
+            selection["selections"][f"wikics/{arch}/{variant}"] = {"selected_index": 1, "learning_rate": .01,
+                "candidates": [{"index": i, "learning_rate": rate, "mean_validation_loss": [1.0, .5, .8][i], "n_jobs": 4}
+                               for i, rate in enumerate(oc["head"]["lrs"])]}
     put(bundle, "controls/selection.json", selection)
     controls_result_rows = []
     for job in jobs:
@@ -163,7 +171,8 @@ def evidence():
             else:
                 stats = {pool: {"n_nodes": int(mask.sum()), "mse_sum_features": .5, "cosine_mean": .7,
                                "feature_norm_mean": 1.2, "feature_norm_sd": .1,
-                               "feature_variance_mean": .2, "teacher_variance_mean": .3} for pool, mask in masks.items()}
+                               "feature_variance_mean": .2, "teacher_variance_mean": .3,
+                               "kl_graph_to_teacher": .4} for pool, mask in masks.items()}
                 payload["alignment"] = {"train_mean": stats, **{v: {"trained": stats, "initial": stats,
                     "initial_state_sha256": old_records[key]["variants"][v]["initial_representation_state_sha256"],
                     "trained_state_sha256": old_records[key]["variants"][v]["representation_state_sha256"]} for v in ("proxy", "purifier", "full")}}
@@ -171,7 +180,7 @@ def evidence():
             put(bundle, prefix + "/record.json.gz", payload)
             put(bundle, prefix + "/complete.json", {"job": job, "run_identity_sha256": payload["run_identity_sha256"],
                 "record_sha256": report.sha(report.unpack(bundle, prefix + "/record.json.gz"))})
-    put(bundle, "controls/results.json", {"records": controls_result_rows, "n_jobs": 4, "n_model_results": 72,
+    put(bundle, "controls/results.json", {"records": controls_result_rows, "n_jobs": len(jobs), "n_model_results": len(controls_result_rows),
         "selection_sha256": report.sha(report.unpack(bundle, "controls/selection.json")), "manifest_sha256": report.digest(manifests["controls"])})
     content = {"source_npz_sha256": "0" * 64, "shared": {}, "selected_predictions": {}}
     for job in jobs:
@@ -182,6 +191,16 @@ def evidence():
             content["selected_predictions"][f"{key}-{variant}"] = report.array_digest(arrays[report.pred_key(job, "original", variant, 1)])
     put(bundle, "original/compact_content.json", content)
     return bundle, arrays, sources
+
+
+@pytest.fixture
+def evidence():
+    return make_evidence()
+
+
+@pytest.fixture
+def two_architecture_evidence():
+    return make_evidence(("gcn", "sage"))
 
 
 def resign(path):
@@ -221,10 +240,245 @@ def refresh_control_links(bundle):
     put(bundle, "controls/results.json", result)
 
 
+def update_evaluation_payload(bundle, prefix, payload):
+    put(bundle, prefix + "/record.json.gz", payload)
+    receipt = report.read(bundle, prefix + "/complete.json")
+    receipt["record_sha256"] = report.sha(report.unpack(bundle, prefix + "/record.json.gz"))
+    put(bundle, prefix + "/complete.json", receipt)
+
+
+def change_candidate_and_links(bundle, section, variant, index, updates):
+    """Model a producer inconsistency before freezing its self-consistent selection."""
+    key = "wikics-gcn-split00-seed1"
+    name = f"controls/jobs/{key}/training.json"
+    training = report.read(bundle, name)
+    item = training[section][variant]["candidates"][index]
+    item.update(updates)
+    training["artifact_sha256"][item["head_file"]] = item["head_sha256"]
+    put(bundle, name, training)
+    selection = report.read(bundle, "controls/selection.json")
+    if section == "controls":
+        choice = selection["selections"][f"wikics/gcn/{variant}"]
+        group = [report.read(bundle, f"controls/jobs/{job}/training.json")["controls"][variant]["candidates"]
+                 for job in selection["training_record_sha256"] if "-gcn-" in job]
+        for i, candidate in enumerate(choice["candidates"]):
+            candidate["mean_validation_loss"] = float(np.mean([row[i]["validation_loss"] for row in group]))
+        chosen = min(choice["candidates"], key=lambda c: (c["mean_validation_loss"], c["learning_rate"]))
+        choice.update(selected_index=chosen["index"], learning_rate=chosen["learning_rate"])
+        put(bundle, "controls/selection.json", selection)
+    prefix = f"controls/evaluation/{key}"
+    payload = report.read(bundle, prefix + "/record.json.gz")
+    row = next(r for r in payload["records"] if (r["kind"], r["variant"], r["candidate_index"])
+               == ("control" if section == "controls" else "budget", variant, index))
+    for field in ("validation_loss", "best_epoch", "epochs_run", "stopped_at_limit", "best_epoch_at_limit", "head_sha256", "learning_rate"):
+        row[field] = item[field]
+    update_evaluation_payload(bundle, prefix, payload)
+    refresh_control_links(bundle)
+
+
+@pytest.mark.parametrize("section,variant,index,updates,error", [
+    ("budget", "full", 1, {"validation_loss": .6}, "Unchanged budget candidate mismatch"),
+    ("budget", "full", 1, {"epochs_run": 6}, "Unchanged budget candidate mismatch"),
+    ("budget", "full", 1, {"best_epoch": 4}, "Unchanged budget candidate mismatch"),
+    ("controls", "teacher", 0, {"head_sha256": "9" * 64}, "Cross-architecture teacher metadata mismatch"),
+    ("controls", "teacher", 0, {"validation_loss": 1.1}, "Cross-architecture teacher metadata mismatch"),
+    ("budget", "full", 0, {"epochs_run": 9, "best_epoch": 9, "stopped_at_limit": False, "best_epoch_at_limit": False},
+     "Budget replay epoch or stopping-loss mismatch"),
+    ("budget", "full", 0, {"best_epoch": 9, "best_epoch_at_limit": False}, "Budget replay epoch or stopping-loss mismatch"),
+    ("budget", "full", 0, {"stopping_loss": .9}, "Budget replay epoch or stopping-loss mismatch"),
+    ("budget", "purifier", 0, {"validation_loss": 1.1}, "Uncapped budget partner metadata mismatch"),
+    ("budget", "purifier", 0, {"epochs_run": 6}, "Uncapped budget partner metadata mismatch"),
+])
+def test_budget_and_teacher_metadata_relationships(two_architecture_evidence, tmp_path, monkeypatch,
+                                                  section, variant, index, updates, error):
+    bundle, arrays, sources = two_architecture_evidence
+    change_candidate_and_links(bundle, section, variant, index, updates)
+    frozen = tmp_path / "frozen.json"
+    frozen.write_bytes(report.unpack(bundle, "controls/selection.json"))
+    output = tmp_path / "publication"
+    with pytest.raises(ValueError, match=error):
+        report.write_publication(output, report.unpack(bundle, "config.json"), bundle, arrays, sources, saved_payload(bundle, sources), frozen)
+    assert not output.exists()
+    original_require = report.require
+    monkeypatch.setattr(report, "require", lambda value, message: None if message == error else original_require(value, message))
+    assert report.write_publication(output, report.unpack(bundle, "config.json"), bundle, arrays, sources,
+                                    saved_payload(bundle, sources), frozen)["selection_verification"] == "external_bytes"
+
+
+def test_refit_can_have_worse_validation_with_better_stopping_loss(evidence, tmp_path):
+    bundle, arrays, sources = evidence
+    change_candidate_and_links(bundle, "budget", "full", 0, {"validation_loss": 1.2})
+    frozen = tmp_path / "frozen.json"
+    frozen.write_bytes(report.unpack(bundle, "controls/selection.json"))
+    assert report.write_publication(tmp_path / "publication", report.unpack(bundle, "config.json"), bundle, arrays,
+                                    sources, saved_payload(bundle, sources), frozen)["status"] == "passed"
+
+
+@pytest.mark.parametrize("field", ["row", "candidate", "both"])
+@pytest.mark.parametrize("index,refit", [(0, True), (1, False)])
+def test_resigned_integer_refit_flags_rejected(evidence, tmp_path, monkeypatch, field, index, refit):
+    bundle, arrays, sources = evidence
+    key = "wikics-gcn-split00-seed1"
+    if field in ("candidate", "both"):
+        training_name = f"controls/jobs/{key}/training.json"
+        training = report.read(bundle, training_name)
+        training["budget"]["full"]["candidates"][index]["refit"] = int(refit)
+        put(bundle, training_name, training)
+        refresh_control_links(bundle)
+    if field in ("row", "both"):
+        prefix = f"controls/evaluation/{key}"
+        payload = report.read(bundle, prefix + "/record.json.gz")
+        row = next(r for r in payload["records"] if (r["kind"], r["variant"], r["candidate_index"]) == ("budget", "full", index))
+        row["refit"] = int(refit)
+        update_evaluation_payload(bundle, prefix, payload)
+        refresh_control_links(bundle)
+    frozen = tmp_path / "frozen.json"
+    frozen.write_bytes(report.unpack(bundle, "controls/selection.json"))
+    output = tmp_path / "publication"
+    with pytest.raises(ValueError, match="Budget refit fields must be booleans"):
+        report.write_publication(output, report.unpack(bundle, "config.json"), bundle, arrays, sources, saved_payload(bundle, sources), frozen)
+    original_require = report.require
+    monkeypatch.setattr(report, "require", lambda value, message: None if message == "Budget refit fields must be booleans" else original_require(value, message))
+    assert report.write_publication(output, report.unpack(bundle, "config.json"), bundle, arrays, sources,
+                                    saved_payload(bundle, sources), frozen)["selection_verification"] == "external_bytes"
+    if refit and field in ("row", "both"):
+        summary = json.loads(gzip.decompress((output / "summary.json.gz").read_bytes()))
+        assert summary["exact_prefix_refits_reported"] == 2
+        assert summary["groups"]["wikics/gcn"]["caps"]["budget/full"]["by_rate"]["0.001"]["refits"] == 0
+
+
+def test_source_snapshot_preserves_crlf_bytes(evidence, tmp_path):
+    bundle, arrays, sources = evidence
+    for name, item in sources.items():
+        (tmp_path / name).write_bytes(item["text"].encode())
+    raw = b"# Reporter with CRLF\r\n# Non-ASCII: caf\xc3\xa9\r\n"
+    (tmp_path / "summarize_followup.py").write_bytes(raw)
+    snapshot = report.source_snapshot(tmp_path, sources)
+    assert snapshot["summarize_followup.py"]["text"].encode("utf-8") == raw
+    assert snapshot["summarize_followup.py"]["sha256"] == report.sha(raw)
+    report.audit(bundle, arrays, snapshot)
+    # The prior read_text/read_bytes combination produces inconsistent identities.
+    snapshot["summarize_followup.py"]["text"] = (tmp_path / "summarize_followup.py").read_text(encoding="utf-8")
+    with pytest.raises(ValueError, match="Follow-up source snapshot checksum mismatch"):
+        report.audit(bundle, arrays, snapshot)
+
+
+def rewrite_derived(output, bundle, arrays, sources, summary):
+    for name, value in (("evidence.json.gz", bundle), ("source_snapshot.json.gz", sources), ("summary.json.gz", summary)):
+        (output / name).write_bytes(gzip.compress(report.canonical(value), mtime=0))
+    np.savez_compressed(output / "predictions.npz", **arrays)
+    (output / "RESULTS.md").write_text(report.report_markdown(summary), encoding="utf-8")
+    resign(output)
+
+
+@pytest.mark.parametrize("kind,variant,index,node,error", [
+    ("control", "teacher", 0, 4, "Cross-architecture teacher prediction mismatch"),
+    ("budget", "full", 1, 0, "Reused budget prediction mismatch"),
+    ("budget", "purifier", 0, 0, "Uncapped budget partner prediction mismatch")])
+def test_resigned_prediction_relationships_with_external_anchor(two_architecture_evidence, tmp_path, monkeypatch,
+                                                               kind, variant, index, node, error):
+    bundle, arrays, sources = two_architecture_evidence
+    oc, config, flat, alignment, refits = report.audit(bundle, arrays, sources)
+    frozen = tmp_path / "frozen.json"
+    frozen.write_bytes(report.unpack(bundle, "controls/selection.json"))
+    output = tmp_path / "publication"
+    report.write_publication(output, report.unpack(bundle, "config.json"), bundle, arrays, sources, saved_payload(bundle, sources), frozen)
+    bundle = json.loads(gzip.decompress((output / "evidence.json.gz").read_bytes()))
+    job = {"dataset": "wikics", "architecture": "gcn", "split": 0, "seed": 1}
+    key, shared = report.job_key(job), "wikics-split00"
+    name = report.pred_key(job, kind, variant, index)
+    arrays[name][node] = 1 - arrays[name][node]
+    prefix = f"controls/evaluation/{key}"
+    payload = report.read(bundle, prefix + "/record.json.gz")
+    row = next(row for row in payload["records"] if (row["kind"], row["variant"], row["candidate_index"]) == (kind, variant, index))
+    row["scores"] = {pool: report.score(arrays[name], arrays[shared + "__labels"], arrays[f"{shared}__{pool}_mask"], 2) for pool in report.POOLS}
+    flat[key, kind, variant, index] = {**job, **row}
+    update_evaluation_payload(bundle, prefix, payload)
+    refresh_control_links(bundle)
+    summary = report.summarize(oc, config, flat, alignment, refits, sources)
+    rewrite_derived(output, bundle, arrays, sources, summary)
+    assert report.unpack(bundle, "controls/selection.json") == frozen.read_bytes()
+    with pytest.raises(ValueError, match=error):
+        report.verify(output, frozen)
+    original_require = report.require
+    monkeypatch.setattr(report, "require", lambda value, message: None if message == error else original_require(value, message))
+    assert report.verify(output, frozen)["selection_verification"] == "external_bytes"
+
+
+@pytest.mark.parametrize("missing", ["summarize_followup.py", "diagnostics_saved.py"])
+def test_resigned_missing_required_source_rejected(evidence, tmp_path, missing):
+    bundle, arrays, sources = evidence
+    oc, config, flat, alignment, refits = report.audit(bundle, arrays, sources)
+    frozen = tmp_path / "frozen.json"
+    frozen.write_bytes(report.unpack(bundle, "controls/selection.json"))
+    saved = saved_payload(bundle, sources)
+    output = tmp_path / "publication"
+    report.write_publication(output, report.unpack(bundle, "config.json"), bundle, arrays, sources, saved, frozen)
+    bundle = json.loads(gzip.decompress((output / "evidence.json.gz").read_bytes()))
+    del sources[missing]
+    summary = report.summarize(oc, config, flat, alignment, refits, sources)
+    rewrite_derived(output, bundle, arrays, sources, summary)
+    with pytest.raises(ValueError, match="Follow-up source snapshot grid mismatch"):
+        report.verify(output, frozen)
+    with pytest.raises(ValueError, match="Follow-up source snapshot grid mismatch"):
+        report.write_publication(tmp_path / "refused", report.unpack(bundle, "config.json"), bundle, arrays, sources, saved, frozen)
+
+
+@pytest.mark.parametrize("field,error", [("script_sha256", "Saved diagnostic implementation mismatch"),
+                                         ("source_sha256", "Saved diagnostic original source mismatch")])
+def test_resigned_saved_provenance_checked_in_verify_and_publish(evidence, tmp_path, field, error):
+    bundle, arrays, sources = evidence
+    frozen = tmp_path / "frozen.json"
+    frozen.write_bytes(report.unpack(bundle, "controls/selection.json"))
+    saved = saved_payload(bundle, sources)
+    output = tmp_path / "publication"
+    report.write_publication(output, report.unpack(bundle, "config.json"), bundle, arrays, sources, saved, frozen)
+    bundle = json.loads(gzip.decompress((output / "evidence.json.gz").read_bytes()))
+    detail = json.loads(gzip.decompress(saved["diagnostics.json.gz"]))
+    detail[field] = "0" * 64 if field == "script_sha256" else {}
+    saved["diagnostics.json.gz"] = gzip.compress(report.canonical(detail), mtime=0)
+    (output / "saved/diagnostics.json.gz").write_bytes(saved["diagnostics.json.gz"])
+    put(bundle, "saved_hashes.json", {name: report.sha(data) for name, data in saved.items()})
+    (output / "evidence.json.gz").write_bytes(gzip.compress(report.canonical(bundle), mtime=0))
+    resign(output)
+    with pytest.raises(ValueError, match=error):
+        report.verify(output, frozen)
+    with pytest.raises(ValueError, match=error):
+        report.write_publication(tmp_path / "refused", report.unpack(bundle, "config.json"), bundle, arrays, sources, saved, frozen)
+    assert not (tmp_path / "refused").exists()
+
+
+@pytest.mark.parametrize("change", ["missing", "extra"])
+def test_resigned_alignment_field_grid_rejected(evidence, tmp_path, change):
+    bundle, arrays, sources = evidence
+    oc, config, flat, alignment, refits = report.audit(bundle, arrays, sources)
+    frozen = tmp_path / "frozen.json"
+    frozen.write_bytes(report.unpack(bundle, "controls/selection.json"))
+    output = tmp_path / "publication"
+    report.write_publication(output, report.unpack(bundle, "config.json"), bundle, arrays, sources, saved_payload(bundle, sources), frozen)
+    bundle = json.loads(gzip.decompress((output / "evidence.json.gz").read_bytes()))
+    for key in alignment:
+        prefix = f"evaluation/jobs/{key}"
+        payload = report.read(bundle, prefix + "/record.json.gz")
+        for variant, values in payload["alignment"].items():
+            for pools in ([values] if variant == "train_mean" else [values["initial"], values["trained"]]):
+                for stats in pools.values():
+                    if change == "missing":
+                        del stats["kl_graph_to_teacher"]
+                    else:
+                        stats["unrecorded_metric"] = .2
+        alignment[key]["values"] = payload["alignment"]
+        update_evaluation_payload(bundle, prefix, payload)
+    summary = report.summarize(oc, config, flat, alignment, refits, sources)
+    rewrite_derived(output, bundle, arrays, sources, summary)
+    with pytest.raises(ValueError, match="Alignment statistic field grid mismatch"):
+        report.verify(output, frozen)
+
+
 def test_report_renders_from_serialized_summary(evidence, tmp_path):
     bundle, arrays, sources = evidence
     output = tmp_path / "publication"
-    report.write_publication(output, report.unpack(bundle, "config.json"), bundle, arrays, sources, SAVED)
+    report.write_publication(output, report.unpack(bundle, "config.json"), bundle, arrays, sources, saved_payload(bundle, sources))
     summary = json.loads(gzip.decompress((output / "summary.json.gz").read_bytes()))
     assert report.report_markdown(summary) == (output / "RESULTS.md").read_text(encoding="utf-8")
 
@@ -254,7 +508,7 @@ def test_external_frozen_selection_rejects_self_consistent_replacement(evidence,
     frozen = tmp_path / "frozen-selection.json"
     frozen.write_bytes(report.unpack(bundle, "controls/selection.json"))
     output = tmp_path / "publication"
-    status = report.write_publication(output, report.unpack(bundle, "config.json"), bundle, arrays, sources, SAVED, frozen)
+    status = report.write_publication(output, report.unpack(bundle, "config.json"), bundle, arrays, sources, saved_payload(bundle, sources), frozen)
     assert status["selection_verification"] == "external_bytes"
     selection = report.read(bundle, "controls/selection.json")
     if change == "coherent_choice":
@@ -276,7 +530,7 @@ def test_external_frozen_selection_rejects_self_consistent_replacement(evidence,
     derived = report.summarize(*report.audit(bundle, arrays, sources), sources)
     for name, value in (("evidence.json.gz", bundle), ("summary.json.gz", derived)):
         if name == "evidence.json.gz":
-            value = {**value, "saved_hashes.json": report.packed(report.canonical({n: report.sha(b) for n, b in SAVED.items()}))}
+            value = {**value, "saved_hashes.json": report.packed(report.canonical({n: report.sha(b) for n, b in saved_payload(bundle, sources).items()}))}
         (output / name).write_bytes(gzip.compress(report.canonical(value), mtime=0))
     (output / "RESULTS.md").write_text(report.report_markdown(derived), encoding="utf-8")
     resign(output)
@@ -284,7 +538,7 @@ def test_external_frozen_selection_rejects_self_consistent_replacement(evidence,
     with pytest.raises(ValueError, match="External frozen selection bytes mismatch"):
         report.verify(output, frozen)
     with pytest.raises(ValueError, match="External frozen selection bytes mismatch"):
-        report.write_publication(tmp_path / "refused", report.unpack(bundle, "config.json"), bundle, arrays, sources, SAVED, frozen)
+        report.write_publication(tmp_path / "refused", report.unpack(bundle, "config.json"), bundle, arrays, sources, saved_payload(bundle, sources), frozen)
     assert not (tmp_path / "refused").exists()
 
 
@@ -294,7 +548,7 @@ def test_external_frozen_selection_rejects_self_consistent_replacement(evidence,
 def test_resigned_shuffle_evidence_rejected(evidence, tmp_path, change, error):
     bundle, arrays, sources = evidence
     output = tmp_path / "publication"
-    report.write_publication(output, report.unpack(bundle, "config.json"), bundle, arrays, sources, SAVED)
+    report.write_publication(output, report.unpack(bundle, "config.json"), bundle, arrays, sources, saved_payload(bundle, sources))
     bundle = json.loads(gzip.decompress((output / "evidence.json.gz").read_bytes()))
     key = "wikics-gcn-split00-seed1"
     name = f"controls/jobs/{key}/shuffle_mapping.json.gz"
@@ -369,7 +623,7 @@ def test_publication_cli_requires_external_selection(tmp_path):
 def test_complete_publication_is_deterministic_and_isolated_without_torch(evidence, tmp_path):
     bundle, arrays, sources = evidence
     for name in ("one", "two"):
-        status = report.write_publication(tmp_path / name, report.unpack(bundle, "config.json"), bundle, arrays, sources, SAVED)
+        status = report.write_publication(tmp_path / name, report.unpack(bundle, "config.json"), bundle, arrays, sources, saved_payload(bundle, sources))
         assert status["counts"] == {"original": 48, "control": 48, "budget": 24}
         assert status["exact_prefix_refits_reported"] == 2
     contents = lambda p: {x.relative_to(p): x.read_bytes() for x in p.rglob("*") if x.is_file()}
@@ -386,7 +640,7 @@ def test_complete_publication_is_deterministic_and_isolated_without_torch(eviden
 def test_resigned_publication_rejects_semantic_tampering(evidence, tmp_path, kind):
     bundle, arrays, sources = evidence
     output = tmp_path / "publication"
-    report.write_publication(output, report.unpack(bundle, "config.json"), bundle, arrays, sources, SAVED)
+    report.write_publication(output, report.unpack(bundle, "config.json"), bundle, arrays, sources, saved_payload(bundle, sources))
     if kind == "summary":
         data = json.loads(gzip.decompress((output / "summary.json.gz").read_bytes()))
         data["counts"]["original"] -= 1
@@ -463,7 +717,7 @@ def test_resigned_class_count_change_rejected_with_consistent_scores(evidence, t
     bundle, arrays, sources = evidence
     oc, config, flat, alignment, refits = report.audit(bundle, arrays, sources)
     output = tmp_path / "publication"
-    report.write_publication(output, report.unpack(bundle, "config.json"), bundle, arrays, sources, SAVED)
+    report.write_publication(output, report.unpack(bundle, "config.json"), bundle, arrays, sources, saved_payload(bundle, sources))
     bundle = json.loads(gzip.decompress((output / "evidence.json.gz").read_bytes()))
     prefix = "controls/evaluation/wikics-gcn-split00-seed1"
     payload = report.read(bundle, prefix + "/record.json.gz")
