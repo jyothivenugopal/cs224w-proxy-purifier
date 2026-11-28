@@ -7,7 +7,9 @@ The original results remain unchanged. RelBench was not rerun.
 We retained both graphs, both backbones, all five seeds, all 20 WikiCS splits, and all three head rates.
 The new work added 2,520 control-head fits and 514 paired budget refits.
 The publication contains 6,300 candidate prediction sets, including reevaluated and reused models; these are not independent experiments.
-We committed the [plan](FOLLOWUP-2026-11-28.md) before new runs and [validation choices](frozen/followup-2026-11-28-selection.json) before new control test scoring.
+We committed the [plan](FOLLOWUP-2026-11-28.md) in `16bd546` and [validation choices](frozen/followup-2026-11-28-selection.json) in `fdaf073`.
+The [execution record](followup-execution-2026-11-28.json) places them before new runs and new control test scoring, respectively.
+Local timestamps are not an independent clock. The verifier separately confirms that each selected rate minimizes mean validation loss.
 This remains a post-hoc analysis of previously exposed test sets.
 
 ## What the controls show
@@ -33,12 +35,17 @@ Every WikiCS seed mean favored true rows on accuracy and macro-F1.
 Cora accuracy had 25 positive seed means and five ties across its two backbones, three rates, and five seeds.
 Cora macro-F1 had 28 positive and two negative seed means.
 These comparisons support a role for node-to-text pairing in this setup. They do not identify a uniquely semantic mechanism.
+Shuffled-full heads kept the original 6,000-epoch limit; many Cora and WikiCS GCN heads reach it at the two lower rates.
+At rate 0.01, neither true nor shuffled full hits its limit in any group.
+WikiCS true-minus-shuffled accuracy remains +0.115 points for GCN and +0.173 for GraphSAGE at that rate.
+The fixed-budget comparison does not isolate an effect independent of optimization.
 
 For the linear proxy, true-minus-shuffled accuracy ranged from −0.080 to +0.100 points across the four groups and rates.
 KL without the purifier changed proxy accuracy by −0.020 to +0.020 points.
 
 A linear proxy followed by a linear head adds no linear expressivity.
 Equal expressivity does not guarantee equal results under finite training, regularization, and early stopping.
+The proxy also matches teacher vectors poorly; its small shuffle contrast does not establish that pairing is irrelevant.
 
 Shuffled full also exceeds true-row no-KL on WikiCS by about 0.29–0.33 accuracy points.
 This comparison changes both KL and row pairing. It cannot identify what fraction of the KL effect depends on pairing.
@@ -51,6 +58,11 @@ Macro-F1 adds nuance: selected WikiCS GCN full gains 0.001159 over the probe, wi
 Its accuracy is lower. The corresponding GraphSAGE macro-F1 difference is −0.001075.
 Class-level diagnostics show gains for small classes 0, 6, and 8, alongside losses elsewhere.
 The [saved diagnostics](results/followup-2026-11-28/saved/DIAGNOSTICS.md) report the class changes and paired error counts.
+
+The [published-map audit](followup-shuffle-audit-2026-11-28.json) counts each shared permutation once.
+Cora’s five maps average 0.60 fixed points out of 140 nodes, with a maximum of one.
+WikiCS’s 100 maps average 1.02 fixed points out of 580 nodes, with a maximum of five.
+These maps preserve fewer than 1% of rows in place; no permutation was redrawn.
 
 ## Teacher-only context
 
@@ -87,9 +99,10 @@ All remaining cap hits use rate 0.0005. The other 746 candidates reuse original 
 | WikiCS / GCN | 47 | 8 | 0/0 |
 | WikiCS / GraphSAGE | 0 | 10 | 0/0 |
 
-This resolves the selected-head cap concern for these comparisons, but does not establish convergence.
+This resolves the selected-head cap concern for full versus no-KL, but does not establish convergence.
 Alignment still uses the original 200 epochs.
-Group mean squared errors improve from initialization but remain above a constant training-mean teacher baseline on training and nontraining nodes.
+Group mean squared errors improve from initialization but remain above a constant baseline on training and nontraining nodes.
+The baseline uses the mean teacher vector from training nodes.
 Full has higher squared error and lower cosine similarity than no-KL. Its output variance and norm are higher.
 The [full tables](results/followup-2026-11-28/RESULTS.md) show these measurements by pool.
 This shows weak teacher matching under this schedule; it does not prove that semantic information is absent.
@@ -98,8 +111,9 @@ Neither this follow-up nor its teacher-only control establishes performance unde
 
 ## Verification and remaining scope
 
-All 204 tests passed; four CUDA tests skipped on this CPU.
-Independent NumPy checks recomputed every candidate score and compared 99,993 values without mismatches.
+All 206 tests passed; four CUDA tests skipped on this CPU.
+A separate NumPy implementation recomputed validation and test scores for all 6,300 candidates.
+It completed 99,993 checks without mismatches. The compact verifier also checks the other three score pools.
 A separate audit checked all 514 saved history prefixes, 105 shuffle pairs, and 315 teacher-head pairs across architectures.
 An identity-permutation replay matched eight original representation states and all 1,600 alignment-history rows across four prespecified jobs.
 It used the control alignment path with true targets and disabled head fitting and test scoring.
@@ -113,3 +127,18 @@ These checks support a bounded result about this adaptation. They do not establi
 
 See the [execution guide](FOLLOWUP_REPRODUCTION.md), [training audit](followup-training-audit-2026-11-28.json),
 [numeric audit](followup-numeric-audit-2026-11-28.json), and [validation receipt](followup-validation-2026-11-28.json).
+
+## Review and final corrections
+
+Claude Fable 5.2 and Gemini 4 Carbon completed independent scientific and code reviews, followed by reconciliation.
+The scientific review rated this study 7/10 and evidence for full over simpler controls 2/10.
+These scores are model judgments, not course grades.
+The focused review assessed `b0b704f` and found no defect that invalidates the results.
+Claude rated report readiness 8/10; Gemini gave no numeric score; reconciliation rated the supplied packet 7/10.
+We checked the findings against the saved evidence and corrected the scope, chronology, and validation records.
+
+A final correction makes saved summaries reproduce the report in a fixed order, with rate columns matched by key.
+Two regression tests cover this change. The full suite passed 206 tests, with four CUDA skips.
+The report, predictions, and plotted values remain unchanged; only the publisher hash changes in the summary.
+The models reviewed the preceding revision; local checks verified this final correction.
+See the [review record](followup-thanos-review-2026-11-28.json) and [preservation check](followup-render-preservation-2026-11-28.json).

@@ -2,14 +2,15 @@
   "status": "passed",
   "recorded_at_utc": "2026-11-28T20:21:18.542682+00:00",
   "tests": {
-    "passed": 204,
+    "passed": 206,
     "cuda_skipped": 4,
-    "log_sha256": "a4bd099f216ace85e6664280b7e55b91880e38e6ece6bd125ed1c7437b730fa7",
+    "log_sha256": "bea27c3267aac5b27de03d8eb681e80067fc22531da284589e8ae224e1c5230c",
     "code_files": {
-      "summarize_followup.py": "e27b885f4856608682ac044914c82da84af77d2de460621ee2e9da03247d835b",
-      "tests/test_followup_report.py": "c5411fdfb56b1c1784f417941c5d196a86a036913a4d4043d5b240403ad45713"
+      "summarize_followup.py": "0be25136eec2a17b842a35728b5691189280ba70cf6a93e5508a2be013428a77",
+      "tests/test_followup_report.py": "5f1f17d196aa6be30cddb6b0d868ded190ebbc4fbb92ca09cec331b90baf0256"
     },
-    "source_commit": "1a04ffd35fe525e1b5a0068f716436bf5e02881b"
+    "worktree_base_commit": "b0b704f26492ca3a74fe5e6f00e8d1c5e4670d55",
+    "scope": "Full suite after report-order correction; source hashes identify the tested files."
   },
   "followup_publication": {
     "counts": {
@@ -53,7 +54,7 @@
   "figure": {
     "visually_checked": true,
     "checked": "Readable labels, legend, all four panels, zero reference, seed-SD caption; plotted values reference verified summary.",
-    "receipt_sha256": "630abab23cbbca117d35e00c6ada0bd923a8e78b902b4efd9078eee5c3557e07",
+    "receipt_sha256": "235d87c7a8add527cc48a87df64bf03c74f7bcff78aa3e6aca233214830ebbe8",
     "preserved_png_bytes": true
   },
   "limitations": [
@@ -63,13 +64,7 @@
     "Full raw tensors and checkpoints remain local; the publication carries compact predictions and hashes.",
     "This follow-up reuses previously exposed graphs, test sets, backbones, and teacher vectors."
   ],
-  "publication_manifest_sha256": "185ed29b7b3b481d5ca0796a3e4c9212462364c384bb804dc375c9a0c0fb97fa",
-  "previous_tests": {
-    "passed": 194,
-    "cuda_skipped": 4,
-    "log_sha256": "7eb58f0135864ea4ffa46309902f4d8d43b46c3a509a3a6eb5829299075dcb8e",
-    "source_commit": "e86aa01"
-  },
+  "publication_manifest_sha256": "e30006436628806b6904dc55879f74cd4a9d40fd305eca48d0d2b18eae17d4f2",
   "alignment_aggregate_audit": {
     "checks": 1568,
     "mismatches": 0,
@@ -94,5 +89,37 @@
     "receipt": "experiments/followup-clean-archive-review-2026-11-28.json",
     "raw_runs_present": false,
     "selection_verification": "external_bytes"
-  }
+  },
+  "amended_at_utc": "2026-11-28T20:56:20.553713+00:00",
+  "reviewed_head_code_binding": {
+    "tested_commit": "1a04ffd35fe525e1b5a0068f716436bf5e02881b",
+    "reviewed_head": "b0b704f26492ca3a74fe5e6f00e8d1c5e4670d55",
+    "changed_paths": [
+      "experiments/followup-clean-archive-review-2026-11-28.json",
+      "experiments/followup-validation-2026-11-28.json"
+    ],
+    "tested_code_hashes_match": true,
+    "benchmark_verifier_and_tests_unchanged": true,
+    "scope": "Historical binding at the reviewed head, before the final renderer correction."
+  },
+  "test_history": [
+    {
+      "passed": 194,
+      "cuda_skipped": 4,
+      "log_sha256": "7eb58f0135864ea4ffa46309902f4d8d43b46c3a509a3a6eb5829299075dcb8e",
+      "source_commit": "e86aa01"
+    },
+    {
+      "passed": 204,
+      "cuda_skipped": 4,
+      "log_sha256": "a4bd099f216ace85e6664280b7e55b91880e38e6ece6bd125ed1c7437b730fa7",
+      "code_files": {
+        "summarize_followup.py": "e27b885f4856608682ac044914c82da84af77d2de460621ee2e9da03247d835b",
+        "tests/test_followup_report.py": "c5411fdfb56b1c1784f417941c5d196a86a036913a4d4043d5b240403ad45713"
+      },
+      "source_commit": "1a04ffd35fe525e1b5a0068f716436bf5e02881b"
+    }
+  ],
+  "render_preservation": "experiments/followup-render-preservation-2026-11-28.json",
+  "review_receipt": "experiments/followup-thanos-review-2026-11-28.json"
 }

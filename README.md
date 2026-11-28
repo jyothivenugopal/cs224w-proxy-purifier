@@ -31,11 +31,11 @@ It checks every original seed, split, and head rate. The new work fits 3,034 hea
 
 Full exceeds no-KL on WikiCS at every matching rate, before and after the budget increase.
 Correct teacher-row pairing helps full, but full still lacks a consistent advantage over the simpler probe and proxy controls.
-No selected full/no-KL head remains capped; 70 candidates across all rates still reach 12,000 epochs.
+No selected full/no-KL head remains capped; 70 unselected full/no-KL candidates still reach 12,000 epochs.
 Alignment and teacher-only limits remain. These are descriptive, post-hoc results on previously exposed test sets.
 
 The [follow-up verifier](experiments/FOLLOWUP_REPRODUCTION.md) recomputes all saved classification scores with NumPy.
-The suite passed 204 tests, with four CUDA skips. The original November 27 publication remains byte-identical.
+The suite passed 206 tests, with four CUDA skips. The original November 27 publication remains byte-identical.
 
 ### November 27 results
 

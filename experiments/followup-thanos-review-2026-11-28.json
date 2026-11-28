@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "status": "completed_with_scoped_followups",
+  "recorded_at_utc": "2026-11-28T20:56:42.057778+00:00",
+  "scope": "Two text-only review rounds. Reviewers did not execute tests, inspect local raw artifacts, or certify correctness.",
+  "model_identity_limit": "Exact catalogue IDs and version-scoped runtime labels matched. Backend identity, context capacity, and retention policy were not independently verified.",
+  "cursor_version": "2026.11.22-e9042b2",
+  "runs": [
+    {
+      "name": "scientific",
+      "reviewed_head": "a1b371eb7160abcc3a6c1ae3dcb50faf810667b2",
+      "local_artifact_directory": "/Users/kevin.lee1/.local/state/cross-review/cs224w-followup-review-20261128-_zcosd6u/review",
+      "mode": "adversarial",
+      "started_at_utc": "2026-11-28T20:24:03.457681+00:00",
+      "finished_at_utc": "2026-11-28T20:36:25.921421+00:00",
+      "brief_sha256": "af5d5ac9e3eeeea2715ce7ea5aeb34f834b88be7456a0c74758b7033e32df0de",
+      "manifest_sha256": "f8daf3cdfec3967aae5773e0d57e92df6c8734cd4b14868a906873bd8e309f1b",
+      "combined_report_sha256": "a8750e4a6ed7479356f159b0ca87bd1683e7a15dd90d831814137909083c6fd6",
+      "stages": {
+        "claude": {
+          "requested_model": "claude-fable-5-2-high",
+          "runtime_label": "Claude Fable 5.2 300K High",
+          "model_verification": "known_runtime_label",
+          "status": "success",
+          "exit_code": 0,
+          "terminal": {
+            "type": "result",
+            "subtype": "success",
+            "is_error": false
+          },
+          "metadata_sha256": "5c3f920df8c99c470f3dfe95e321b607b3f5f47293ce00d694773b1800b6be02",
+          "review_json_sha256": "95878475b68e4595f4d3ffd8f45c1367d9785b1d00d2cea10849f853b008088e",
+          "review_markdown_sha256": "0f2b5e449507a2155943b50b0e735902dab251622cc7f3889cf239fb816519f8"
+        },
+        "gemini": {
+          "requested_model": "gemini-4-carbon-high",
+          "runtime_label": "Gemini 4 Carbon 300K High",
+          "model_verification": "known_runtime_label",
+          "status": "success",
+          "exit_code": 0,
+          "terminal": {
+            "type": "result",
+            "subtype": "success",
+            "is_error": false
+          },
+          "metadata_sha256": "b3c6fa752962045b614da20d5f21afe17d7bcb7d699bab7030e878323e89d555",
+          "review_json_sha256": "a3d068db53b070c5acd5aa2542a36e78b72dc13a1521fdf6d5e5d9da053a1998",
+          "review_markdown_sha256": "4643888bbf6e481768952c381d890413b0d4b508fae2011682c44a16230d77ed"
+        },
+        "reconcile": {
+          "requested_model": "claude-fable-5-2-high",
+          "runtime_label": "Claude Fable 5.2 300K High",
+          "model_verification": "known_runtime_label",
+          "status": "success",
+          "exit_code": 0,
+          "terminal": {
+            "type": "result",
+            "subtype": "success",
+            "is_error": false
+          },
+          "metadata_sha256": "6659da35a21231e094579e2e379e893a2841bf5b1d619386eb68c8c7661c3419",
+          "review_json_sha256": "83339b316a10201be2d8ef20aafd7815de627b62e7e975bbbf4c239805c95daa",
+          "review_markdown_sha256": "a8750e4a6ed7479356f159b0ca87bd1683e7a15dd90d831814137909083c6fd6"
+        }
+      }
+    },
+    {
+      "name": "focused",
+      "reviewed_head": "b0b704f26492ca3a74fe5e6f00e8d1c5e4670d55",
+      "local_artifact_directory": "/Users/kevin.lee1/.local/state/cross-review/cs224w-followup-fixes-20261128-c8p6qwmc/review",
+      "mode": "code",
+      "started_at_utc": "2026-11-28T20:39:57.111435+00:00",
+      "finished_at_utc": "2026-11-28T20:54:24.610706+00:00",
+      "brief_sha256": "eadfba24e1964e7ae9391ca28da2aed3a6a074fa7886d75e71dce424f161ed49",
+      "manifest_sha256": "9b914cd468b3f964daa26c1c56a968ce9e9619756aff2ffaeb0a9a30c91ad390",
+      "combined_report_sha256": "adb98e80ee8fdee2aa5d5e77c1bd7a632240e18827985a11e99c929bc786e9b5",
+      "stages": {
+        "claude": {
+          "requested_model": "claude-fable-5-2-high",
+          "runtime_label": "Claude Fable 5.2 300K High",
+          "model_verification": "known_runtime_label",
+          "status": "success",
+          "exit_code": 0,
+          "terminal": {
+            "type": "result",
+            "subtype": "success",
+            "is_error": false
+          },
+          "metadata_sha256": "d476f6a7eba294f5f76e564e780c28ac8cb2d4878908e8aa83465a4d83a23739",
+          "review_json_sha256": "648802ddb6cc319e601d55890a6da88cbcfd43f2a1e410228f3dcefa815e9518",
+          "review_markdown_sha256": "c897a5dceb83b5bf709a85dc1857e54439deac6613726858c51216d0ccb75240"
+        },
+        "gemini": {
+          "requested_model": "gemini-4-carbon-high",
+          "runtime_label": "Gemini 4 Carbon 300K High",
+          "model_verification": "known_runtime_label",
+          "status": "success",
+          "exit_code": 0,
+          "terminal": {
+            "type": "result",
+            "subtype": "success",
+            "is_error": false
+          },
+          "metadata_sha256": "a889ac30bb3e53b5c719132b4e8743b28c56053ebcc592421493a95b96045d1f",
+          "review_json_sha256": "7c0530aa72452bacf7f26661319ac049db6f4c2bbeb476fcf999f6ad3ee19524",
+          "review_markdown_sha256": "6110b8629bc2eb4d863cf1abb697dc14e6ad999404281cdd25f5ba0e90b3d792"
+        },
+        "reconcile": {
+          "requested_model": "claude-fable-5-2-high",
+          "runtime_label": "Claude Fable 5.2 300K High",
+          "model_verification": "known_runtime_label",
+          "status": "success",
+          "exit_code": 0,
+          "terminal": {
+            "type": "result",
+            "subtype": "success",
+            "is_error": false
+          },
+          "metadata_sha256": "4804c32c6a14d3695a92d28820f8b1aaa5f0209b192a2d3f32eefa9026b5df95",
+          "review_json_sha256": "0864cb2df3f9820b0b97add698ff7e3ad3eb71174d22fc033bcb74b8558a53ab",
+          "review_markdown_sha256": "adb98e80ee8fdee2aa5d5e77c1bd7a632240e18827985a11e99c929bc786e9b5"
+        }
+      }
+    }
+  ],
+  "scores_out_of_10": {
+    "scientific_reconciliation": {
+      "overall": 7,
+      "unrounded_overall": 6.75,
+      "full_incremental_value": 2,
+      "conditional_report_readiness": 7.5
+    },
+    "focused_review_as_supplied": {
+      "claude_report_readiness": 8,
+      "gemini_report_readiness": null,
+      "reconciled_report_readiness": 7
+    },
+    "interpretation": "Judgments on the supplied packets, not grades, probabilities, or scores for later edits. Gemini supplied no numeric score in the focused round."
+  },
+  "adjudication": {
+    "resolved": [
+      "V2 binds the external frozen selection bytes, includes raw shuffle maps, and checks their training-pool semantics and cross-architecture agreement.",
+      "Generated tables expose every rate cap and training/nontraining alignment; local audits cover history prefixes, teacher-head pairs, and shuffle permutations.",
+      "Four prespecified identity-permutation replays match eight original representation states and 1,600 history rows without head fitting or test scoring.",
+      "The decoded-summary renderer mismatch was reproduced, then fixed after the focused review. Existing RESULTS.md bytes and scores remain unchanged.",
+      "Prose now scopes selected-pipeline and WikiCS contrasts, states prior test exposure and shuffled-head budget limits, and separates MSE from the full MSE+KL objective.",
+      "The tested 1a04ffd to reviewed b0b704f delta contains only two receipt files; both reviewed code hashes match the earlier test receipt. The receipt now records amendment time."
+    ],
+    "rejected_or_narrowed": [
+      "The original export reader resolves logical JSON names to gzip files; the alleged filename mismatch is not a bug.",
+      "Published NPZ entries use fixed timestamps. The local prefix audit actually compared 2,641,814 history rows and 14,468 artifact files.",
+      "Before the renderer fix, supported verification and current cap-column values were correct; the defect affected direct rendering from decoded summary objects.",
+      "Different lower-rate cap counts limit interpretation but do not invalidate the equal-budget contrast; rate 0.01 has no true/shuffled full cap hits.",
+      "The shuffled-full versus true no-KL contrast changes two factors and cannot identify a semantic mechanism or a fraction of the KL effect."
+    ],
+    "remaining_scope": [
+      "Two graphs, five seeds, one MiniLM teacher, shared and previously exposed test sets; no general claim about the paper's Vicuna setup.",
+      "Seventy unselected extended full/no-KL candidates remain capped; shuffled and teacher-only heads were not budget-extended.",
+      "No shuffled no-KL arm; weak teacher alignment and the fixed alignment schedule limit mechanism and convergence claims.",
+      "Compact verification recomputes saved scores, not training, tensor alignment, or history replay. Raw tensors remain local.",
+      "Additional malformed-input tests, error normalization, and repeated cross-architecture/provenance checks remain optional verifier hardening."
+    ]
+  },
+  "post_review_changes": {
+    "reviewed_head": "b0b704f26492ca3a74fe5e6f00e8d1c5e4670d55",
+    "final_code_model_reviewed": false,
+    "renderer_fix": "Explicit order for counts, groups, numeric rates, contrasts, pipelines and alignment; cap cells use header-rate keys. Verification renders the decoded saved summary.",
+    "source_sha256": {
+      "summarize_followup.py": "0be25136eec2a17b842a35728b5691189280ba70cf6a93e5508a2be013428a77",
+      "tests/test_followup_report.py": "5f1f17d196aa6be30cddb6b0d868ded190ebbc4fbb92ca09cec331b90baf0256"
+    },
+    "focused_tests": {
+      "passed": 24,
+      "seconds": 2.7,
+      "evidence": "Executed by the renderer-fix agent."
+    },
+    "full_suite": {
+      "passed": 206,
+      "cuda_skipped": 4,
+      "evidence": "Confirmed by the coordinating agent after the renderer fix."
+    },
+    "current_results_sha256": "151a311a06ef513440ded16f1973d6637df8676d788b02df855fbdbf977e6253",
+    "decoded_summary_render_matches_existing_results": true,
+    "no_new_training_or_test_scoring": true,
+    "prose_changes": "Dataset/selection scope, shuffled-head caps, prior test exposure, missing factorial control, and combined-objective caveats."
+  }
+}

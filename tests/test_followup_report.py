@@ -221,6 +221,33 @@ def refresh_control_links(bundle):
     put(bundle, "controls/results.json", result)
 
 
+def test_report_renders_from_serialized_summary(evidence, tmp_path):
+    bundle, arrays, sources = evidence
+    output = tmp_path / "publication"
+    report.write_publication(output, report.unpack(bundle, "config.json"), bundle, arrays, sources, SAVED)
+    summary = json.loads(gzip.decompress((output / "summary.json.gz").read_bytes()))
+    assert report.report_markdown(summary) == (output / "RESULTS.md").read_text(encoding="utf-8")
+
+
+def test_report_orders_groups_and_numeric_rate_columns(evidence):
+    bundle, arrays, sources = evidence
+    summary = report.summarize(*report.audit(bundle, arrays, sources), sources)
+    summary["groups"]["cora/gcn"] = copy.deepcopy(summary["groups"]["wikics/gcn"])
+    rates = ("5e-05", "0.002", "0.01")
+    for group in summary["groups"].values():
+        blocks = list(group["rates"].values())
+        group["rates"] = {rates[i]: blocks[i] for i in (1, 2, 0)}
+        for values in group["caps"].values():
+            values["by_rate"] = {rates[i]: {"reached": i + 1, "n_jobs": 4, "best_at_limit": 0}
+                                 for i in (2, 0, 1)}
+    rendered = report.report_markdown(summary)
+    assert report.report_markdown(json.loads(report.canonical(summary))) == rendered
+    rows = [line for line in rendered.splitlines() if line.startswith("| cora/") or line.startswith("| wikics/")]
+    assert rows[0].startswith("| cora/gcn | 5e-05 | full_minus_probe |")
+    assert "| Group | Pipeline | 5e-05 | 0.002 | 0.01 |" in rendered
+    assert "| cora/gcn | original/probe | 1/4 (0 best) | 2/4 (0 best) | 3/4 (0 best) |" in rendered
+
+
 @pytest.mark.parametrize("change", ["whitespace", "coherent_choice"])
 def test_external_frozen_selection_rejects_self_consistent_replacement(evidence, tmp_path, change):
     bundle, arrays, sources = evidence

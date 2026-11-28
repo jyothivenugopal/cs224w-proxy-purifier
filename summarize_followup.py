@@ -390,17 +390,29 @@ def summarize(oc, config, flat, alignment, refits, sources):
 
 
 def report_markdown(summary):
+    # JSON object order is not part of the summary format.
+    groups = sorted(summary["groups"])
+    kinds = ("original", "control", "budget")
+    counts = {kind: summary["counts"][kind] for kind in kinds}
+    pipelines = tuple(f"{kind}/{variant}" for kind, variants in
+                      (("original", ORIGINAL), ("control", CONTROLS), ("budget", BUDGET)) for variant in variants)
+    contrasts = ("full_minus_probe", "full_minus_no_kl", "full_minus_proxy", "true_minus_shuffled_proxy",
+                 "true_minus_shuffled_full", "proxy_kl_minus_proxy", "proxy_kl_minus_full",
+                 "shuffled_full_minus_true_no_kl", "budget_contrast_change")
+    rates = sorted(summary["groups"][groups[0]]["rates"], key=float)
     lines = ["# Follow-up results", "", summary["scope"], summary["verification_scope"], "",
              f"Original source commit: `{summary['source_versions']['original_commit']}`. The compressed summary records every follow-up source hash.",
              "Use the archived verifier/report revision when reproducing this publication.", "",
-             f"Candidate counts: {summary['counts']}. Saved receipts report {summary['exact_prefix_refits_reported']} refits with exact original-history prefixes.",
+             f"Candidate counts: {counts}. Saved receipts report {summary['exact_prefix_refits_reported']} refits with exact original-history prefixes.",
              "All original seeds, splits, and head rates remain in each comparison. Teacher-only controls require teacher vectors at inference.",
              "Teacher controls repeated across architectures do not provide independent replications.", "",
              "## Matched-rate test contrasts", "", "Differences use accuracy percentage points and the 0–1 macro-F1 scale. Values are mean ± seed SD.", "",
              "| Group | Rate | Contrast | Accuracy | Macro-F1 |", "|---|---:|---|---:|---:|"]
-    for name, group in summary["groups"].items():
-        for rate, block in group["rates"].items():
-            for contrast, pools in block.items():
+    for name in groups:
+        group = summary["groups"][name]
+        for rate in rates:
+            for contrast in contrasts:
+                pools = group["rates"][rate][contrast]
                 acc, f1 = (pools["test"][m]["seed_means"] for m in ("accuracy_pp", "macro_f1"))
                 lines.append(f"| {name} | {rate} | {contrast} | {acc['mean']:+.3f} ± {acc['sample_sd']:.3f} | {f1['mean']:+.5f} ± {f1['sample_sd']:.5f} |")
     lines += ["", "Budget contrast change means (full minus no-KL at the extended budget) minus the original contrast at the same rate.",
@@ -408,24 +420,30 @@ def report_markdown(summary):
               "Shuffled full minus true no-KL is descriptive. Without shuffled no-KL, it cannot identify a fraction of the KL effect.", "",
               "## Separately selected pipelines", "", "Control rates use their frozen validation choices. Budget rows keep the original pipeline rate.", "",
               "| Group | Pipeline | Rate | Test accuracy | Test macro-F1 | Selected cap hits |", "|---|---|---:|---:|---:|---:|"]
-    for name, group in summary["groups"].items():
-        for pipeline, values in group["selected_pipelines"].items():
+    for name in groups:
+        group = summary["groups"][name]
+        for pipeline in pipelines:
+            values = group["selected_pipelines"][pipeline]
             a, f = (values["scores"]["test"][m]["seed_means"] for m in ("accuracy", "macro_f1"))
             lines.append(f"| {name} | {pipeline} | {values['rates'][0]} | {100*a['mean']:.3f} ± {100*a['sample_sd']:.3f} | {f['mean']:.5f} ± {f['sample_sd']:.5f} | {group['caps'][pipeline]['selected_reached']} |")
-    rates = list(next(iter(summary["groups"].values()))["rates"])
     lines += ["", "## Cap hits at every rate", "", "Each cell shows cap hits / jobs (best epoch at cap). Budget rows include unchanged heads that were reused.", "",
               "| Group | Pipeline | " + " | ".join(rates) + " |", "|---|---|" + "---:|" * len(rates)]
-    for name, group in summary["groups"].items():
-        for pipeline, values in group["caps"].items():
-            cells = [f"{v['reached']}/{v['n_jobs']} ({v['best_at_limit']} best)" for v in values["by_rate"].values()]
+    for name in groups:
+        group = summary["groups"][name]
+        for pipeline in pipelines:
+            values = group["caps"][pipeline]
+            cells = [f"{v['reached']}/{v['n_jobs']} ({v['best_at_limit']} best)"
+                     for v in (values["by_rate"][rate] for rate in rates)]
             lines.append(f"| {name} | {pipeline} | " + " | ".join(cells) + " |")
     lines += ["", "## Alignment on training and nontraining nodes", "", "These evaluation-mode statistics come from saved producer records. The compact verifier cannot recompute them without tensors.",
               "Values average splits within each seed, then average seed means. Norm SD is the recorded within-pool SD, averaged in the same way.", "",
               "| Group | Variant/state | Pool | Summed-feature MSE | Mean cosine | Mean norm | Norm SD | Feature variance | Teacher variance |",
               "|---|---|---|---:|---:|---:|---:|---:|---:|"]
-    for name, group in summary["groups"].items():
-        for variant, states in group["alignment"].items():
-            for state, pools in states.items():
+    for name in groups:
+        group = summary["groups"][name]
+        for variant in ("train_mean", "proxy", "purifier", "full"):
+            for state in (("baseline",) if variant == "train_mean" else ("trained", "initial")):
+                pools = group["alignment"][variant][state]
                 for pool in ("train", "nontrain"):
                     values = [pools[pool][metric]["seed_means"]["mean"] for metric in (
                         "mse_sum_features", "cosine_mean", "feature_norm_mean", "feature_norm_sd", "feature_variance_mean", "teacher_variance_mean")]
@@ -484,8 +502,9 @@ def verify(output, frozen_selection=None):
     with np.load(output / "predictions.npz", allow_pickle=False) as arrays:
         oc, config, flat, alignment, refits = audit(bundle, arrays, sources)
     summary = summarize(oc, config, flat, alignment, refits, sources)
-    require(summary == load("summary.json.gz"), "Derived follow-up summary mismatch")
-    require(report_markdown(summary) == (output / "RESULTS.md").read_text(encoding="utf-8"), "Derived follow-up report mismatch")
+    saved_summary = load("summary.json.gz")
+    require(summary == saved_summary, "Derived follow-up summary mismatch")
+    require(report_markdown(saved_summary) == (output / "RESULTS.md").read_text(encoding="utf-8"), "Derived follow-up report mismatch")
     return {"status": "passed", "model_records": len(flat), "counts": summary["counts"], "exact_prefix_refits_reported": refits,
             "selection_verification": "external_bytes" if frozen_selection is not None else "internal_only"}
 

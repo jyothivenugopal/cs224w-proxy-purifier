@@ -1,0 +1,1032 @@
+{
+  "status": "passed",
+  "scope": "Counts computed from published V2 permutation arrays; duplicate architecture maps counted once. No RNG replay, inference, scoring, or training.",
+  "evidence_sha256": "dda5305ebee9cbdd59ca237a39a7d652bdfdb5cc1048fc3a2565532bfbbaa25d",
+  "unique_maps": 105,
+  "architecture_duplicate_matches": 105,
+  "by_dataset": {
+    "cora": {
+      "n_maps": 5,
+      "training_pool_sizes": [
+        140
+      ],
+      "mean_fixed_points": 0.6,
+      "min_fixed_points": 0,
+      "max_fixed_points": 1,
+      "fixed_points_histogram": {
+        "0": 2,
+        "1": 3
+      },
+      "mean_fixed_fraction": 0.004285714285714286,
+      "max_fixed_fraction": 0.007142857142857143,
+      "total_fixed_points": 3,
+      "total_training_rows": 700
+    },
+    "wikics": {
+      "n_maps": 100,
+      "training_pool_sizes": [
+        580
+      ],
+      "mean_fixed_points": 1.02,
+      "min_fixed_points": 0,
+      "max_fixed_points": 5,
+      "fixed_points_histogram": {
+        "0": 36,
+        "1": 37,
+        "2": 18,
+        "3": 8,
+        "5": 1
+      },
+      "mean_fixed_fraction": 0.0017586206896551724,
+      "max_fixed_fraction": 0.008620689655172414,
+      "total_fixed_points": 102,
+      "total_training_rows": 58000
+    }
+  },
+  "by_dataset_and_pool_size": {
+    "cora/140": {
+      "n_maps": 5,
+      "training_pool_sizes": [
+        140
+      ],
+      "mean_fixed_points": 0.6,
+      "min_fixed_points": 0,
+      "max_fixed_points": 1,
+      "fixed_points_histogram": {
+        "0": 2,
+        "1": 3
+      },
+      "mean_fixed_fraction": 0.004285714285714286,
+      "max_fixed_fraction": 0.007142857142857143,
+      "total_fixed_points": 3,
+      "total_training_rows": 700
+    },
+    "wikics/580": {
+      "n_maps": 100,
+      "training_pool_sizes": [
+        580
+      ],
+      "mean_fixed_points": 1.02,
+      "min_fixed_points": 0,
+      "max_fixed_points": 5,
+      "fixed_points_histogram": {
+        "0": 36,
+        "1": 37,
+        "2": 18,
+        "3": 8,
+        "5": 1
+      },
+      "mean_fixed_fraction": 0.0017586206896551724,
+      "max_fixed_fraction": 0.008620689655172414,
+      "total_fixed_points": 102,
+      "total_training_rows": 58000
+    }
+  },
+  "maps": [
+    {
+      "dataset": "cora",
+      "split": 0,
+      "seed": 101,
+      "training_pool_size": 140,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "3753a1f5fb80720b3a43b58a89a95dbd7bb81214a3e9ab64cbb6a873bcb67592"
+    },
+    {
+      "dataset": "cora",
+      "split": 0,
+      "seed": 102,
+      "training_pool_size": 140,
+      "fixed_points": 1,
+      "fixed_fraction": 0.007142857142857143,
+      "mapping_sha256": "49222ea98288d6496068750e234ce8d9f7653e45c0ce0bc2e721f272923782ed"
+    },
+    {
+      "dataset": "cora",
+      "split": 0,
+      "seed": 103,
+      "training_pool_size": 140,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "0694857c6d1cca7ee1a3d11d37179f9618acd564b580a090b2ceabc744497ea4"
+    },
+    {
+      "dataset": "cora",
+      "split": 0,
+      "seed": 104,
+      "training_pool_size": 140,
+      "fixed_points": 1,
+      "fixed_fraction": 0.007142857142857143,
+      "mapping_sha256": "6cc694edf3c8bd1daf1097885f6e6c110599b82ec37abfd9c1d0b3e39ebb5f7d"
+    },
+    {
+      "dataset": "cora",
+      "split": 0,
+      "seed": 105,
+      "training_pool_size": 140,
+      "fixed_points": 1,
+      "fixed_fraction": 0.007142857142857143,
+      "mapping_sha256": "7aa3336c5846621c3e17c4af34b41b52fdcc3fe21056ec78aab951743442172e"
+    },
+    {
+      "dataset": "wikics",
+      "split": 0,
+      "seed": 101,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "bca2f7fb9c0d71d2d0b3b274b2ed0b2adaedfee8ddaf48a133968f847aec0994"
+    },
+    {
+      "dataset": "wikics",
+      "split": 0,
+      "seed": 102,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "8e405d552b2dc02de1f96b779c8143d8b816eee7ce9ab70c9e85acae84f8cbdd"
+    },
+    {
+      "dataset": "wikics",
+      "split": 0,
+      "seed": 103,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "79638081faf308cb12282840385cfd7b3d4b8150479a1ada1937334320ef4946"
+    },
+    {
+      "dataset": "wikics",
+      "split": 0,
+      "seed": 104,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "9402dd5d7e248517945775a8a9f4b23698278b23bfd5c23b03bca4a91d582584"
+    },
+    {
+      "dataset": "wikics",
+      "split": 0,
+      "seed": 105,
+      "training_pool_size": 580,
+      "fixed_points": 2,
+      "fixed_fraction": 0.0034482758620689655,
+      "mapping_sha256": "b47e3a8e1c3862ee111e7f527d72ff143a9cb5b0ea3dd75509da3c630f61e34a"
+    },
+    {
+      "dataset": "wikics",
+      "split": 1,
+      "seed": 101,
+      "training_pool_size": 580,
+      "fixed_points": 2,
+      "fixed_fraction": 0.0034482758620689655,
+      "mapping_sha256": "a2544dd1e6e1653a577c5dc5e725d93aee8390199ea001b91d986ffdf0088f55"
+    },
+    {
+      "dataset": "wikics",
+      "split": 1,
+      "seed": 102,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "c9ec1d9fe07c6ad0fc15871e68764d04f7bbc83fc8bca29302766ff29851afba"
+    },
+    {
+      "dataset": "wikics",
+      "split": 1,
+      "seed": 103,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "246eb068679ecc5809837854e82ed3559d35be820ac1f8d4fe546fe43c3846bd"
+    },
+    {
+      "dataset": "wikics",
+      "split": 1,
+      "seed": 104,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "aa0b1303aaae58a2de021984197a2340697f3ce0f7852b8f0ab76141c288a2ae"
+    },
+    {
+      "dataset": "wikics",
+      "split": 1,
+      "seed": 105,
+      "training_pool_size": 580,
+      "fixed_points": 2,
+      "fixed_fraction": 0.0034482758620689655,
+      "mapping_sha256": "69f5ae131919af24bfe5eeb63fafc2fe3303679fb617829b70580bb7a7bfe10f"
+    },
+    {
+      "dataset": "wikics",
+      "split": 2,
+      "seed": 101,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "eaa81025b48045b8882129629cd28c340a7cb36329239291d0819f6338c9ca83"
+    },
+    {
+      "dataset": "wikics",
+      "split": 2,
+      "seed": 102,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "abd27065d606f1aa836900cdc177801e58aaa6f99a6f36c554f02700aefcd778"
+    },
+    {
+      "dataset": "wikics",
+      "split": 2,
+      "seed": 103,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "855fca3f9ff10490f744e58318c7ef9699c1311e74a4261a31d91dcc0e2b79ac"
+    },
+    {
+      "dataset": "wikics",
+      "split": 2,
+      "seed": 104,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "9639ec0735ccd05dd358853c771251e7a672b07543cc183ca4c3ef1c53a680c9"
+    },
+    {
+      "dataset": "wikics",
+      "split": 2,
+      "seed": 105,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "8bc0611b89f5b19e1453dd62ef93ef542b98685c2ea3f07e22dbc199c59301c2"
+    },
+    {
+      "dataset": "wikics",
+      "split": 3,
+      "seed": 101,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "51fa3fb5cfa2f90e4ce31c5c327ecb4e31882987e33c5166583bfa9a456646d4"
+    },
+    {
+      "dataset": "wikics",
+      "split": 3,
+      "seed": 102,
+      "training_pool_size": 580,
+      "fixed_points": 2,
+      "fixed_fraction": 0.0034482758620689655,
+      "mapping_sha256": "64d66a01e22d7faf81148e104bee937f1c9c78d271e5595c744f771ad422953f"
+    },
+    {
+      "dataset": "wikics",
+      "split": 3,
+      "seed": 103,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "107d8921f38592756e672b63686ecbaf3ebb04110554b3bcd01bfbbfd3a1ebe1"
+    },
+    {
+      "dataset": "wikics",
+      "split": 3,
+      "seed": 104,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "57302977ba10eabdc707307c4f6d5023f9cc809fb22e3707cbbc28a0819c7910"
+    },
+    {
+      "dataset": "wikics",
+      "split": 3,
+      "seed": 105,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "f11535c4d0986cc13e6b7a1d15ec4acbfbe7f47f59963adc3a364e76e8386309"
+    },
+    {
+      "dataset": "wikics",
+      "split": 4,
+      "seed": 101,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "e5fbd49db02b6206f9c7609cc6237e46a56bcdb4392244d759c4f6eec4060665"
+    },
+    {
+      "dataset": "wikics",
+      "split": 4,
+      "seed": 102,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "e58acfe53213a26e8aca89f29d8bca843ddb23f08f6cef2855bbc24d2f350c57"
+    },
+    {
+      "dataset": "wikics",
+      "split": 4,
+      "seed": 103,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "950c4c97fd76eb020524537085e2ecfbd31fb24e38dbf04a6b036ef05db8f99e"
+    },
+    {
+      "dataset": "wikics",
+      "split": 4,
+      "seed": 104,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "c844316510754bfcc754f4278f31a503814a8f63f2458379e1f8b9d51b1d2530"
+    },
+    {
+      "dataset": "wikics",
+      "split": 4,
+      "seed": 105,
+      "training_pool_size": 580,
+      "fixed_points": 3,
+      "fixed_fraction": 0.005172413793103448,
+      "mapping_sha256": "f28b7cf8bbfb86cdb4157701ddd2f96b3cf0deb178ed9e3c7d1eb9ac99ea710d"
+    },
+    {
+      "dataset": "wikics",
+      "split": 5,
+      "seed": 101,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "8ca022851a044b117490cca843fa5d7f9e81cc0608dd198239b6c3583b5b293e"
+    },
+    {
+      "dataset": "wikics",
+      "split": 5,
+      "seed": 102,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "d9d0c9c7a2b84526aa3a79ab6041757e9b8cbbf72974630850ccb08a4e55c41c"
+    },
+    {
+      "dataset": "wikics",
+      "split": 5,
+      "seed": 103,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "3198818084968df40586f7d863dda00aff3e9ad3fef4c0f2c4d971f1153b1c38"
+    },
+    {
+      "dataset": "wikics",
+      "split": 5,
+      "seed": 104,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "2cbb380b2d5c0404f2c23826a9188d2bf8631e48a31611c671f9bd08b7b7a508"
+    },
+    {
+      "dataset": "wikics",
+      "split": 5,
+      "seed": 105,
+      "training_pool_size": 580,
+      "fixed_points": 3,
+      "fixed_fraction": 0.005172413793103448,
+      "mapping_sha256": "9b600297c517abebe469ce590a04ccb0b806dbae480d03d7b9585f934c2dcf39"
+    },
+    {
+      "dataset": "wikics",
+      "split": 6,
+      "seed": 101,
+      "training_pool_size": 580,
+      "fixed_points": 2,
+      "fixed_fraction": 0.0034482758620689655,
+      "mapping_sha256": "e3b1e90ca4fbd8995f6234322da5f6dc6f55934691317c72ae6b1d4d3dc3422a"
+    },
+    {
+      "dataset": "wikics",
+      "split": 6,
+      "seed": 102,
+      "training_pool_size": 580,
+      "fixed_points": 2,
+      "fixed_fraction": 0.0034482758620689655,
+      "mapping_sha256": "82e48aafec19ab87644cec7206c58937de8b1692f02a1561e5cd97c70af21e1b"
+    },
+    {
+      "dataset": "wikics",
+      "split": 6,
+      "seed": 103,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "07b59c4422d198aee771e050117aba295abc41798ae0e445ac300086dcbe7f90"
+    },
+    {
+      "dataset": "wikics",
+      "split": 6,
+      "seed": 104,
+      "training_pool_size": 580,
+      "fixed_points": 3,
+      "fixed_fraction": 0.005172413793103448,
+      "mapping_sha256": "2a1f766adc788f111af735fc8d4350967f4c11ba2e953541869d28d98c4c9f0e"
+    },
+    {
+      "dataset": "wikics",
+      "split": 6,
+      "seed": 105,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "0a3271471e8c5b4a83fa9a82647ca5d28f07f9475e8492bb86406fe6b5f10e06"
+    },
+    {
+      "dataset": "wikics",
+      "split": 7,
+      "seed": 101,
+      "training_pool_size": 580,
+      "fixed_points": 2,
+      "fixed_fraction": 0.0034482758620689655,
+      "mapping_sha256": "3d7263533786faa4d3de186e98c82a09b5f87034d1cb4ea847a257624305726a"
+    },
+    {
+      "dataset": "wikics",
+      "split": 7,
+      "seed": 102,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "9be0391dcb7890569740c0e09fde42dff6282bfd8de907ff57893379257098f7"
+    },
+    {
+      "dataset": "wikics",
+      "split": 7,
+      "seed": 103,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "1741630ec2f9078ad15c60399e1924db0b29f3d1d9cfdf7748e895d2b4d174b2"
+    },
+    {
+      "dataset": "wikics",
+      "split": 7,
+      "seed": 104,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "353ada72b04780314424ffd5c343dc1fe497c9eca0c372273caaf7976bf50f7b"
+    },
+    {
+      "dataset": "wikics",
+      "split": 7,
+      "seed": 105,
+      "training_pool_size": 580,
+      "fixed_points": 2,
+      "fixed_fraction": 0.0034482758620689655,
+      "mapping_sha256": "bf8bcdeb14da31a93880bb212ab30a15b897094155835cb3c359833bf967741d"
+    },
+    {
+      "dataset": "wikics",
+      "split": 8,
+      "seed": 101,
+      "training_pool_size": 580,
+      "fixed_points": 2,
+      "fixed_fraction": 0.0034482758620689655,
+      "mapping_sha256": "c538b311012c59a10108ad5d796c80374c7e2033267c196fad8d0137c348daf3"
+    },
+    {
+      "dataset": "wikics",
+      "split": 8,
+      "seed": 102,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "d45aa59d43ad7a775d7f53c54019534a39442029b79a00f3b8f4c899a437e618"
+    },
+    {
+      "dataset": "wikics",
+      "split": 8,
+      "seed": 103,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "a721af3ad1b94d6c65d56e0c97a5898c9c9da954493242288d722ce31d9ee377"
+    },
+    {
+      "dataset": "wikics",
+      "split": 8,
+      "seed": 104,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "1393e41a6b6fc259f1174aac4841693fe56afeff8d00dc64d4fc1701dc20406c"
+    },
+    {
+      "dataset": "wikics",
+      "split": 8,
+      "seed": 105,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "dae8160ac16f29a1b09f7e8fdff8778af21cede6375f55cf18cc3fe2e351c1c3"
+    },
+    {
+      "dataset": "wikics",
+      "split": 9,
+      "seed": 101,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "247db22609eb4f8a5709c5717610b0815de0c16316e0bdd963149fab0a9a3027"
+    },
+    {
+      "dataset": "wikics",
+      "split": 9,
+      "seed": 102,
+      "training_pool_size": 580,
+      "fixed_points": 2,
+      "fixed_fraction": 0.0034482758620689655,
+      "mapping_sha256": "d5b0f547a0d4346491e2734c73a2469d1b401777c4f42595998055ee3e3008b5"
+    },
+    {
+      "dataset": "wikics",
+      "split": 9,
+      "seed": 103,
+      "training_pool_size": 580,
+      "fixed_points": 2,
+      "fixed_fraction": 0.0034482758620689655,
+      "mapping_sha256": "b2bd0bbdeb071437135ebef1515267fa3ac38405e832d462d49a1605ad139d2d"
+    },
+    {
+      "dataset": "wikics",
+      "split": 9,
+      "seed": 104,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "dda520427736bd1ff4a7a3ece90503f39860cf3d7673e1fd6de534d959d9604a"
+    },
+    {
+      "dataset": "wikics",
+      "split": 9,
+      "seed": 105,
+      "training_pool_size": 580,
+      "fixed_points": 3,
+      "fixed_fraction": 0.005172413793103448,
+      "mapping_sha256": "46e2a24f2e5eacf72b88f9f1d69e671b391912d2e86e3184055be403ac92003d"
+    },
+    {
+      "dataset": "wikics",
+      "split": 10,
+      "seed": 101,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "a51eaac86324177094bb0c6e5ed0f4fe96365434637d47f2914adae907be5550"
+    },
+    {
+      "dataset": "wikics",
+      "split": 10,
+      "seed": 102,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "885babc922ae55a79576bb0c11326eee5b0be1b76dacdbeacb175646eefaaa44"
+    },
+    {
+      "dataset": "wikics",
+      "split": 10,
+      "seed": 103,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "14bfc740d3795d0629ea7c968e1d716c509372c03d099c1cd5493466ba62b912"
+    },
+    {
+      "dataset": "wikics",
+      "split": 10,
+      "seed": 104,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "397446a69538990497f2c5b5a4c3c21841dabac5c0a9ab30e8a6eb99901fc2cd"
+    },
+    {
+      "dataset": "wikics",
+      "split": 10,
+      "seed": 105,
+      "training_pool_size": 580,
+      "fixed_points": 2,
+      "fixed_fraction": 0.0034482758620689655,
+      "mapping_sha256": "c170e432bc48c250f15d00be6b2f939b89ed083912779a8524206c82b6b47956"
+    },
+    {
+      "dataset": "wikics",
+      "split": 11,
+      "seed": 101,
+      "training_pool_size": 580,
+      "fixed_points": 3,
+      "fixed_fraction": 0.005172413793103448,
+      "mapping_sha256": "2c07dd28e9bd16e5592b17060df9b9b65962049bc87fefb13ab0cac3d45b15e8"
+    },
+    {
+      "dataset": "wikics",
+      "split": 11,
+      "seed": 102,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "9ec13f09cd7f6dd81ab59507965f45803551f99880e8b10e824631056b6c6ae5"
+    },
+    {
+      "dataset": "wikics",
+      "split": 11,
+      "seed": 103,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "c947cc1b209bfe090fc1df0d85ab568ea2e9494c08041556843c47bb608e00a3"
+    },
+    {
+      "dataset": "wikics",
+      "split": 11,
+      "seed": 104,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "9fca318641636d2db048680a0a79c7afe7af0e4f8da3778fc160a5e51513d6c2"
+    },
+    {
+      "dataset": "wikics",
+      "split": 11,
+      "seed": 105,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "29bb5371fef583562acf47595826d7a63d98c186c181965c04112a7a76c95e99"
+    },
+    {
+      "dataset": "wikics",
+      "split": 12,
+      "seed": 101,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "6478f336be19aa7bb6eabdb3f962d57c4d351da542f3a0bbd916f4ed2585fd1a"
+    },
+    {
+      "dataset": "wikics",
+      "split": 12,
+      "seed": 102,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "a5c921c3bdccdb2b2772122da931e402942a8acc7841b4d07c823952ca6eef49"
+    },
+    {
+      "dataset": "wikics",
+      "split": 12,
+      "seed": 103,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "caf1becca25be130a1ec2f3928ecc5a19bd98b505fcdb99ea0e57ada7b59dd4b"
+    },
+    {
+      "dataset": "wikics",
+      "split": 12,
+      "seed": 104,
+      "training_pool_size": 580,
+      "fixed_points": 3,
+      "fixed_fraction": 0.005172413793103448,
+      "mapping_sha256": "c2da4f2891c660cb06b0c94143ccd00d887368dc6ee12d56ffac00224eb9a28f"
+    },
+    {
+      "dataset": "wikics",
+      "split": 12,
+      "seed": 105,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "b6c4fd33be9b2d23830071601a7e17709a9505d9dd95f24240684fec585f1d99"
+    },
+    {
+      "dataset": "wikics",
+      "split": 13,
+      "seed": 101,
+      "training_pool_size": 580,
+      "fixed_points": 2,
+      "fixed_fraction": 0.0034482758620689655,
+      "mapping_sha256": "71cf341e9724f9717b4fff4becd47c8b12ae5d49979f8f85b65923c5e7873288"
+    },
+    {
+      "dataset": "wikics",
+      "split": 13,
+      "seed": 102,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "ec882b2192480fc3ce390b741ff036d460306df3127aa60fddf9250d721218f2"
+    },
+    {
+      "dataset": "wikics",
+      "split": 13,
+      "seed": 103,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "4a099f0a91568608838aa048cd4d2f2c104fa3ff8e09c073ca632b572146c0f2"
+    },
+    {
+      "dataset": "wikics",
+      "split": 13,
+      "seed": 104,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "7e593a2b4419126b8bbe693b85263ed9cab7f203b22477d9cb36be58afce9db8"
+    },
+    {
+      "dataset": "wikics",
+      "split": 13,
+      "seed": 105,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "08c11611cca65ba1ae9a6df36f32c8caea626b1207ecf1d8643fd2267d0f7898"
+    },
+    {
+      "dataset": "wikics",
+      "split": 14,
+      "seed": 101,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "b84c814d8e1d0dfd28daabbe91a95c9c36467186c76441fe5a10cbb6cdfa249e"
+    },
+    {
+      "dataset": "wikics",
+      "split": 14,
+      "seed": 102,
+      "training_pool_size": 580,
+      "fixed_points": 3,
+      "fixed_fraction": 0.005172413793103448,
+      "mapping_sha256": "9da47ccbdfb0cfcd9d8490364564fb0ddcdaed998c7053d02c06847fad071c41"
+    },
+    {
+      "dataset": "wikics",
+      "split": 14,
+      "seed": 103,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "a9a7f3796872b58e3caf3663ff622935ee20e6de8f11e741f18d5bac32543ddc"
+    },
+    {
+      "dataset": "wikics",
+      "split": 14,
+      "seed": 104,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "c5da1a1235e2aa29c31bc317685c2d4ebf50b636ca1f939f885b86da4f8c8163"
+    },
+    {
+      "dataset": "wikics",
+      "split": 14,
+      "seed": 105,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "1cef3b507c414e204af43800ad66419565c784cfe199d8608afa19b9f5694b5d"
+    },
+    {
+      "dataset": "wikics",
+      "split": 15,
+      "seed": 101,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "058f2eecc986eba1106b00b1d147790c8676f742957a3f73ff79a08695173677"
+    },
+    {
+      "dataset": "wikics",
+      "split": 15,
+      "seed": 102,
+      "training_pool_size": 580,
+      "fixed_points": 5,
+      "fixed_fraction": 0.008620689655172414,
+      "mapping_sha256": "e378e05ba87ce28c1019616ec83217b6533d343855615900bff307e7b20a953b"
+    },
+    {
+      "dataset": "wikics",
+      "split": 15,
+      "seed": 103,
+      "training_pool_size": 580,
+      "fixed_points": 3,
+      "fixed_fraction": 0.005172413793103448,
+      "mapping_sha256": "15b440b9644ca6bc255e977ff66f593479122fbef2e0f182bd78b0769c350576"
+    },
+    {
+      "dataset": "wikics",
+      "split": 15,
+      "seed": 104,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "127dd8f846440b30a412bc733b5b9537f0273afcdecbd9b235d3efcb23edbcfa"
+    },
+    {
+      "dataset": "wikics",
+      "split": 15,
+      "seed": 105,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "0dd763c1df7ea90aee36dbfa0f2a3e963a1320c47b0aa1bbecf5fc1d9437b1da"
+    },
+    {
+      "dataset": "wikics",
+      "split": 16,
+      "seed": 101,
+      "training_pool_size": 580,
+      "fixed_points": 2,
+      "fixed_fraction": 0.0034482758620689655,
+      "mapping_sha256": "aae135f1f38929098255703f517d685abcd08a3079c8ab24e0d8a79302550abb"
+    },
+    {
+      "dataset": "wikics",
+      "split": 16,
+      "seed": 102,
+      "training_pool_size": 580,
+      "fixed_points": 2,
+      "fixed_fraction": 0.0034482758620689655,
+      "mapping_sha256": "ead810dd0f8d45b0380afe6bf3a0e30584f2d6a7863c61426a2de56f9fc1e909"
+    },
+    {
+      "dataset": "wikics",
+      "split": 16,
+      "seed": 103,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "15d44e6b0fdb48c3f712b0fd5dddf1c4844a50fcab30c114063ca391c6eab1c7"
+    },
+    {
+      "dataset": "wikics",
+      "split": 16,
+      "seed": 104,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "56aa617b8f83d6a49ea3d96a0304bd0f614eff752264a194faf0161414bde247"
+    },
+    {
+      "dataset": "wikics",
+      "split": 16,
+      "seed": 105,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "8e4b6d327f4becfb24d54ee92e9b8b71e247ecbe12d8223baaf4f86fced5f9c4"
+    },
+    {
+      "dataset": "wikics",
+      "split": 17,
+      "seed": 101,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "7dcb471824d39e20579d0d3a2d3656fdd091a168199bd6e9ada1b1073a4493f5"
+    },
+    {
+      "dataset": "wikics",
+      "split": 17,
+      "seed": 102,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "3f8e1cf63dd904a1bd92a45399f06b5a550ea58afd9675ed49f1b199391a7fdc"
+    },
+    {
+      "dataset": "wikics",
+      "split": 17,
+      "seed": 103,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "a621d0763dea32528c0bb5180681d8d0f13da811f9ef47676133fabefefdd817"
+    },
+    {
+      "dataset": "wikics",
+      "split": 17,
+      "seed": 104,
+      "training_pool_size": 580,
+      "fixed_points": 2,
+      "fixed_fraction": 0.0034482758620689655,
+      "mapping_sha256": "86bf8469051ce23326b308b3bbe510fe76cc65c45c98d09f4e945e6b49673755"
+    },
+    {
+      "dataset": "wikics",
+      "split": 17,
+      "seed": 105,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "e6d001e508f2dbfd71d2757752e36136ddbdb0f4d2a3c47eab02863235e6e5d1"
+    },
+    {
+      "dataset": "wikics",
+      "split": 18,
+      "seed": 101,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "02c160ef38c651f5e88ba11132a72e26ae98410cfab79073c38e96d9d7396bb3"
+    },
+    {
+      "dataset": "wikics",
+      "split": 18,
+      "seed": 102,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "de97298a9dc07130ca7aa26b1c68de8b38f0b875c2e636589fb0bf874e50b35c"
+    },
+    {
+      "dataset": "wikics",
+      "split": 18,
+      "seed": 103,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "8560a072b5cb23fea8ae3e39eb8ec0fec84c317efa863abd4e9bc91244f98d08"
+    },
+    {
+      "dataset": "wikics",
+      "split": 18,
+      "seed": 104,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "c9aa548bce402b96b92ce81b97803dbf4bca4a3e4062e0d43491c78fd061ba5e"
+    },
+    {
+      "dataset": "wikics",
+      "split": 18,
+      "seed": 105,
+      "training_pool_size": 580,
+      "fixed_points": 1,
+      "fixed_fraction": 0.0017241379310344827,
+      "mapping_sha256": "b054dd774d2a8ec484fe54faeda0b4946a762f73b1f2eb5a6e9ea85e4f247615"
+    },
+    {
+      "dataset": "wikics",
+      "split": 19,
+      "seed": 101,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "446295d035a6527e7d1e43d11f0ae8d89471648777a7e46eb58e0fd0cd74a7d8"
+    },
+    {
+      "dataset": "wikics",
+      "split": 19,
+      "seed": 102,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "3630c743ed08fc9d004c4c21ed1ad8e7406fdd392b35044ec444b4a45686f0ae"
+    },
+    {
+      "dataset": "wikics",
+      "split": 19,
+      "seed": 103,
+      "training_pool_size": 580,
+      "fixed_points": 2,
+      "fixed_fraction": 0.0034482758620689655,
+      "mapping_sha256": "487ac4ac94d4326f2e056c7ec3674830edc234af944382eae161b293fda68be3"
+    },
+    {
+      "dataset": "wikics",
+      "split": 19,
+      "seed": 104,
+      "training_pool_size": 580,
+      "fixed_points": 2,
+      "fixed_fraction": 0.0034482758620689655,
+      "mapping_sha256": "be1870e0bd001c4fb69bfd3c9e34fe00390fa9807a83307c2d3dc4d14ef4c8f0"
+    },
+    {
+      "dataset": "wikics",
+      "split": 19,
+      "seed": 105,
+      "training_pool_size": 580,
+      "fixed_points": 0,
+      "fixed_fraction": 0.0,
+      "mapping_sha256": "b202d04ee5dc8b64cdedbb6f1e3d32785ad6b5016c82a50d17420ae2ecd92a80"
+    }
+  ]
+}
