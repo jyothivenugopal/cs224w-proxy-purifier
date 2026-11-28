@@ -118,3 +118,11 @@ This workflow analyzes previously exposed test sets. It does not create an untou
 The report includes every arm and rate in its cap table, plus training and nontraining alignment statistics.
 Shuffled full minus true no-KL is descriptive; the missing shuffled no-KL arm prevents attribution of a fraction of the KL effect.
 A fresh training reproduction needs new raw-input pins and a separately frozen configuration; it must preserve its own provenance.
+
+## Retain full local artifacts
+
+A verified local archive preserves both raw run folders outside the Codex worktree.
+See the [retention receipt](review-iterations-retention-2026-11-28.json) for its path, manifest hash, and verification counts.
+The archive contains all 18,596 source files, plus a compressed SHA-256 manifest and restore instructions.
+It protects against worktree deletion. It is on the same device and does not protect against device loss.
+The compact PR alone still cannot replay tensor-level alignment; use the retained raw artifacts or rerun the documented experiments.

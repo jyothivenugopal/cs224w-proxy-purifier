@@ -1,0 +1,282 @@
+{
+  "check_count": 31,
+  "checks": [
+    {
+      "claim": "wikics/gcn selected full\u2212probe accuracy pp",
+      "passed": true,
+      "value": -0.25500256541816313
+    },
+    {
+      "claim": "wikics/sage selected full\u2212probe accuracy pp",
+      "passed": true,
+      "value": -0.5753377800581472
+    },
+    {
+      "claim": "wikics/gcn selected full\u2212proxy accuracy pp",
+      "passed": true,
+      "value": -0.2755259107234509
+    },
+    {
+      "claim": "wikics/sage selected full\u2212proxy accuracy pp",
+      "passed": true,
+      "value": -0.6410124850350618
+    },
+    {
+      "claim": "wikics/gcn selected full\u2212probe macroF1",
+      "passed": true,
+      "value": 0.00115876103965038
+    },
+    {
+      "claim": "wikics/sage selected full\u2212probe macroF1",
+      "passed": true,
+      "value": -0.0010748562579186549
+    },
+    {
+      "claim": "wikics/gcn selected full\u2212proxy macroF1",
+      "passed": true,
+      "value": -0.0004099892567196228
+    },
+    {
+      "claim": "wikics/sage selected full\u2212proxy macroF1",
+      "passed": true,
+      "value": -0.004829780374982806
+    },
+    {
+      "claim": "GCN probe F1 paired seed SD",
+      "passed": true,
+      "value": 0.0011849753678977613
+    },
+    {
+      "claim": "WikiCS pairing .11\u2013.20 pp range",
+      "passed": true,
+      "value": [
+        0.11458867795450678,
+        0.20352317427740674
+      ]
+    },
+    {
+      "claim": "WikiCS full\u2212noKL .43\u2013.51 pp",
+      "passed": true,
+      "value": [
+        0.4292799726355392,
+        0.5089789635710625
+      ]
+    },
+    {
+      "claim": "budget contrast change at most .02 pp",
+      "passed": true,
+      "value": 0.016076620489140492
+    },
+    {
+      "claim": "cora/gcn true/shuffled full .01 uncapped",
+      "passed": true,
+      "value": null
+    },
+    {
+      "claim": "cora/gcn selected extended full/noKL uncapped",
+      "passed": true,
+      "value": null
+    },
+    {
+      "claim": "cora/gcn/train group mean MSE above train-mean baseline",
+      "passed": true,
+      "value": {
+        "baseline": 0.7859416604042053,
+        "full": 1.0956820607185365,
+        "proxy": 5.599533271789551,
+        "purifier": 0.7998267889022828
+      }
+    },
+    {
+      "claim": "cora/gcn/nontrain group mean MSE above train-mean baseline",
+      "passed": true,
+      "value": {
+        "baseline": 0.8218863010406494,
+        "full": 1.155521273612976,
+        "proxy": 4.187165260314941,
+        "purifier": 0.9613647937774659
+      }
+    },
+    {
+      "claim": "cora/sage true/shuffled full .01 uncapped",
+      "passed": true,
+      "value": null
+    },
+    {
+      "claim": "cora/sage selected extended full/noKL uncapped",
+      "passed": true,
+      "value": null
+    },
+    {
+      "claim": "cora/sage/train group mean MSE above train-mean baseline",
+      "passed": true,
+      "value": {
+        "baseline": 0.7859416604042053,
+        "full": 1.6738552808761598,
+        "proxy": 15.483089447021484,
+        "purifier": 0.982457184791565
+      }
+    },
+    {
+      "claim": "cora/sage/nontrain group mean MSE above train-mean baseline",
+      "passed": true,
+      "value": {
+        "baseline": 0.8218863010406494,
+        "full": 1.6364861965179442,
+        "proxy": 9.496778774261475,
+        "purifier": 1.2643711805343627
+      }
+    },
+    {
+      "claim": "wikics/gcn true/shuffled full .01 uncapped",
+      "passed": true,
+      "value": null
+    },
+    {
+      "claim": "wikics/gcn selected extended full/noKL uncapped",
+      "passed": true,
+      "value": null
+    },
+    {
+      "claim": "wikics/gcn/train group mean MSE above train-mean baseline",
+      "passed": true,
+      "value": {
+        "baseline": 0.7836325585842132,
+        "full": 2.9019011807441712,
+        "proxy": 14.17687087059021,
+        "purifier": 1.713323200941086
+      }
+    },
+    {
+      "claim": "wikics/gcn/nontrain group mean MSE above train-mean baseline",
+      "passed": true,
+      "value": {
+        "baseline": 0.7843341916799546,
+        "full": 3.0873583984375,
+        "proxy": 14.126062335968017,
+        "purifier": 1.8989098060131073
+      }
+    },
+    {
+      "claim": "wikics/sage true/shuffled full .01 uncapped",
+      "passed": true,
+      "value": null
+    },
+    {
+      "claim": "wikics/sage selected extended full/noKL uncapped",
+      "passed": true,
+      "value": null
+    },
+    {
+      "claim": "wikics/sage/train group mean MSE above train-mean baseline",
+      "passed": true,
+      "value": {
+        "baseline": 0.7836325585842132,
+        "full": 5.907115535736084,
+        "proxy": 37.13657049179077,
+        "purifier": 3.2241678833961487
+      }
+    },
+    {
+      "claim": "wikics/sage/nontrain group mean MSE above train-mean baseline",
+      "passed": true,
+      "value": {
+        "baseline": 0.7843341916799546,
+        "full": 5.868724522590637,
+        "proxy": 35.3780714225769,
+        "purifier": 3.3202282190322876
+      }
+    },
+    {
+      "claim": "70 extended full/noKL cap hits",
+      "passed": true,
+      "value": 70
+    },
+    {
+      "claim": "draft selected versus matched scope",
+      "passed": true,
+      "value": null
+    },
+    {
+      "claim": "analysis states dependent 30 Cora cells",
+      "passed": true,
+      "value": null
+    }
+  ],
+  "failures": [],
+  "non_numeric_scope_review": [
+    "The draft names validation-selected and matched-rate comparisons separately.",
+    "The pairing comparison is a mean accuracy contrast on WikiCS, conditional on the original budget.",
+    "Rate .01 has no true/shuffled full cap hits; this does not assert convergence.",
+    "Group-mean/nontraining wording matches the saved alignment pools.",
+    "The missing shuffled-noKL interaction and previously exposed tests remain explicit.",
+    "The 30 Cora cells are correctly described as dependent."
+  ],
+  "recorded_at_utc": "2026-11-28T22:15:51.008183+00:00",
+  "scope": "Check revised TA and analysis claims against existing compact summary. No prediction scoring, inference, training, or full numerical-audit rerun.",
+  "selected_pipeline_differences": {
+    "wikics/gcn": {
+      "probe": {
+        "accuracy": {
+          "mean": -0.25500256541816313,
+          "sample_sd": 0.08332323031741447
+        },
+        "macro_f1": {
+          "mean": 0.00115876103965038,
+          "sample_sd": 0.0011849753678977613
+        }
+      },
+      "proxy": {
+        "accuracy": {
+          "mean": -0.2755259107234509,
+          "sample_sd": 0.021526764715328713
+        },
+        "macro_f1": {
+          "mean": -0.0004099892567196228,
+          "sample_sd": 0.0004962833239927826
+        }
+      }
+    },
+    "wikics/sage": {
+      "probe": {
+        "accuracy": {
+          "mean": -0.5753377800581472,
+          "sample_sd": 0.15569690764027522
+        },
+        "macro_f1": {
+          "mean": -0.0010748562579186549,
+          "sample_sd": 0.0019680373934034844
+        }
+      },
+      "proxy": {
+        "accuracy": {
+          "mean": -0.6410124850350618,
+          "sample_sd": 0.13438291692466994
+        },
+        "macro_f1": {
+          "mean": -0.004829780374982806,
+          "sample_sd": 0.0010665204609196762
+        }
+      }
+    }
+  },
+  "source_sha256": {
+    "/Users/kevin.lee1/.codex/worktrees/fresh-cora-wikics-analysis/cs224w-proxy-purifier/experiments/FOLLOWUP_ANALYSIS.md": "185dd94b97edfaa080a0eb8cbe897270bc5be0f8dbdeea06e6561d330b743c04",
+    "/Users/kevin.lee1/.codex/worktrees/fresh-cora-wikics-analysis/cs224w-proxy-purifier/experiments/results/followup-2026-11-28/summary.json.gz": "3d86cba71cc57449bf5198ef27cc66f66126a7dfc7c66470d7a5422c2e9d70eb",
+    "/tmp/cs224w-ta-reply.md": "400f68947e9d7f16c07fb2920c1e8ed62ad3c189f3db185d59c820e5c627a583"
+  },
+  "status": "passed",
+  "subsequent_objective_wording_checks": {
+    "checks_by_claim": {
+      "lower_full_kl": 8,
+      "lower_full_joint": 8,
+      "higher_full_mse_than_no_kl": 8,
+      "full_mse_above_constant_baseline": 8
+    },
+    "summary_sha256": "3d86cba71cc57449bf5198ef27cc66f66126a7dfc7c66470d7a5422c2e9d70eb",
+    "draft_sha256": "0acc9f487771653fd8a49160f10b2f7f36a56446992bfd02c97421a4f86c6e27",
+    "report_sha256": "5c2e140973bebc69de269288692c28780669af5ee7405ced583ef531804c2f4f",
+    "scope": "Group means from saved scalars, no new model inference or classification scoring.",
+    "checked_at_utc": "2026-11-28T22:22:36.319122+00:00"
+  }
+}

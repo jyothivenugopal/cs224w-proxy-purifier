@@ -36,3 +36,28 @@ Their source and alignment findings overlap the local fixes.
 We retain the real eight-field alignment schema; a proposed seven-field replacement would omit the recorded KL diagnostic.
 The original selection also includes the joint model, so a proposed four-variant-only key set would reject valid input.
 Later rounds will review the revised scientific claims and final package.
+
+## Round 2 — Scientific claims and TA reply
+
+Both reviewers completed on `e83351c` and found no numerical mismatch.
+Claude rated study quality 7/10, incremental value 3/10, and the supplied TA draft 6/10. Gemini supplied no numeric scores.
+Those scores describe the frozen draft, before the following changes.
+
+The revised reply includes both proxy deficits and all four signed macro-F1 comparisons.
+It gives the pairing contrast’s magnitude and limits the budget bound to WikiCS.
+The analysis scopes its opening to WikiCS and explains dependence in the Cora sign tally.
+Thirty-one targeted checks confirmed the revised baseline and scope statements.
+
+We added absolute graph baselines and the saved KL and joint-objective diagnostics.
+Full has lower mean KL and combined evaluation loss than no-KL in every group and pool, despite higher per-node MSE.
+This clarifies the objective tradeoff; it does not establish convergence or a semantic-transfer mechanism.
+We did not adopt a causal reading of the shuffled/full margin ratio or treat mean feature variance as the KL result.
+
+A local archive now preserves 18,596 raw files outside the worktree, with full SHA-256 checks.
+The archive protects against worktree deletion, not device failure. It does not make raw tensors available through the compact PR.
+
+One initial round-two packet included prior scores because a section heading had changed.
+We stopped that attempt, preserved its artifacts, removed the section, and ran a fresh independent pair.
+The stopped attempt does not count toward the requested three rounds.
+
+The third round will inspect these changes and the final code together.

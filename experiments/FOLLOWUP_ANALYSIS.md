@@ -1,7 +1,7 @@
 # Follow-up analysis — November 28, 2026
 
 On WikiCS, full exceeds no-KL, and true teacher rows outperform shuffled rows at each tested head rate.
-Full still trails the frozen probe and simpler linear proxy in mean accuracy.
+On WikiCS, full still trails the frozen probe and simpler linear proxy in mean accuracy.
 The original results remain unchanged. RelBench was not rerun.
 
 We retained both graphs, both backbones, all five seeds, all 20 WikiCS splits, and all three head rates.
@@ -34,6 +34,7 @@ Correct teacher rows improved full-model mean accuracy and macro-F1 in all four 
 Every WikiCS seed mean favored true rows on accuracy and macro-F1.
 Cora accuracy had 25 positive seed means and five ties across its two backbones, three rates, and five seeds.
 Cora macro-F1 had 28 positive and two negative seed means.
+These 30 cells reuse five seeds, shared permutations, and the same graph; they are not independent observations.
 These comparisons support a role for node-to-text pairing in this setup. They do not identify a uniquely semantic mechanism.
 Shuffled-full heads kept the original 6,000-epoch limit; many Cora and WikiCS GCN heads reach it at the two lower rates.
 At rate 0.01, neither true nor shuffled full hits its limit in any group.
@@ -63,6 +64,33 @@ The [published-map audit](followup-shuffle-audit-2026-11-28.json) counts each sh
 Cora’s five maps average 0.60 fixed points out of 140 nodes, with a maximum of one.
 WikiCS’s 100 maps average 1.02 fixed points out of 580 nodes, with a maximum of five.
 These maps preserve fewer than 1% of rows in place; no permutation was redrawn.
+
+## Selected graph baselines
+
+These original pipelines use their original validation-selected rates. Accuracy is percent; macro-F1 uses the 0–1 scale.
+Values show the mean and sample SD across five seed means. WikiCS first averages its 20 splits.
+
+| Group | Arm | Rate | Accuracy | Macro-F1 |
+|---|---|---:|---:|---:|
+| cora/gcn | probe | 0.01 | 79.62 ± 0.67 | 0.7851 ± 0.0083 |
+| cora/gcn | proxy | 0.01 | 80.40 ± 0.76 | 0.7931 ± 0.0092 |
+| cora/gcn | no-KL | 0.002 | 80.26 ± 1.07 | 0.7905 ± 0.0128 |
+| cora/gcn | full | 0.002 | 80.40 ± 1.36 | 0.7931 ± 0.0149 |
+| cora/sage | probe | 0.01 | 78.40 ± 1.30 | 0.7763 ± 0.0099 |
+| cora/sage | proxy | 0.01 | 79.12 ± 0.60 | 0.7829 ± 0.0060 |
+| cora/sage | no-KL | 0.01 | 78.44 ± 2.03 | 0.7810 ± 0.0194 |
+| cora/sage | full | 0.01 | 79.08 ± 0.84 | 0.7843 ± 0.0106 |
+| wikics/gcn | probe | 0.0005 | 78.80 ± 0.08 | 0.7544 ± 0.0017 |
+| wikics/gcn | proxy | 0.0005 | 78.82 ± 0.08 | 0.7559 ± 0.0014 |
+| wikics/gcn | no-KL | 0.01 | 78.11 ± 0.09 | 0.7481 ± 0.0014 |
+| wikics/gcn | full | 0.002 | 78.55 ± 0.08 | 0.7555 ± 0.0011 |
+| wikics/sage | probe | 0.0005 | 78.77 ± 0.06 | 0.7543 ± 0.0011 |
+| wikics/sage | proxy | 0.0005 | 78.84 ± 0.08 | 0.7581 ± 0.0012 |
+| wikics/sage | no-KL | 0.002 | 77.69 ± 0.13 | 0.7474 ± 0.0020 |
+| wikics/sage | full | 0.0005 | 78.20 ± 0.15 | 0.7532 ± 0.0017 |
+
+The table rounds each entry; paired differences elsewhere use unrounded values.
+These baselines provide context for the teacher-only scores below. They do not turn shared test nodes into independent evidence.
 
 ## Teacher-only context
 
@@ -105,9 +133,16 @@ Group mean squared errors improve from initialization but remain above a constan
 The baseline uses the mean teacher vector from training nodes.
 Full has higher squared error and lower cosine similarity than no-KL. Its output variance and norm are higher.
 The [full tables](results/followup-2026-11-28/RESULTS.md) show these measurements by pool.
-This shows weak teacher matching under this schedule; it does not prove that semantic information is absent.
+This shows weak per-node teacher matching under this schedule; it does not prove that semantic information is absent.
 Full optimizes squared error plus KL. Squared error alone cannot establish convergence or nonconvergence of that combined objective.
 Neither this follow-up nor its teacher-only control establishes performance under an optimized alignment schedule.
+
+The [saved joint diagnostics](ALIGNMENT_OBJECTIVE_DIAGNOSTICS.md) show lower mean KL and lower MSE + 0.001 KL for full than no-KL.
+This holds in every group on both training and nontraining nodes, despite full’s higher MSE.
+The joint diagnostic favors full in 39 of 40 group/pool/seed cells; these cells are dependent.
+Full beats the constant baseline on this joint diagnostic only in the two Cora GCN pool means.
+These measurements use evaluation mode, with dropout disabled. They do not reproduce the stochastic training loss or establish convergence.
+Mean feature variance alone therefore does not describe the KL comparison.
 
 ## Verification and remaining scope
 

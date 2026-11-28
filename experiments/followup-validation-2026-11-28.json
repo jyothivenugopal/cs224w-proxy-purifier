@@ -86,7 +86,7 @@
     "raw_runs_present": false,
     "selection_verification": "external_bytes"
   },
-  "amended_at_utc": "2026-11-28T22:08:39.562121+00:00",
+  "amended_at_utc": "2026-11-28T22:22:36.320056+00:00",
   "reviewed_head_code_binding": {
     "tested_commit": "1a04ffd35fe525e1b5a0068f716436bf5e02881b",
     "reviewed_head": "b0b704f26492ca3a74fe5e6f00e8d1c5e4670d55",
@@ -154,5 +154,19 @@
     }
   ],
   "additional_iteration_checks": "experiments/review-iterations-verifier-checks-2026-11-28.json",
-  "additional_preservation": "experiments/review-iterations-preservation-2026-11-28.json"
+  "additional_preservation": "experiments/review-iterations-preservation-2026-11-28.json",
+  "additional_saved_diagnostics": {
+    "objective_report": "experiments/ALIGNMENT_OBJECTIVE_DIAGNOSTICS.md",
+    "objective_data": "experiments/alignment-objective-2026-11-28.json",
+    "objective_component_checks": {
+      "lower_full_kl": 8,
+      "lower_full_joint": 8,
+      "higher_full_mse_than_no_kl": 8,
+      "full_mse_above_constant_baseline": 8
+    },
+    "report_reproduction_snippet_executed": true,
+    "source_summary_sha256": "3d86cba71cc57449bf5198ef27cc66f66126a7dfc7c66470d7a5422c2e9d70eb",
+    "ta_claim_checks": "experiments/review-iterations-ta-claim-checks-2026-11-28.json",
+    "raw_retention_receipt": "experiments/review-iterations-retention-2026-11-28.json"
+  }
 }
