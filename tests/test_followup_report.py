@@ -268,3 +268,45 @@ def test_original_selected_vectors_link_all_nodes_not_only_test_scores(evidence)
     arrays[key][0] = 1  # Test and validation scores remain unchanged.
     with pytest.raises(ValueError, match="Original selected prediction content"):
         report.audit(bundle, arrays, sources)
+
+
+def test_resigned_class_count_change_rejected_with_consistent_scores(evidence, tmp_path, monkeypatch):
+    bundle, arrays, sources = evidence
+    oc, config, flat, alignment, refits = report.audit(bundle, arrays, sources)
+    output = tmp_path / "publication"
+    report.write_publication(output, report.unpack(bundle, "config.json"), bundle, arrays, sources, SAVED)
+    bundle = json.loads(gzip.decompress((output / "evidence.json.gz").read_bytes()))
+    prefix = "controls/evaluation/wikics-gcn-split00-seed1"
+    payload = report.read(bundle, prefix + "/record.json.gz")
+    payload["num_classes"] = 3  # Invent one absent class, which reduces macro-F1.
+    job, shared = payload["job"], "wikics-split00"
+    replacements = {}
+    for row in payload["records"]:
+        predictions = arrays[report.pred_key(job, row["kind"], row["variant"], row["candidate_index"])]
+        row["scores"] = {pool: report.score(predictions, arrays[shared + "__labels"],
+                                            arrays[f"{shared}__{pool}_mask"], 3) for pool in report.POOLS}
+        identity = (report.job_key(job), row["kind"], row["variant"], row["candidate_index"])
+        flat[identity] = replacements[identity] = {**job, **row}
+    put(bundle, prefix + "/record.json.gz", payload)
+    receipt = report.read(bundle, prefix + "/complete.json")
+    receipt["record_sha256"] = report.sha(report.unpack(bundle, prefix + "/record.json.gz"))
+    put(bundle, prefix + "/complete.json", receipt)
+    result = report.read(bundle, "controls/results.json")
+    result["records"] = [replacements.get((report.job_key(row), row["kind"], row["variant"], row["candidate_index"]), row)
+                         for row in result["records"]]
+    put(bundle, "controls/results.json", result)
+    summary = report.summarize(oc, config, flat, alignment, refits, sources)
+    for name, value in (("evidence.json.gz", bundle), ("summary.json.gz", summary)):
+        (output / name).write_bytes(gzip.compress(report.canonical(value), mtime=0))
+    (output / "RESULTS.md").write_text(report.report_markdown(summary), encoding="utf-8")
+    resign(output)
+    with pytest.raises(ValueError, match="Original class-count mismatch"):
+        report.verify(output)
+    original_require = report.require
+
+    def omit_only_class_count(value, message):
+        if message != "Original class-count mismatch":
+            original_require(value, message)
+
+    monkeypatch.setattr(report, "require", omit_only_class_count)
+    assert report.verify(output)["status"] == "passed"  # No later check masks this guard.
