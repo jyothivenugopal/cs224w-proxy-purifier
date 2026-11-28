@@ -278,5 +278,21 @@
     "report_sha256": "5c2e140973bebc69de269288692c28780669af5ee7405ced583ef531804c2f4f",
     "scope": "Group means from saved scalars, no new model inference or classification scoring.",
     "checked_at_utc": "2026-11-28T22:22:36.319122+00:00"
+  },
+  "final_wording_and_objective_check": {
+    "checked_at_utc": "2026-11-28T22:36:51.309359+00:00",
+    "status": "passed",
+    "numeric_checks": 360,
+    "method": "Recompute each mean, paired difference, sample SD, per-seed value and sign count in the derived objective JSON from saved per-seed components; compare at relative/absolute tolerance 1e-12. Check the eight group/pool baseline signs and final TA qualifiers.",
+    "source_summary_sha256": "3d86cba71cc57449bf5198ef27cc66f66126a7dfc7c66470d7a5422c2e9d70eb",
+    "objective_data_sha256": "0a3fb95a0efb237fb0f814a84b81f3e072e102cd053b6281da2b491fe7ac3ba6",
+    "draft_sha256": "13ccdf9f2821b67241566a6b1b2fd48d011a7c18ce3ff8b883e3ebb1740cc24e",
+    "report_sha256": "5135dd2d6fb4b1a6be5ffa66e36945c36f75b91e5a97ecfd1c9ced81e99ea13b",
+    "comparison_scope": [
+      "WikiCS baseline gaps explicitly use validation-selected rates.",
+      "The WikiCS pairing range explicitly applies to full.",
+      "The baseline joint-loss comparison states epsilon 1e-6 and says epsilon robustness is untested."
+    ],
+    "scope": "Saved-scalar arithmetic and prose; no new inference, training or classification scoring. Earlier numerical checks remain applicable because their inputs and quoted numbers are unchanged."
   }
 }

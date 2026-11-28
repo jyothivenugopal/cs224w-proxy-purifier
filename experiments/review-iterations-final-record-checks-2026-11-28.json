@@ -1,0 +1,152 @@
+{
+  "alignment": {
+    "baseline_and_teacher_variance_exact_across_matching_jobs": true,
+    "distinct_baseline_dataset_split_pools": 105,
+    "same_initial_state_comparison_scope": "within the same job/backbone and all five pools",
+    "scalar_ranges": {
+      "cosine_mean": {
+        "max": 0.5344173312187195,
+        "min": -0.044800370931625366
+      },
+      "feature_norm_mean": {
+        "max": 14.88931655883789,
+        "min": 0.45835307240486145
+      },
+      "feature_norm_sd": {
+        "max": 7.77183723449707,
+        "min": 0.0
+      },
+      "feature_variance_mean": {
+        "max": 0.43159806728363037,
+        "min": 0.0
+      },
+      "kl_graph_to_teacher": {
+        "max": 1555085.75,
+        "min": 143.00466918945312
+      },
+      "mse_sum_features": {
+        "max": 269.5357666015625,
+        "min": 0.7378138899803162
+      },
+      "n_nodes": {
+        "max": 11121,
+        "min": 140
+      },
+      "teacher_variance_mean": {
+        "max": 0.002134055597707629,
+        "min": 0.002017738064751029
+      }
+    }
+  },
+  "artifact_sha256": {
+    "experiments/results/followup-2026-11-28/evidence.json.gz": "dda5305ebee9cbdd59ca237a39a7d652bdfdb5cc1048fc3a2565532bfbbaa25d",
+    "experiments/results/followup-2026-11-28/predictions.npz": "4b45db6a760a6975bebbf3d648f44964dbb53ef4521b86e7c19ce63eec4990da",
+    "experiments/results/followup-2026-11-28/source_snapshot.json.gz": "8958e339c79085e481eb24e8e505be09fb6ef3b46b5919ffaccb0808c4d5225d",
+    "experiments/results/fresh-2026-11-27/config.json": "216fca6b7867b9e11a120c69de31338cfc8c200869b385ff29a8d69837b70c1e",
+    "experiments/results/fresh-2026-11-27/predictions.npz": "4607ec883bb4e26a8e094cdeec8add97876de8ba7d7b1ce6580d2d27f9330378",
+    "experiments/results/fresh-2026-11-27/results.json.gz": "3398c18218c6122c22528ae268f48669b7d559477fede1c28b304ca20c56999a",
+    "experiments/results/fresh-2026-11-27/selection.json": "cebb49f22ed5bdd5496ac537b454143eb0490b7c04d0a3858f44145b841fc7a4"
+  },
+  "checked_at_utc": "2026-11-28T22:37:54.904412+00:00",
+  "config_and_source_checks": {
+    "control_lambda_source": "train_followup_controls.py:183-189",
+    "distinct_shared_shuffle_maps": 105,
+    "dropout_structure": "proxy_purifier/proxy_purifier.py:79-84; Linear/ReLU/Dropout/Linear, no BatchNorm",
+    "eval_mode_chain": [
+      "gnn.py:52-53",
+      "followup_common.py:188-211",
+      "evaluate_followup.py:85-108"
+    ],
+    "full_lambda_source": "run_benchmark.py:234",
+    "original_lambda_kl": 0.001,
+    "recorded_control_lambda_kl": {
+      "proxy_kl": [
+        0.001
+      ],
+      "shuffled_full": [
+        0.001
+      ],
+      "shuffled_proxy": [
+        0.0
+      ]
+    },
+    "shuffle_scope": "train_followup_controls.py:50-65; only training rows replaced, held-out rows checked unchanged; all 210 archived maps also checked against masks and hashes"
+  },
+  "counts": {
+    "alignment_scalar_rows": 7350,
+    "later_best_epoch": 346,
+    "original_selection_candidate_rows": 48,
+    "original_training_head_candidates": 2520,
+    "raw_boolean_mask_arrays": 2100,
+    "raw_npz_archives": 420,
+    "raw_shared_dtype_and_value_pairs": 2940,
+    "refits": 514,
+    "same_initial_state_pairs_within_job": 210,
+    "shuffle_job_maps": 210,
+    "teacher_copy_pairs": 315,
+    "unchanged_best_epoch": 168,
+    "unchanged_best_originally_capped": 16,
+    "unchanged_best_originally_uncapped": 152
+  },
+  "git_head_at_check": "061897326d8e89653f775dcb68a35474a51ab7a6",
+  "method": "Read archived JSON and NPZ files with Python stdlib and NumPy. Compared saved metadata, arrays, dtypes, ranges and grouped invariants; recomputed selection means from saved validation losses. Inspected frozen source for lambda/eval/shuffle semantics. No model import, training, inference, tensor-alignment recomputation, p-values, or test-suite rerun.",
+  "mismatches": [],
+  "original_selection": {
+    "bundled_copy_exact": true,
+    "contains_joint": false,
+    "exact_tie_groups": 0,
+    "groups": 16,
+    "joint_backbone_learning_rate": 0.01,
+    "mean_absolute_tolerance": 1e-12,
+    "original_joint_prediction_arrays": 210,
+    "original_result_variant_counts": {
+      "full": 210,
+      "joint": 210,
+      "probe": 210,
+      "proxy": 210,
+      "purifier": 210
+    },
+    "path": "experiments/results/fresh-2026-11-27/selection.json",
+    "rates": [
+      0.0005,
+      0.002,
+      0.01
+    ],
+    "review_correction": "The prior packet statement that original selection contains joint was incorrect. The actual head-selection grid has 16 groups and four variants. Joint appears in original results/predictions and uses the fixed backbone rate. An exact four-variant selection-grid check is valid optional verifier hardening.",
+    "sha256": "cebb49f22ed5bdd5496ac537b454143eb0490b7c04d0a3858f44145b841fc7a4",
+    "tie_rule": "global minimum mean validation CE, lower rate on exact ties",
+    "variants": [
+      "probe",
+      "proxy",
+      "purifier",
+      "full"
+    ]
+  },
+  "raw_npz_hash_index_sha256": "7653a9d96a312e264d627a1d375c358438673a33cb5aca5ab973f259236ee735",
+  "schema_version": 1,
+  "scope": "Current-data audit only. It does not add generalized guards for forged same-best-epoch records, alignment scalar relationships, teacher metadata beyond current verifier scope, raw mask dtype collisions, or original selection-grid errors. Such optional checks remain explicitly deferred. No production/test files changed.",
+  "source_files_match_frozen_snapshots": true,
+  "source_sha256": {
+    "evaluate_followup.py": "ae9ce3c8133cfbd2abd6ab87e12d9d9cc65a3815de54037e1547069c50ceb4b5",
+    "followup_common.py": "6cb646c54e2d26df8d5854b75a75ce6df41db88e49f4179515a2d7aef347c9d1",
+    "gnn.py": "70e1c0b004c9c2eb4d55a2fed1fbfe3b89c0d4e58c3eeb36b57ec99f9deb55ef",
+    "knowledge_compression_loss/knowledge_compression_loss.py": "a39760925850db448bd2091296ae7712552b08fea5fa8f9dff23973047ac398c",
+    "proxy_purifier/proxy_purifier.py": "d35cd958599c5792b671a5bb0dd052d4c36a26c47e7eab520f431493ad4a1eaf",
+    "run_benchmark.py": "2636efdb4e5fd9f236d41d3201e146b4e58698b29016a45e2761380a83553d57",
+    "summarize_followup.py": "aa9aed8a47b10059553c3e4687065c6f8b2ae1e6f4fc4ad53bce517884b84f83",
+    "train_distillation.py": "da8a8e071a476668c6ee168b8ff6b23ca73caa8444a404034f499e78b02002e4",
+    "train_followup_controls.py": "0fdf3b5545224a2b242c1c1c89bc113acc2a380ed4cb208196e2b8ea68e3928f"
+  },
+  "status": "passed",
+  "teacher_copy_fields_checked": [
+    "validation_loss",
+    "stopping_loss",
+    "best_epoch",
+    "epochs_run",
+    "stopped_at_limit",
+    "best_epoch_at_limit",
+    "head_sha256",
+    "selected_index",
+    "predictions"
+  ]
+}

@@ -140,7 +140,7 @@ Neither this follow-up nor its teacher-only control establishes performance unde
 The [saved joint diagnostics](ALIGNMENT_OBJECTIVE_DIAGNOSTICS.md) show lower mean KL and lower MSE + 0.001 KL for full than no-KL.
 This holds in every group on both training and nontraining nodes, despite full’s higher MSE.
 The joint diagnostic favors full in 39 of 40 group/pool/seed cells; these cells are dependent.
-Full beats the constant baseline on this joint diagnostic only in the two Cora GCN pool means.
+The constant baseline has zero variance, so epsilon sets its finite KL penalty. Its joint-loss ranking depends on that choice; we did not test robustness to epsilon.
 These measurements use evaluation mode, with dropout disabled. They do not reproduce the stochastic training loss or establish convergence.
 Mean feature variance alone therefore does not describe the KL comparison.
 

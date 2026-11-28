@@ -21,6 +21,8 @@ All means/SDs use five seed means; WikiCS averages 20 splits first. We combine J
 | wikics/sage | train | 978.393932 | 5.90711554 | 2454.14854 | 8.36126408 | 3.22416788 | 11182.387 | 14.4065549 | 2.04321606 |
 | wikics/sage | nontrain | 925.776401 | 5.86872452 | 2858.54476 | 8.72726928 | 3.32022822 | 11482.8228 | 14.803051 | 2.04438779 |
 
+The full−baseline J column depends on the fixed epsilon of 1e−6. We did not test whether its ranking survives other values.
+
 | Group | Pool | Full−noKL J, mean ± SD | Seed signs 101–105 | Full−baseline J, mean ± SD |
 |---|---|---:|---|---:|
 | cora/gcn | train | -0.326455098 ± 0.157478591 | ----- | -0.777226012 ± 0.121566659 |
@@ -40,7 +42,7 @@ Frozen source references:
 - `train_distillation.py` lines 153–170; SHA256 `da8a8e071a476668c6ee168b8ff6b23ca73caa8444a404034f499e78b02002e4`.
 - `knowledge_compression_loss/knowledge_compression_loss.py` lines 47–85, 137–147; SHA256 `a39760925850db448bd2091296ae7712552b08fea5fa8f9dff23973047ac398c`.
 
-The constant baseline repeats the training teacher mean. Epsilon makes its KL finite despite zero feature variances. A baseline comparison diagnoses this functional; it does not make the constant vector a useful classifier or establish an optimized teacher-transfer method.
+The constant baseline repeats the training teacher mean and has zero feature variance. Epsilon 1e−6 sets its finite KL penalty. Its J ranking applies only to this fixed loss definition; we did not test robustness to epsilon. A baseline comparison does not make the constant vector a useful classifier or establish an optimized teacher-transfer method.
 
 ## Reproduce the joint comparisons
 

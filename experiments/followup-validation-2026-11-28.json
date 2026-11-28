@@ -86,7 +86,7 @@
     "raw_runs_present": false,
     "selection_verification": "external_bytes"
   },
-  "amended_at_utc": "2026-11-28T22:22:36.320056+00:00",
+  "amended_at_utc": "2026-11-28T22:39:42.576671+00:00",
   "reviewed_head_code_binding": {
     "tested_commit": "1a04ffd35fe525e1b5a0068f716436bf5e02881b",
     "reviewed_head": "b0b704f26492ca3a74fe5e6f00e8d1c5e4670d55",
@@ -168,5 +168,15 @@
     "source_summary_sha256": "3d86cba71cc57449bf5198ef27cc66f66126a7dfc7c66470d7a5422c2e9d70eb",
     "ta_claim_checks": "experiments/review-iterations-ta-claim-checks-2026-11-28.json",
     "raw_retention_receipt": "experiments/review-iterations-retention-2026-11-28.json"
+  },
+  "additional_review_rounds": {
+    "completed": 3,
+    "successful_stages": 7,
+    "receipt": "experiments/review-iterations-thanos-2026-11-28.json",
+    "reviewed_head": "061897326d8e89653f775dcb68a35474a51ab7a6",
+    "post_review_python_changes": false,
+    "final_record_checks": "experiments/review-iterations-final-record-checks-2026-11-28.json",
+    "objective_arithmetic_checks": 360,
+    "scope": "No new benchmark training or scoring. Final prose and audit receipts follow the frozen review input; tested source and publications remain unchanged."
   }
 }

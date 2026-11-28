@@ -2,7 +2,9 @@
 
 The user requested three more review-and-fix rounds after PR head `bb97ffb`.
 Each round uses independent Claude Fable 5.2 and Gemini 4 Carbon reviews through Thanos.
-Round three also includes reconciliation. Scores are model judgments, not course grades or proof of correctness.
+All three rounds completed; round three also includes reconciliation. Seven review stages finished successfully.
+Scores are model judgments, not course grades or proof of correctness.
+See the [completion receipt](review-iterations-thanos-2026-11-28.json).
 
 ## Round 1 — Record consistency
 
@@ -34,8 +36,7 @@ Both independent reviews completed on `bb97ffb`. They identified the teacher-cop
 Claude rated the supplied verifier 7/10; Gemini gave no numeric score. Neither reported an error in the actual data.
 Their source and alignment findings overlap the local fixes.
 We retain the real eight-field alignment schema; a proposed seven-field replacement would omit the recorded KL diagnostic.
-The original selection also includes the joint model, so a proposed four-variant-only key set would reject valid input.
-Later rounds will review the revised scientific claims and final package.
+Rounds two and three reviewed the revised scientific claims and final package.
 
 ## Round 2 — Scientific claims and TA reply
 
@@ -60,4 +61,55 @@ One initial round-two packet included prior scores because a section heading had
 We stopped that attempt, preserved its artifacts, removed the section, and ran a fresh independent pair.
 The stopped attempt does not count toward the requested three rounds.
 
-The third round will inspect these changes and the final code together.
+The third round reviewed these changes and the final code together.
+
+
+## Round 3 — Final review and checks
+
+Both independent reviewers and reconciliation completed on `0618973`. None found a blocker or an error in the supplied result values.
+
+| Review | Code and evidence | Bounded science | TA readiness |
+|---|---:|---:|---:|
+| Claude | 8/10 | 8/10 | 8/10 |
+| Gemini | 8.5/10 | 9/10 | 8.5/10 |
+| Reconciliation | about 8/10 | 8–8.5/10 | about 8/10 |
+
+These were text-only reviews. The models did not run tests, inspect raw tensors, or view figure pixels.
+Their packet contained the verifier, focused tests, loss excerpts, reports, and a retained facts table.
+Some producer code, configurations, receipts, and derived data were outside that packet. Local checks address those omissions below.
+
+The final TA draft now states that the WikiCS baseline gaps use validation-selected rates.
+It states that the teacher-row pairing gain applies to full.
+The constant-vector joint-loss comparison now names epsilon 1e−6 and says robustness to other values is untested.
+The report carries the same caveat. The baseline's zero variance makes its finite KL penalty depend on epsilon.
+We did not adopt predicted rank reversals at other epsilon values: the trained models' KL would change too.
+Aggregate statistics also cannot establish how many coordinates dominate KL. That concentration remains unmeasured.
+
+A further 360 checks reproduced the derived objective tables and checked the final TA scope.
+The [claim receipt](review-iterations-ta-claim-checks-2026-11-28.json) binds the final draft and report hashes.
+The [record audit](review-iterations-final-record-checks-2026-11-28.json) found no mismatch:
+
+- All 315 teacher-copy pairs match across the recorded epoch, cap, stopping-loss, selection, head, and prediction fields.
+- All 168 refits with unchanged best epochs retain their original losses and predictions; 16 had originally reached the cap.
+- All 346 refits with later best epochs strictly improve stopping loss.
+- All 7,350 alignment rows satisfy the checked ranges; matching baseline pools and teacher variances agree.
+- All 210 pairs with identical initial states have identical saved initial statistics.
+- All 2,940 shared arrays across 420 raw prediction archives match in both dtype and value.
+- All 16 original head selections match their validation losses and rate choices.
+- Frozen code and records confirm lambda 0.001, evaluation mode, and shuffles restricted to training rows.
+
+We corrected an earlier review-log statement about the original selection grid.
+It has 16 groups across four head variants; it excludes joint.
+Joint appears in the original results and uses the fixed backbone rate. A stricter selection-grid guard is valid future hardening.
+
+The compact verifier still lacks some general guards for forged unchanged-best refits, teacher metadata, alignment ranges, and cross-job invariants.
+Additional publish-path tests, selection error handling, and an explicit running-verifier identity check also remain optional improvements.
+The current records passed the separate checks above; those checks do not add general rejection rules to the verifier.
+Git history and producer evidence still support the later predictions; the selection anchor does not attest the entire experiment.
+
+The final prose and check receipts follow the frozen review input. No Python source or test changed after `0618973`.
+The 233-test run and clean-archive verification remain applicable through exact source and publication hashes.
+No new benchmark training, inference, or classification scoring ran during these three rounds. All numerical results and figures remain unchanged.
+
+Fresh data, the shuffled no-KL arm, and validation-chosen alignment schedules remain research gaps.
+The TA reply is ready as a bounded summary of this study and remains unsent. PR #9 remains open.
