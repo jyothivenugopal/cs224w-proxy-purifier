@@ -1,0 +1,61 @@
+{
+  "status": "passed",
+  "recorded_at_utc": "2026-11-28T20:21:18.542682+00:00",
+  "tests": {
+    "passed": 194,
+    "cuda_skipped": 4,
+    "log_sha256": "7eb58f0135864ea4ffa46309902f4d8d43b46c3a509a3a6eb5829299075dcb8e",
+    "source_commit": "e86aa01"
+  },
+  "followup_publication": {
+    "counts": {
+      "budget": 1260,
+      "control": 2520,
+      "original": 2520
+    },
+    "exact_prefix_refits_reported": 514,
+    "model_records": 6300,
+    "status": "passed"
+  },
+  "independent_numeric_audit": {
+    "checks": 97853,
+    "mismatches": 0,
+    "torch_imported": false
+  },
+  "original_publication": {
+    "files_unchanged": 18,
+    "sha256": {
+      "PUBLICATION.md": "aecd97f09a1d88718d165ff1bb64fd31dd677353fdb5e63dae7900da5df393b6",
+      "compact_audit.json.gz": "61936c7f06062bf75bd5d5f08b3dafacecade40e23570eb460471eba5e882be0",
+      "summary.json": "e40faef62976f60dc3281c7e85645233491a4edb6f7f91a2fe87bb284d11c240",
+      "compact_index.json.gz": "05dc772bbeb8c4cdf1d1f922d49059d0522e29044b89c39aea023d4ac698197e",
+      "results.png": "9f9e75c010aac87dcc6eae764da053ab6acb5bcb0c2170710df01806d2408c30",
+      "source_snapshot.json.gz": "eac620be46418ca3017f1d9b4a35933fb6fe267bdd5bf86fc8c022d81ac143b9",
+      "config.json": "216fca6b7867b9e11a120c69de31338cfc8c200869b385ff29a8d69837b70c1e",
+      "predictions.npz": "4607ec883bb4e26a8e094cdeec8add97876de8ba7d7b1ce6580d2d27f9330378",
+      "results.json.gz": "3398c18218c6122c22528ae268f48669b7d559477fede1c28b304ca20c56999a",
+      "raw_artifacts.json.gz": "ca014c8d2f91545cd2389189b082a37543d8a6671269121780b7846cfb0b2c57",
+      "RESULTS.md": "dd75071ca21443919dc6f0d4b4c083a0e3c17455f6d1781222416e566bccec1b",
+      "prediction_audit.json.gz": "f23165404cf64e4d408631d99c70ca84009f994ad64ade81fa7b6e2658146500",
+      "manifest.json": "e43ed5d9779ae80122762b3aa307a9ac33bc880199d268eff19a94e1fc854d5e",
+      "selection.json": "cebb49f22ed5bdd5496ac537b454143eb0490b7c04d0a3858f44145b841fc7a4",
+      "training_evidence.json.gz": "340ee4f81b45a3ccc9972e50f24d632105503ba10af270c4f92178ddeaac8a29",
+      "export_manifest.json": "9c63d54c9aa66b138ea7e6c69bd58065ae6268c015a27a101daf63b635ccb171",
+      "datasets/cora/teacher_manifest.json": "ee207a45650ce3d659a70561d2c7dff52bfe0ae2ad584420135d02aede378cf7",
+      "datasets/wikics/teacher_manifest.json": "b470027abb0122cf0f57424e0b5262aac177e27f80256a33cc5507e29a18463c"
+    }
+  },
+  "figure": {
+    "visually_checked": true,
+    "checked": "Readable labels, legend, all four panels, zero reference, seed-SD caption; plotted values reference verified summary.",
+    "receipt_sha256": "74ba019103fe05c84838a764d78dc9f259adbbe23287fe907739f42ded4449ae"
+  },
+  "limitations": [
+    "CPU verification only; four CUDA checks skipped.",
+    "Compact verification recomputes saved scores, not model training, inference, history replay, or alignment tensors.",
+    "The separate local audit compares actual saved history prefixes and tensors. Original-best-state equality remains a producer runtime assertion.",
+    "Full raw tensors and checkpoints remain local; the publication carries compact predictions and hashes.",
+    "This follow-up reuses previously exposed graphs, test sets, backbones, and teacher vectors."
+  ],
+  "publication_manifest_sha256": "8eb7bd7a8691531fd06a36f2b9c63a8c2adb242a83c89209261721e2b49f3ed8"
+}

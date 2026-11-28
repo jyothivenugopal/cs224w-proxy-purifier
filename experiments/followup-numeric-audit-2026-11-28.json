@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "scope": "Recomputed saved predictions after the committed selection; no inference or fitting.",
+  "method": "Independent NumPy add.at confusion matrices; math.fsum means and explicit sample-SD formula; no producer or publisher imports.",
+  "selection_commit": "fdaf0733602b73c122c6ed30ef78649c31425fa4",
+  "committed_selection_path": "experiments/frozen/followup-2026-11-28-selection.json",
+  "selection_file_sha256": "f10b9fc377cef2921817f85b9b87c313a52ae8a99ba772891c21ae98f94432d5",
+  "counts": {
+    "original": 2520,
+    "control": 2520,
+    "budget": 1260
+  },
+  "paired_refits": 514,
+  "teacher_scope": {
+    "candidate_rows": 630,
+    "unique_dataset_split_seed_rate_combinations": 315,
+    "architecture_copies_are_not_independent": true
+  },
+  "publication_summary_sha256": "c589405499fe8cdc8b68be30fe4640f7e3ce381c577c21067f94e5268dd275e1",
+  "publication_comparison": "completed",
+  "checks": 97853,
+  "mismatches": [],
+  "torch_imported": false,
+  "detailed_receipt": {
+    "path": "experiments/audits/followup-numeric-2026-11-28.json.gz",
+    "decoded_sha256": "512126674caadea260cb0827030d400009716c1367595ca18e6df188709a86c6",
+    "sha256": "59d65f815f727e4b617a428a29e0c06d9fc2eeea318a78dd0475bc0d74d8c8f2"
+  }
+}

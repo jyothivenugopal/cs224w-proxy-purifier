@@ -24,6 +24,19 @@ WikiCS covers all 20 official splits with separate stopping and validation masks
 Training, learning-rate selection, and final test scoring run as separate phases.
 The protocol includes commands for fresh teacher generation, training, selection, and evaluation.
 
+### November 28 follow-up
+
+The [follow-up analysis](experiments/FOLLOWUP_ANALYSIS.md) adds shuffled-teacher controls, KL without the purifier, a direct teacher classifier, and a fixed head-budget increase.
+It checks every original seed, split, and head rate. The new work fits 3,034 heads and publishes 6,300 candidate prediction sets.
+
+Full exceeds no-KL on WikiCS at every matching rate, before and after the budget increase.
+Correct teacher-row pairing helps full, but full still lacks a consistent advantage over the simpler probe and proxy controls.
+No selected full/no-KL head remains capped; 70 candidates across all rates still reach 12,000 epochs.
+Alignment and teacher-only limits remain. These are descriptive, post-hoc results on previously exposed test sets.
+
+The [follow-up verifier](experiments/FOLLOWUP_REPRODUCTION.md) recomputes all saved classification scores with NumPy.
+The suite passed 194 tests, with four CUDA skips. The original November 27 publication remains byte-identical.
+
 ### November 27 results
 
 The fresh CPU study completed 210 backbone fits and 1,050 model evaluations.
@@ -48,7 +61,8 @@ Full inference also took longer than the frozen probe in all four groups on this
 
 The full model exceeded the no-KL variant in all four group means.
 Only two of five Cora seeds favored full over no-KL for each backbone; all five WikiCS seed means favored full.
-The WikiCS variants selected different head rates, so those comparisons include tuning choices and do not isolate KL.
+The original WikiCS pipeline comparisons include different selected head rates.
+The November 28 follow-up adds matching-rate comparisons and the fixed budget sensitivity.
 
 Seventy-two of 840 selected heads reached 6,000 epochs, and 20 chose that final epoch.
 Most cap hits occurred in WikiCS GCN full (47 of 100) and WikiCS GraphSAGE no-KL (23 of 100).
