@@ -1,7 +1,6 @@
 """Small-graph checks for the benchmark's data separation and evidence contracts."""
 import copy
 import json
-from pathlib import Path
 
 import numpy as np
 import pytest
@@ -11,7 +10,7 @@ from torch_geometric.data import Data
 
 from benchmark_models import load_checkpoint, parameter_counts
 from run_benchmark import (VARIANTS, collect_jobs, digest_json, evaluate_matrix,
-                           initialize_run, job_key, read_json, select_configuration,
+                           initialize_run, job_key, select_configuration,
                            sha256_file, train_job, train_matrix, validate_config,
                            verify_job, write_json)
 from train_distillation import fit_head, state_copy

@@ -178,5 +178,60 @@
     "final_record_checks": "experiments/review-iterations-final-record-checks-2026-11-28.json",
     "objective_arithmetic_checks": 360,
     "scope": "No new benchmark training or scoring. Final prose and audit receipts follow the frozen review input; tested source and publications remain unchanged."
+  },
+  "historical_receipts": {
+    "archive": "experiments/audits/history-2026-11-28.tar.gz",
+    "index": "MANIFEST.json inside the archive",
+    "guide": "experiments/AUDITS.md",
+    "sha256": "00e2c802e1cbdb27d1c0f3d28e780c5db534a821625e99a7085bbfb2db14d10f",
+    "path_rule": "Historical receipt paths resolve to exact original members inside this archive."
+  },
+  "cleanup": {
+    "checked_at_utc": "2026-11-28T22:45:52.538600+00:00",
+    "base_commit": "c25ff51754bd8d40976d6532d5f507a435925149",
+    "knip_applicable": false,
+    "method": "Python AST and entrypoint/reference inspection; no JavaScript or TypeScript files exist. No dependency changes.",
+    "unused_test_imports_removed": 7,
+    "generated_latex_files_removed": 10,
+    "archived_historical_receipts": 31,
+    "archive_sha256": "00e2c802e1cbdb27d1c0f3d28e780c5db534a821625e99a7085bbfb2db14d10f",
+    "checks": {
+      "archive_members_byte_exact_against_source_commit": 31,
+      "restored_manifest_hashes_match": true,
+      "protected_directories_unchanged": [
+        "experiments/results",
+        "experiments/frozen",
+        "experiments/configs",
+        "experiments/figures"
+      ],
+      "production_python_byte_unchanged": true,
+      "test_bodies_ast_unchanged": true,
+      "markdown_links_checked_files": 8,
+      "broken_local_links": []
+    },
+    "tests": {
+      "passed": 233,
+      "cuda_skipped": 4,
+      "warnings": 4354,
+      "warning_note": "Existing Torch Geometric typing._eval_type deprecation warnings.",
+      "log_sha256": "5278b7613609992f8578bbdcef4e0a84fa77fb251891749a546f9b4546206c58"
+    },
+    "original_verifier": "Verified 1050 compact model records",
+    "followup_verifier": {
+      "counts": {
+        "budget": 1260,
+        "control": 2520,
+        "original": 2520
+      },
+      "exact_prefix_refits_reported": 514,
+      "model_records": 6300,
+      "selection_verification": "external_bytes",
+      "status": "passed"
+    },
+    "changed_test_sha256": {
+      "tests/test_benchmark.py": "1b64c2d1dd486b7858fe6bdb053b5570178df1e9e540fc812b53cf0135a1b405",
+      "tests/test_followup_controls.py": "a277cef3874ad846173382e54c1c0c1adb7fc4f3c8481e7d298e891d29aaf239",
+      "tests/test_followup_evaluation.py": "50faa791a39409ebbea007be79693ce954450482585a01b146ce625871ba8899"
+    }
   }
 }

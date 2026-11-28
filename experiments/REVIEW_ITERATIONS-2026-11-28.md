@@ -30,7 +30,7 @@ All 233 tests passed; four CUDA checks skipped. Thirteen constructed inconsisten
 Six further regressions reject integer substitutes for boolean refit flags. A CRLF test checks exact source-byte capture.
 The unchanged real archive passes all 6,300 records and the external selection check.
 A separate audit checked 129 scientific claims without finding an error.
-See the [verifier checks](review-iterations-verifier-checks-2026-11-28.json) and [claim checks](review-iterations-claim-checks-2026-11-28.json).
+See the [verifier checks](AUDITS.md) and [claim checks](AUDITS.md).
 
 Both independent reviews completed on `bb97ffb`. They identified the teacher-copy and budget-reuse contract gaps.
 Claude rated the supplied verifier 7/10; Gemini gave no numeric score. Neither reported an error in the actual data.
@@ -86,8 +86,8 @@ We did not adopt predicted rank reversals at other epsilon values: the trained m
 Aggregate statistics also cannot establish how many coordinates dominate KL. That concentration remains unmeasured.
 
 A further 360 checks reproduced the derived objective tables and checked the final TA scope.
-The [claim receipt](review-iterations-ta-claim-checks-2026-11-28.json) binds the final draft and report hashes.
-The [record audit](review-iterations-final-record-checks-2026-11-28.json) found no mismatch:
+The [claim receipt](AUDITS.md) binds the final draft and report hashes.
+The [record audit](AUDITS.md) found no mismatch:
 
 - All 315 teacher-copy pairs match across the recorded epoch, cap, stopping-loss, selection, head, and prediction fields.
 - All 168 refits with unchanged best epochs retain their original losses and predictions; 16 had originally reached the cap.
@@ -107,9 +107,12 @@ Additional publish-path tests, selection error handling, and an explicit running
 The current records passed the separate checks above; those checks do not add general rejection rules to the verifier.
 Git history and producer evidence still support the later predictions; the selection anchor does not attest the entire experiment.
 
-The final prose and check receipts follow the frozen review input. No Python source or test changed after `0618973`.
+At `c25ff51`, the final prose and check receipts followed the frozen review input. No Python source or test had changed after `0618973`.
 The 233-test run and clean-archive verification remain applicable through exact source and publication hashes.
 No new benchmark training, inference, or classification scoring ran during these three rounds. All numerical results and figures remain unchanged.
 
 Fresh data, the shuffled no-KL arm, and validation-chosen alignment schedules remain research gaps.
 The TA reply is ready as a bounded summary of this study and remains unsent. PR #9 remains open.
+
+Later cleanup removed unused test imports and generated files, shortened prose, and bundled the historical [audit receipts](AUDITS.md).
+Production code, results, figures, and test bodies remain unchanged. The [validation record](followup-validation-2026-11-28.json) records the new 233-test run.

@@ -1,9 +1,0 @@
-{
-  "status": "passed",
-  "scope": "Independent aggregation of saved eval-mode alignment scalars; no tensor recomputation or new inference.",
-  "publication_summary_sha256": "ba249e0553e8fbca8811243106dc806465efa333c6a4d6dd407a9cd274975a95",
-  "raw_scalar_extract_sha256": "84952bba5064d152212f2ba603b4180ad9895b22c113d9e5e4a7396292cc7ddd",
-  "group_variant_pool_combinations": 32,
-  "checks": 1568,
-  "mismatches": []
-}

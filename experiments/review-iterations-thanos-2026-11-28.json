@@ -177,7 +177,8 @@
     "unchanged_tracked_python_files": 37,
     "publication_and_figure_bytes_match_tested_commit": "e83351cd1317903c3b5d568a58a9173e7e19d6ad",
     "tests_passed": 233,
-    "cuda_tests_skipped": 4
+    "cuda_tests_skipped": 4,
+    "as_of_commit": "c25ff51754bd8d40976d6532d5f507a435925149"
   },
   "evidence": {
     "verifier_checks": "experiments/review-iterations-verifier-checks-2026-11-28.json",
@@ -210,5 +211,19 @@
     "Optional general verifier guards and publish-path tests are not implemented; the separate audit found no corresponding mismatch in current records.",
     "Fresh data, a shuffled no-KL arm, and validation-chosen alignment schedules remain future experiments.",
     "Epsilon sensitivity and coordinate-level KL concentration were not measured."
-  ]
+  ],
+  "historical_receipts": {
+    "archive": "experiments/audits/history-2026-11-28.tar.gz",
+    "index": "MANIFEST.json inside the archive",
+    "guide": "experiments/AUDITS.md",
+    "sha256": "00e2c802e1cbdb27d1c0f3d28e780c5db534a821625e99a7085bbfb2db14d10f",
+    "path_rule": "Historical receipt paths resolve to exact original members inside this archive."
+  },
+  "subsequent_cleanup": {
+    "production_python_unchanged": true,
+    "test_changes": "Seven unused imports removed from three test modules; test bodies remain AST-identical.",
+    "prose_and_receipts": "README and repeated review prose shortened; historical receipts preserved byte-for-byte in the indexed archive.",
+    "validation": "experiments/followup-validation-2026-11-28.json#cleanup",
+    "new_model_review": false
+  }
 }

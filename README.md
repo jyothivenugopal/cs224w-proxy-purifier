@@ -17,99 +17,32 @@ For Colab, download this branch's ZIP and upload `cora_experiments.ipynb`. Selec
 
 The November 5, 2026 experiment ran on a Tesla T4: **55 tests passed**, including CUDA checkpoint portability. `cora_experiments.ipynb` contains that run's results and three plots. The download includes runtime details, checkpoints, embeddings, metrics, plots, and test output.
 
-## Paired Cora and WikiCS benchmark
+## Cora and WikiCS results
 
-The [paired benchmark protocol](experiments/PROTOCOL.md) compares five variants using matched backbones and five new seeds.
-WikiCS covers all 20 official splits with separate stopping and validation masks.
-Training, learning-rate selection, and final test scoring run as separate phases.
-The protocol includes commands for fresh teacher generation, training, selection, and evaluation.
+The [follow-up analysis](experiments/FOLLOWUP_ANALYSIS.md) covers five seeds, two backbones, and all 20 WikiCS splits.
+It adds shuffled teacher rows, KL without the purifier, a teacher-only classifier, and longer head training.
+Full beats no-KL on WikiCS at matched rates, but still trails the simpler probe and linear proxy in accuracy.
+Cora gains vary across seeds. These post-hoc MiniLM results do not establish convergence or reproduce the paper's Vicuna setup.
+RelBench was not rerun.
 
-### November 28 follow-up
+- [Original results](experiments/results/fresh-2026-11-27/RESULTS.md) and [follow-up tables](experiments/results/followup-2026-11-28/RESULTS.md)
+- [Training protocol](experiments/PROTOCOL.md) and [follow-up execution guide](experiments/FOLLOWUP_REPRODUCTION.md)
+- [Saved objective diagnostics](experiments/ALIGNMENT_OBJECTIVE_DIAGNOSTICS.md) and [audit records](experiments/AUDITS.md)
 
-The [follow-up analysis](experiments/FOLLOWUP_ANALYSIS.md) adds shuffled-teacher controls, KL without the purifier, a direct teacher classifier, and a fixed head-budget increase.
-It checks every original seed, split, and head rate. The new work fits 3,034 heads and publishes 6,300 candidate prediction sets.
+### Verify the results
 
-Full exceeds no-KL on WikiCS at every matching rate, before and after the budget increase.
-Correct teacher-row pairing helps full, but full still lacks a consistent advantage over the simpler probe and proxy controls.
-No selected full/no-KL head remains capped; 70 unselected full/no-KL candidates still reach 12,000 epochs.
-Alignment and teacher-only limits remain. These are descriptive, post-hoc results on previously exposed test sets.
-
-The [follow-up verifier](experiments/FOLLOWUP_REPRODUCTION.md) recomputes all saved classification scores with NumPy.
-The suite passed 233 tests, with four CUDA skips. The original November 27 publication remains byte-identical.
-
-### November 27 results
-
-The fresh CPU study completed 210 backbone fits and 1,050 model evaluations.
-These MiniLM runs show no consistent advantage for the full model over the frozen probe or linear proxy within these training budgets.
-The full model's mean accuracy exceeded the frozen probe on Cora and fell below it on WikiCS.
-The simpler linear proxy matched or exceeded the full model's mean accuracy in all four groups.
-
-| Dataset | Backbone | Frozen probe accuracy | Full accuracy | Full minus probe, points |
-|---|---|---:|---:|---:|
-| Cora | GCN | 79.62 ± 0.67 | 80.40 ± 1.36 | +0.78 ± 1.00 |
-| Cora | GraphSAGE | 78.40 ± 1.30 | 79.08 ± 0.84 | +0.68 ± 1.95 |
-| WikiCS | GCN | 78.80 ± 0.08 | 78.55 ± 0.08 | −0.26 ± 0.08 |
-| WikiCS | GraphSAGE | 78.77 ± 0.06 | 78.20 ± 0.15 | −0.58 ± 0.16 |
-
-Accuracy uses percent. Each entry shows the mean and sample SD across five seed means.
-WikiCS first averages its 20 splits within each seed. The splits share a graph and test nodes; no significance claim follows.
-
-The full model and proxy tied at 80.40% on Cora GCN; the proxy scored slightly higher on Cora GraphSAGE.
-Variation across seeds exceeded the full model's mean Cora gains over the frozen probe.
-On WikiCS, the frozen probe exceeded the full model in all five seed means for both backbones.
-Full inference also took longer than the frozen probe in all four groups on this CPU.
-
-The full model exceeded the no-KL variant in all four group means.
-Only two of five Cora seeds favored full over no-KL for each backbone; all five WikiCS seed means favored full.
-The original WikiCS pipeline comparisons include different selected head rates.
-The November 28 follow-up adds matching-rate comparisons and the fixed budget sensitivity.
-
-Seventy-two of 840 selected heads reached 6,000 epochs, and 20 chose that final epoch.
-Most cap hits occurred in WikiCS GCN full (47 of 100) and WikiCS GraphSAGE no-KL (23 of 100).
-Those groups account for all 20 final-epoch selections: 17 and three, respectively.
-The study does not establish full convergence. MiniLM replaces the paper's teacher; RelBench was not rerun.
-
-Read the [full results](experiments/results/fresh-2026-11-27/RESULTS.md),
-[figure](experiments/results/fresh-2026-11-27/results.png), and
-[published evidence guide](experiments/results/fresh-2026-11-27/PUBLICATION.md).
-Independent checks recomputed scores from all 1,050 saved prediction sets.
-The [original result audit](experiments/results-audit-2026-11-27.json) independently compared 1,216 summary fields and summarizes the stored reload checks.
-The original evaluation recorded zero logit drift and zero prediction changes after reload for all 1,050 models.
+Use the recorded Python 3.13.5 / NumPy 2.5.5 environment. The suite passes 233 tests; four CUDA checks skip on CPU.
+Both compact verifiers work without the raw runs. They check saved predictions and evidence; they do not rerun training or inference.
 
 ```sh
-python export_benchmark.py --verify experiments/results/fresh-2026-11-27
+python -m pytest tests -q
+python -I export_benchmark.py --verify experiments/results/fresh-2026-11-27
+python -I summarize_followup.py --verify experiments/results/followup-2026-11-28 \
+  --frozen-selection experiments/frozen/followup-2026-11-28-selection.json
 ```
 
-The command checks file hashes, source snapshots, all 16 rate choices, and all 2,520 candidate records.
-It recomputes test and validation accuracy and macro-F1 with NumPy, then checks 1,269 summary values and the exact report text.
-The two audit counts differ because they cover different fields.
-
-Use the exporter, `benchmark_evidence_audit.py`, and `summarize_benchmark.py` from the same checked-out commit as the archive.
-The semantic check reuses that commit's summary renderer; later changes to its output can make an unchanged archive fail verification.
-Validation used Python 3.13.5 and NumPy 2.5.5 on macOS; other runtime versions and operating systems remain unverified.
-Only the archived training-source check is independent of the current training checkout.
-
-The 12.39 MB archive compresses five large JSON files; all decoded evidence matches the original export.
-Both archive versions remain readable. The [preservation audit](experiments/publication-preservation-2026-11-28.json) records the byte comparisons.
-Full checkpoints and logits remain local; the PR includes their hashes and compact predictions.
-
-### Benchmark modules
-
-| File | Purpose |
-|---|---|
-| `benchmark_data.py` | Verify graph/text rows and generate teacher vectors |
-| `benchmark_models.py` | Match GCN and GraphSAGE controls and reload checkpoints |
-| `run_benchmark.py` | Fit the full matrix, freeze validation choices, then score test predictions |
-| `summarize_benchmark.py` | Recompute scores and summarize paired results |
-| `benchmark_evidence_audit.py` | Check published selections, summaries, and report text against saved records |
-| `export_benchmark.py` | Publish compact evidence and verify it with NumPy |
-
-The [environment record](experiments/environment-2026-11-27.json) lists the CPU and package versions.
-The [validation record](experiments/validation-2026-11-28.json) records 160 passing tests and four CUDA skips.
-The [selection audit](experiments/selection-audit-2026-11-27.json) checks all 16 selected rates before test scoring.
-The [result audit](experiments/results-audit-2026-11-27.json) independently checks the final matrix and summary.
-The [supporting-evidence audit](experiments/supporting-evidence-audit-2026-11-28.json) checks teacher identities, recorded raw-artifact hashes, prediction metadata, and sampled curves.
-The [precision audit](experiments/score-precision-2026-11-27.json) explains the float32 allowance used when checking macro-F1.
+Use the verifier and renderer from the same publication revision. Later rendering changes can make an unchanged archive fail verification.
+Full checkpoints and tensors remain local; the [retention record](experiments/review-iterations-retention-2026-11-28.json) gives the archive location.
 
 ## Modules
 
@@ -145,9 +78,5 @@ Compare GCN linear probe, proxy only, purifier with instance loss, and full inst
 GCN embeddings are `[2708, 64]`; teacher embeddings are `[2708, 384]`. Checks cover graph identity, rows, masks, frozen stages, and checkpoint reloads. Checkpoints, embeddings, metrics, and plots stay under ignored `runs/` folders.
 
 Teacher: pinned [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), mean pooling, L2 normalization, 256-token limit. This is a sentence-encoder substitution for the paper's teacher. The pipeline aligns [TAPE text](https://github.com/XiaoxinHe/TAPE#1-download-tag-datasets) with features and citation edges; 25 ambiguous paper-ID rows have identical text across all matches. See `data/text_metadata.json`.
-
-```sh
-python -m pytest tests -q
-```
 
 Reference: [Chen et al., ACL 2026](https://aclanthology.org/2026.acl-long.1398/).

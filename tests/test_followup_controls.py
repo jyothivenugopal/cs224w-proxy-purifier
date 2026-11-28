@@ -9,7 +9,7 @@ import torch
 
 import train_followup_controls as followup
 from followup_common import FollowupSource, json_gz, prepare_output, read_json, sha256_file
-from run_benchmark import job_key, state_hash, train_job as original_train_job
+from run_benchmark import job_key, train_job as original_train_job
 from tests.test_benchmark import config, small_data, teacher
 
 

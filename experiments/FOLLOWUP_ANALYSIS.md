@@ -8,7 +8,7 @@ We retained both graphs, both backbones, all five seeds, all 20 WikiCS splits, a
 The new work added 2,520 control-head fits and 514 paired budget refits.
 The publication contains 6,300 candidate prediction sets, including reevaluated and reused models; these are not independent experiments.
 We committed the [plan](FOLLOWUP-2026-11-28.md) in `16bd546` and [validation choices](frozen/followup-2026-11-28-selection.json) in `fdaf073`.
-The [execution record](followup-execution-2026-11-28.json) places them before new runs and new control test scoring, respectively.
+The [execution record](AUDITS.md) places them before new runs and new control test scoring, respectively.
 Local timestamps are not an independent clock. The verifier separately confirms that each selected rate minimizes mean validation loss.
 This remains a post-hoc analysis of previously exposed test sets.
 
@@ -60,7 +60,7 @@ Its accuracy is lower. The corresponding GraphSAGE macro-F1 difference is −0.0
 Class-level diagnostics show gains for small classes 0, 6, and 8, alongside losses elsewhere.
 The [saved diagnostics](results/followup-2026-11-28/saved/DIAGNOSTICS.md) report the class changes and paired error counts.
 
-The [published-map audit](followup-shuffle-audit-2026-11-28.json) counts each shared permutation once.
+The [published-map audit](AUDITS.md) counts each shared permutation once.
 Cora’s five maps average 0.60 fixed points out of 140 nodes, with a maximum of one.
 WikiCS’s 100 maps average 1.02 fixed points out of 580 nodes, with a maximum of five.
 These maps preserve fewer than 1% of rows in place; no permutation was redrawn.
@@ -160,23 +160,11 @@ Cora has one public split and shares its stopping and validation mask. WikiCS ke
 Seed SD describes this run; it is not a confidence interval or evidence from independent datasets.
 These checks support a bounded result about this adaptation. They do not establish a general failure of the paper’s Vicuna method.
 
-See the [execution guide](FOLLOWUP_REPRODUCTION.md), [training audit](followup-training-audit-2026-11-28.json),
-[numeric audit](followup-numeric-audit-2026-11-28.json), and [validation receipt](followup-validation-2026-11-28.json).
+See the [execution guide](FOLLOWUP_REPRODUCTION.md), [training audit](AUDITS.md),
+[numeric audit](AUDITS.md), and [validation receipt](followup-validation-2026-11-28.json).
 
-## Earlier review and corrections
+## Review
 
-Claude Fable 5.2 and Gemini 4 Carbon completed independent scientific and code reviews, followed by reconciliation.
-The scientific review rated this study 7/10 and evidence for full over simpler controls 2/10.
-These scores are model judgments, not course grades.
-The focused review assessed `b0b704f` and found no defect that invalidates the results.
-Claude rated report readiness 8/10; Gemini gave no numeric score; reconciliation rated the supplied packet 7/10.
-We checked the findings against the saved evidence and corrected the scope, chronology, and validation records.
-
-A final correction makes saved summaries reproduce the report in a fixed order, with rate columns matched by key.
-Two regression tests cover this change. The full suite passed 206 tests, with four CUDA skips.
-The report, predictions, and plotted values remain unchanged; only the publisher hash changes in the summary.
-The models reviewed the preceding revision; local checks verified this final correction.
-See the [review record](followup-thanos-review-2026-11-28.json) and [preservation check](followup-render-preservation-2026-11-28.json).
-
-The [review log](REVIEW_ITERATIONS-2026-11-28.md) tracks the three additional rounds.
-Their consistency checks preserve the published results.
+Three additional review rounds and final reconciliation found no blocker in the supplied results.
+The [review log](REVIEW_ITERATIONS-2026-11-28.md) records the fixes, ratings, and remaining gaps.
+The reviews used text; local tests and audits checked the data. Model agreement does not establish correctness.
