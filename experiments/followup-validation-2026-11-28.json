@@ -57,5 +57,11 @@
     "Full raw tensors and checkpoints remain local; the publication carries compact predictions and hashes.",
     "This follow-up reuses previously exposed graphs, test sets, backbones, and teacher vectors."
   ],
-  "publication_manifest_sha256": "8eb7bd7a8691531fd06a36f2b9c63a8c2adb242a83c89209261721e2b49f3ed8"
+  "publication_manifest_sha256": "8eb7bd7a8691531fd06a36f2b9c63a8c2adb242a83c89209261721e2b49f3ed8",
+  "clean_git_archive": {
+    "status": "passed",
+    "commit": "b0574f90d265ff8e1c703b450859dd12f3cb94c4",
+    "receipt": "experiments/followup-clean-archive-2026-11-28.json",
+    "raw_runs_present": false
+  }
 }

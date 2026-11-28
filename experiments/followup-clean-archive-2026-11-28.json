@@ -1,0 +1,33 @@
+{
+  "status": "passed",
+  "commit": "b0574f90d265ff8e1c703b450859dd12f3cb94c4",
+  "completed_at_utc": "2026-11-28T20:22:00.839021+00:00",
+  "raw_runs_present": false,
+  "checks": [
+    {
+      "command": [
+        "python",
+        "-I",
+        "export_benchmark.py",
+        "--verify",
+        "experiments/results/fresh-2026-11-27"
+      ],
+      "exit_code": 0,
+      "output": "Verified 1050 compact model records",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python",
+        "-I",
+        "summarize_followup.py",
+        "--verify",
+        "experiments/results/followup-2026-11-28"
+      ],
+      "exit_code": 0,
+      "output": "{\"counts\": {\"budget\": 1260, \"control\": 2520, \"original\": 2520}, \"exact_prefix_refits_reported\": 514, \"model_records\": 6300, \"status\": \"passed\"}",
+      "stderr": ""
+    }
+  ],
+  "scope": "Clean Git archive with only tracked files. Both compact verifiers passed using the recorded NumPy environment; no model training or inference."
+}
