@@ -8,7 +8,8 @@
     "code_files": {
       "summarize_followup.py": "e27b885f4856608682ac044914c82da84af77d2de460621ee2e9da03247d835b",
       "tests/test_followup_report.py": "c5411fdfb56b1c1784f417941c5d196a86a036913a4d4043d5b240403ad45713"
-    }
+    },
+    "source_commit": "1a04ffd35fe525e1b5a0068f716436bf5e02881b"
   },
   "followup_publication": {
     "counts": {
@@ -86,5 +87,12 @@
     "receipt": "experiments/followup-clean-archive-2026-11-28.json",
     "raw_runs_present": false
   },
-  "review_update_preservation": "experiments/followup-review-preservation-2026-11-28.json"
+  "review_update_preservation": "experiments/followup-review-preservation-2026-11-28.json",
+  "clean_git_archive": {
+    "status": "passed",
+    "commit": "1a04ffd35fe525e1b5a0068f716436bf5e02881b",
+    "receipt": "experiments/followup-clean-archive-review-2026-11-28.json",
+    "raw_runs_present": false,
+    "selection_verification": "external_bytes"
+  }
 }
