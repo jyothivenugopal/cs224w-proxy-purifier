@@ -10,7 +10,9 @@
       "tests/test_followup_report.py": "257733b93f8c1d9e77ce525d4ab2ce7f3b1afea5c3cf3e833167490ae5e51280"
     },
     "worktree_base_commit": "bb97ffbb896e3778afc0fbc2b508597532aba0ad",
-    "scope": "Full suite after the additional consistency and provenance guards."
+    "scope": "Full suite after the additional consistency and provenance guards.",
+    "source_commit": "e83351cd1317903c3b5d568a58a9173e7e19d6ad",
+    "committed_source_hashes_match": true
   },
   "followup_publication": {
     "counts": {
@@ -79,12 +81,12 @@
   "review_update_preservation": "experiments/followup-review-preservation-2026-11-28.json",
   "clean_git_archive": {
     "status": "passed",
-    "commit": "1d11ea6b68e55ea338a5e772cc56ea1424b62303",
-    "receipt": "experiments/followup-clean-archive-final-2026-11-28.json",
+    "commit": "e83351cd1317903c3b5d568a58a9173e7e19d6ad",
+    "receipt": "experiments/review-iterations-clean-archive-2026-11-28.json",
     "raw_runs_present": false,
     "selection_verification": "external_bytes"
   },
-  "amended_at_utc": "2026-11-28T22:06:37.459741+00:00",
+  "amended_at_utc": "2026-11-28T22:08:39.562121+00:00",
   "reviewed_head_code_binding": {
     "tested_commit": "1a04ffd35fe525e1b5a0068f716436bf5e02881b",
     "reviewed_head": "b0b704f26492ca3a74fe5e6f00e8d1c5e4670d55",
@@ -140,6 +142,13 @@
       "status": "passed",
       "commit": "1a04ffd35fe525e1b5a0068f716436bf5e02881b",
       "receipt": "experiments/followup-clean-archive-review-2026-11-28.json",
+      "raw_runs_present": false,
+      "selection_verification": "external_bytes"
+    },
+    {
+      "status": "passed",
+      "commit": "1d11ea6b68e55ea338a5e772cc56ea1424b62303",
+      "receipt": "experiments/followup-clean-archive-final-2026-11-28.json",
       "raw_runs_present": false,
       "selection_verification": "external_bytes"
     }
