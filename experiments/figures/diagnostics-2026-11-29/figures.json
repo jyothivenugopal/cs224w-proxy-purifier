@@ -1,0 +1,31 @@
+{
+  "script_sha256": "7fc9c87fcd2e85090f46ebc1f114e680967c12b66e2509e993a2e58cc2461d9f",
+  "matplotlib": "3.11.2",
+  "inputs": {
+    "fresh_summary": {
+      "path": "experiments/results/fresh-2026-11-27/summary.json",
+      "sha256": "e40faef62976f60dc3281c7e85645233491a4edb6f7f91a2fe87bb284d11c240"
+    },
+    "training_evidence": {
+      "path": "experiments/results/fresh-2026-11-27/training_evidence.json.gz",
+      "sha256": "340ee4f81b45a3ccc9972e50f24d632105503ba10af270c4f92178ddeaac8a29"
+    },
+    "followup_summary": {
+      "path": "experiments/results/followup-2026-11-28/summary.json.gz",
+      "sha256": "3d86cba71cc57449bf5198ef27cc66f66126a7dfc7c66470d7a5422c2e9d70eb"
+    },
+    "saved_diagnostics": {
+      "path": "experiments/results/followup-2026-11-28/saved/diagnostics.json.gz",
+      "sha256": "3f6550d099c723ed6d319e6d48122c9261fb1c157d069db5974dd83b907ac1e1"
+    },
+    "alignment_objective": {
+      "path": "experiments/alignment-objective-2026-11-28.json",
+      "sha256": "0a3fb95a0efb237fb0f814a84b81f3e072e102cd053b6281da2b491fe7ac3ba6"
+    }
+  },
+  "files": {
+    "alignment_objective.png": "9cd7d2be92d24f319fc027ea34aabc06563f0a09914e3df60dffab395a58c8db",
+    "wikics_class_shift.png": "68b0c23cc97573410fc7cafbdd3c098b1ed95b6be7aeb2e9a7c08c520241e352",
+    "selected_overview.png": "bbfe8f84a772b9f0f9cb46672b37c96e86121447545007eadc08b11160758ad5"
+  }
+}
