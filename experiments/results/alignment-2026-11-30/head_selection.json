@@ -1,0 +1,116 @@
+{
+  "records_sha256": "5e290a7f19ecb345c3a2475e06eefb9b1f414ce60865c5058ebec575f44ddc1e",
+  "datasets": [
+    "cora"
+  ],
+  "selections": {
+    "cora/gcn/full": {
+      "selected_index": 2,
+      "mean_validation_losses": [
+        0.738980484008789,
+        0.7381754517555237,
+        0.7381752729415894
+      ],
+      "jobs": 5
+    },
+    "cora/gcn/probe": {
+      "selected_index": 2,
+      "mean_validation_losses": [
+        0.7352471828460694,
+        0.7354952931404114,
+        0.7348157405853272
+      ],
+      "jobs": 5
+    },
+    "cora/gcn/proxy": {
+      "selected_index": 2,
+      "mean_validation_losses": [
+        0.7473677396774292,
+        0.745382797718048,
+        0.7453827142715455
+      ],
+      "jobs": 5
+    },
+    "cora/gcn/purifier": {
+      "selected_index": 2,
+      "mean_validation_losses": [
+        0.7448650121688842,
+        0.7428955912590027,
+        0.7428953766822814
+      ],
+      "jobs": 5
+    },
+    "cora/gcn/shuffled_full": {
+      "selected_index": 1,
+      "mean_validation_losses": [
+        0.8370271563529968,
+        0.8348050713539124,
+        0.8348058462142944
+      ],
+      "jobs": 5
+    },
+    "cora/gcn/shuffled_purifier": {
+      "selected_index": 1,
+      "mean_validation_losses": [
+        0.96287682056427,
+        0.9584977626800537,
+        0.9584983944892883
+      ],
+      "jobs": 5
+    },
+    "cora/sage/full": {
+      "selected_index": 2,
+      "mean_validation_losses": [
+        0.8215757012367249,
+        0.8203011512756347,
+        0.8202994585037231
+      ],
+      "jobs": 5
+    },
+    "cora/sage/probe": {
+      "selected_index": 2,
+      "mean_validation_losses": [
+        0.7523389339447022,
+        0.7521809935569763,
+        0.7483657717704773
+      ],
+      "jobs": 5
+    },
+    "cora/sage/proxy": {
+      "selected_index": 1,
+      "mean_validation_losses": [
+        0.8029169917106629,
+        0.8006309032440185,
+        0.8006309628486633
+      ],
+      "jobs": 5
+    },
+    "cora/sage/purifier": {
+      "selected_index": 2,
+      "mean_validation_losses": [
+        0.7956071257591247,
+        0.7932809948921203,
+        0.7932807564735412
+      ],
+      "jobs": 5
+    },
+    "cora/sage/shuffled_full": {
+      "selected_index": 2,
+      "mean_validation_losses": [
+        0.9514537334442139,
+        0.9496888875961303,
+        0.9493817567825318
+      ],
+      "jobs": 5
+    },
+    "cora/sage/shuffled_purifier": {
+      "selected_index": 2,
+      "mean_validation_losses": [
+        1.0306795239448547,
+        1.0269145727157594,
+        1.0269144535064698
+      ],
+      "jobs": 5
+    }
+  }
+}

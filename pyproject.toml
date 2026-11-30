@@ -15,7 +15,7 @@ test = ["pytest>=8", "scikit-learn", "pandas"]
 
 [tool.setuptools]
 py-modules = ["gnn", "train_cora", "embed_cora", "prepare_cora_text", "run_cora", "train_distillation",
-              "train_relbench", "train_relbench_distillation", "run_relbench_sweep", "relbench_stats"]
+              "train_relbench", "train_relbench_distillation", "run_relbench_sweep", "relbench_stats", "run_alignment_study"]
 
 [tool.setuptools.packages.find]
 where = ["."]

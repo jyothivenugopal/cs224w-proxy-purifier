@@ -28,6 +28,7 @@ RelBench was not rerun.
 - [Original results](experiments/results/fresh-2026-11-27/RESULTS.md) and [follow-up tables](experiments/results/followup-2026-11-28/RESULTS.md)
 - [Training protocol](experiments/PROTOCOL.md) and [follow-up execution guide](experiments/FOLLOWUP_REPRODUCTION.md)
 - [Saved objective diagnostics](experiments/ALIGNMENT_OBJECTIVE_DIAGNOSTICS.md) and [audit records](experiments/AUDITS.md)
+- [Alignment-schedule study](experiments/ALIGNMENT_STUDY.md): Stage 1 refit with a validation-selected schedule plus a shuffled no-KL arm; Cora results in, WikiCS pending
 
 ### Verify the results
 
