@@ -1,17 +1,36 @@
-"""Experiments B, C, and D and their frozen GraphSAGE control for RelBench driver-dnf."""
+"""Experiments B, C, and D and their frozen GraphSAGE control for RelBench driver-dnf.
+
+Variants (all share one frozen backbone and one embedding export per run):
+
+* ``frozen_control``: linear head on the raw GraphSAGE embedding.
+* ``frozen_control_relations`` (with relations): the control plus the same
+  log-count relation features the relation-aware purifier receives, so any
+  gain from those extra inputs is not credited to purification.
+* ``proxy_only`` / ``shared_purifier_no_kl`` (with ``--kcl-ablations``): the
+  Cora ablations of the knowledge-compression loss (KCL): the linear proxy
+  alone, and the full purifier trained with the instance term only.
+* ``shared_purifier``: full purifier trained with the full KCL.
+* ``type_aware_purifier`` / ``relation_aware_purifier``: the extensions.
+
+Stage 1 (alignment) trains each purifier with KCL against teacher text
+embeddings. Stage 2 fits a linear head on standardized frozen features,
+choosing learning rate, weight decay and epoch by validation ROC-AUC.
+"""
 
 import hashlib
 import json
 from pathlib import Path
 
 import torch
-from relbench.submit import evaluate_task, write_prediction_table
 
 from knowledge_compression_loss import KnowledgeCompressionLoss
 from proxy_purifier import ProxyPurifier
 
 
 RACE_TYPE = "races"
+HEAD_LEARNING_RATES = (1e-3, 1e-2, 1e-1)
+HEAD_WEIGHT_DECAYS = (0.0, 1e-4, 1e-2)
+CONVERGENCE_TOLERANCE = 0.01  # Relative loss drop allowed over the last 10% of epochs.
 
 
 class TypeAwarePurifier(torch.nn.Module):
@@ -140,28 +159,84 @@ def teacher_targets(db, task, train, races, device):
     return groups, info
 
 
-def fit_head(features, splits, task, epochs, seed):
-    torch.manual_seed(seed)
+class StandardizedHead(torch.nn.Module):
+    """Linear head on features z-scored with training-split statistics."""
+
+    def __init__(self, mean, std):
+        super().__init__()
+        self.register_buffer("mean", mean)
+        self.register_buffer("std", std)
+        self.linear = torch.nn.Linear(mean.numel(), 1)
+
+    def forward(self, features):
+        return self.linear((features - self.mean) / self.std)
+
+
+def fit_head(features, splits, task, epochs, seed, *,
+             learning_rates=HEAD_LEARNING_RATES, weight_decays=HEAD_WEIGHT_DECAYS):
+    """Fit a linear head, selecting lr, weight decay and epoch on validation ROC-AUC.
+
+    Raw GraphSAGE embeddings (64-d) and purifier outputs (text_dim) have very
+    different scales, so one fixed learning rate can favour one of them.
+    Standardizing and giving every variant the same small search removes that
+    confound. The test split is never used for selection.
+    """
     train = features["train"]
-    head = torch.nn.Linear(train.size(1), 1).to(train.device)
-    optimizer = torch.optim.Adam(head.parameters(), lr=0.01)
+    mean = train.mean(dim=0)
+    std = train.std(dim=0, correction=0).clamp_min(1e-6)
     val_table = task.get_table("val")
-    best_auc = float("-inf")
-    for epoch in range(1, epochs + 1):
-        optimizer.zero_grad(set_to_none=True)
-        loss = torch.nn.functional.binary_cross_entropy_with_logits(
-            head(train).squeeze(-1), splits["train"]["labels"]
-        )
-        loss.backward()
-        optimizer.step()
-        with torch.no_grad():
-            val = head(features["val"]).squeeze(-1).sigmoid().cpu().numpy()
-        auc = float(task.evaluate(val, val_table)["roc_auc"])
-        if auc > best_auc:
-            best_auc, best_epoch = auc, epoch
-            best_state = {key: tensor.detach().clone() for key, tensor in head.state_dict().items()}
-    head.load_state_dict(best_state)
-    return head, {"best_epoch": best_epoch, "val_roc_auc": best_auc}
+    best = {"val_roc_auc": float("-inf")}
+    for lr in learning_rates:
+        for weight_decay in weight_decays:
+            torch.manual_seed(seed)
+            head = StandardizedHead(mean, std).to(train.device)
+            optimizer = torch.optim.Adam(head.parameters(), lr=lr, weight_decay=weight_decay)
+            for epoch in range(1, epochs + 1):
+                optimizer.zero_grad(set_to_none=True)
+                loss = torch.nn.functional.binary_cross_entropy_with_logits(
+                    head(train).squeeze(-1), splits["train"]["labels"]
+                )
+                if not torch.isfinite(loss):
+                    break
+                loss.backward()
+                optimizer.step()
+                with torch.no_grad():
+                    val = head(features["val"]).squeeze(-1).sigmoid().cpu().numpy()
+                auc = float(task.evaluate(val, val_table)["roc_auc"])
+                if auc > best["val_roc_auc"]:
+                    best = {"val_roc_auc": auc, "best_epoch": epoch, "lr": lr,
+                            "weight_decay": weight_decay,
+                            "state": {k: v.detach().clone() for k, v in head.state_dict().items()}}
+    if "state" not in best:
+        raise RuntimeError("No head configuration produced a finite validation score")
+    head = StandardizedHead(mean, std).to(train.device)
+    head.load_state_dict(best.pop("state"))
+    head.eval()
+    best["search"] = {"learning_rates": list(learning_rates),
+                      "weight_decays": list(weight_decays), "standardized": True}
+    return head, best
+
+
+def alignment_summary(history, tolerance=CONVERGENCE_TOLERANCE):
+    """Describe whether Stage 1 had stopped improving by its last epoch."""
+    window = max(1, len(history) // 10)
+    before, final = history[-window - 1] if len(history) > window else history[0], history[-1]
+    drop = (before - final) / abs(before) if before else 0.0
+    return {"initial": history[0], "final": final, "epochs": len(history),
+            "relative_drop_last_10pct": drop, "converged": drop < tolerance}
+
+
+def load_test_labels(task):
+    """Return test labels when this RelBench version exposes them, else None.
+
+    Labels are used only for bootstrap intervals after every choice has been
+    made on validation.
+    """
+    try:
+        table = task.get_table("test", mask_input_cols=False)
+        return table.df[task.target_col].to_numpy()
+    except (TypeError, KeyError, AttributeError, ValueError):
+        return None
 
 
 def run_frozen_experiment(args, backbone, encode, make_loader, task, db, edge_types, expected_config):
@@ -185,6 +260,10 @@ def run_frozen_experiment(args, backbone, encode, make_loader, task, db, edge_ty
         "seed": args.seed, "sampling_batch_size": args.batch_size, "head_epochs": args.epochs,
         "variants": {},
     }
+    if args.compare_relations:
+        variants["frozen_control_relations"] = {
+            split: torch.cat((z, splits[split]["relations"]), dim=-1) for split, z in raw.items()
+        }
     if not args.control_only:
         targets, teacher_info = teacher_targets(db, task, splits["train"], races, args.device)
         groups = [raw["train"]]
@@ -193,9 +272,18 @@ def run_frozen_experiment(args, backbone, encode, make_loader, task, db, edge_ty
         report["teacher"] = teacher_info
         report["alignment_rows"] = dict(zip(("drivers", RACE_TYPE), map(len, groups)))
         report["alignment_type_weights"] = "equal"
+        report["alignment_row_weighting"] = (
+            "one driver row per training cutoff (drivers with more races count more); "
+            "each historical race once; node types averaged with equal weight"
+        )
         report["alignment_loss"] = {}
-        names = ["shared_purifier"] if not args.compare_relations or args.compare_types else []
-        if races is not None:
+        report["alignment_summary"] = {}
+        report["lambda_kl"] = {}
+        names = ["shared_purifier"] if (
+            not args.compare_relations or args.compare_types or args.kcl_ablations) else []
+        if args.kcl_ablations:
+            names = ["proxy_only", "shared_purifier_no_kl"] + names
+        if races is not None and (args.compare_types or args.compare_relations):
             names.append("type_aware_purifier")
         contexts = [None] * len(groups)
         if args.compare_relations:
@@ -203,24 +291,33 @@ def run_frozen_experiment(args, backbone, encode, make_loader, task, db, edge_ty
             contexts = [splits["train"]["relations"], races["relations"]]
             report["relation_context"] = {"edge_types": edge_types, "encoding": "log1p incoming edge counts"}
         for name in names:
+            # Every variant starts from the same shared purifier initialization,
+            # so differences come from the architecture or loss, not the init.
             torch.manual_seed(args.seed)
             graph_dim, text_dim = groups[0].size(1), targets[0].size(1)
             shared = ProxyPurifier(graph_dim, text_dim).to(args.device)
             purifier = shared
-            if name != "shared_purifier":
+            if name == "proxy_only":
+                purifier = torch.nn.Linear(graph_dim, text_dim).to(args.device)
+                purifier.load_state_dict(shared.proxy.state_dict())
+            elif name in ("type_aware_purifier", "relation_aware_purifier"):
                 relation_dim = len(edge_types) if name == "relation_aware_purifier" else 0
                 purifier = TypeAwarePurifier(graph_dim, text_dim, relation_dim).to(args.device)
                 purifier.purifier.load_state_dict(shared.state_dict())
+            typed = isinstance(purifier, TypeAwarePurifier)
 
             def transform(z, node_type, context=None):
-                if name != "shared_purifier":
+                if typed:
                     ids = torch.full((len(z),), node_type, dtype=torch.long, device=z.device)
                     return purifier(z, ids, context)
                 return purifier(z)
 
+            # Cora's ablations: "proxy" and "purifier" use the instance term only;
+            # the full model adds the distribution-level KL term.
+            lambda_kl = 0.0 if name in ("proxy_only", "shared_purifier_no_kl") else args.lambda_kl
             torch.manual_seed(args.seed)
-            objective = KnowledgeCompressionLoss()
-            optimizer = torch.optim.Adam(purifier.parameters(), lr=0.001)
+            objective = KnowledgeCompressionLoss(lambda_kl=lambda_kl)
+            optimizer = torch.optim.Adam(purifier.parameters(), lr=args.alignment_lr)
             alignment = []
             for _ in range(args.alignment_epochs):
                 optimizer.zero_grad(set_to_none=True)
@@ -242,8 +339,18 @@ def run_frozen_experiment(args, backbone, encode, make_loader, task, db, edge_ty
                 }
             modules["purifier" if name == "shared_purifier" else name + "_module"] = purifier.state_dict()
             report["alignment_loss"][name] = alignment
-        if races is None:
+            report["lambda_kl"][name] = lambda_kl
+            summary = alignment_summary(alignment)
+            report["alignment_summary"][name] = summary
+            if not summary["converged"]:
+                print(f"WARNING: {name} alignment loss still fell "
+                      f"{summary['relative_drop_last_10pct']:.1%} over the last 10% of "
+                      f"{args.alignment_epochs} epochs; consider more --alignment-epochs.",
+                      flush=True)
+        if names == ["shared_purifier"]:
             report["alignment_loss"] = report["alignment_loss"]["shared_purifier"]
+
+    from relbench.submit import evaluate_task, write_prediction_table
 
     args.output.mkdir(parents=True)
     torch.save({split: {key: value.cpu() if torch.is_tensor(value) else value
@@ -252,11 +359,13 @@ def run_frozen_experiment(args, backbone, encode, make_loader, task, db, edge_ty
     if races is not None:
         torch.save({key: tensor.cpu() for key, tensor in races.items()},
                    args.output / "frozen_race_embeddings.pt")
+    test_predictions = {}
     for name, features in variants.items():
         head, scores = fit_head(features, splits, task, args.epochs, args.seed + 1)
         modules[name] = head.state_dict()
         with torch.no_grad():
             predictions = head(features["test"]).squeeze(-1).sigmoid().cpu().numpy()
+        test_predictions[name] = predictions
         pred_path = args.output / f"{name}_test.csv"
         write_prediction_table(task, predictions, pred_path)
         test = evaluate_task(f'{expected_config["dataset"]}/{expected_config["task"]}', pred_path)
@@ -264,4 +373,25 @@ def run_frozen_experiment(args, backbone, encode, make_loader, task, db, edge_ty
         report["variants"][name] = scores
         print(f"{name}: {scores}", flush=True)
     torch.save(modules, args.output / "heads_and_purifier.pt")
+
+    report["test_bootstrap"] = bootstrap_report(task, test_predictions, args)
     (args.output / "metrics.json").write_text(json.dumps(report, indent=2) + "\n")
+
+
+def bootstrap_report(task, test_predictions, args):
+    """Paired bootstrap intervals for test ROC-AUC gaps, when labels are available."""
+    if not args.bootstrap_resamples:
+        return {"skipped": "disabled with --bootstrap-resamples 0"}
+    labels = load_test_labels(task)
+    if labels is None:
+        return {"skipped": "this RelBench version does not expose test labels locally"}
+    from relbench_stats import paired_bootstrap_auc
+
+    results = {}
+    for reference in ("frozen_control", "shared_purifier"):
+        if reference in test_predictions and len(test_predictions) > 1:
+            results[reference] = paired_bootstrap_auc(
+                labels, test_predictions, reference,
+                n_resamples=args.bootstrap_resamples, seed=args.seed,
+            )
+    return results

@@ -54,6 +54,10 @@ Full checkpoints and tensors remain local; the [retention record](experiments/re
 | `train_distillation.py` | Train alignment and classifier stages; load teacher-free inference |
 | `proxy_purifier/` | Proxy and residual purifier |
 | `knowledge_compression_loss/` | Instance alignment and diagonal-Gaussian KL loss |
+| `train_relbench.py` | Train a temporal GraphSAGE backbone on RelBench `rel-f1/driver-dnf`; run frozen purifier comparisons |
+| `train_relbench_distillation.py` | RelBench Stage 1 (KCL alignment) and Stage 2 (validation-tuned linear head) for every variant |
+| `run_relbench_sweep.py` | Repeat the matched RelBench comparison across backbones and seeds; write `summary.md` |
+| `relbench_stats.py` | Paired test bootstrap and multi-run summaries |
 
 ```python
 import torch
@@ -78,5 +82,9 @@ Compare GCN linear probe, proxy only, purifier with instance loss, and full inst
 GCN embeddings are `[2708, 64]`; teacher embeddings are `[2708, 384]`. Checks cover graph identity, rows, masks, frozen stages, and checkpoint reloads. Checkpoints, embeddings, metrics, and plots stay under ignored `runs/` folders.
 
 Teacher: pinned [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), mean pooling, L2 normalization, 256-token limit. This is a sentence-encoder substitution for the paper's teacher. The pipeline aligns [TAPE text](https://github.com/XiaoxinHe/TAPE#1-download-tag-datasets) with features and citation edges; 25 ambiguous paper-ID rows have identical text across all matches. See `data/text_metadata.json`.
+
+## RelBench
+
+`train_relbench.py` trains the GraphSAGE backbone (`--epochs N --output DIR`) or, with `--frozen-checkpoint`, compares a frozen control with purifier variants. Add `--compare-types`, `--compare-relations` and `--kcl-ablations` for the type-aware, relation-aware and proxy-only / no-KL variants; `--compare-relations` also adds a control given the same relation counts. Use `run_relbench_sweep.py` to repeat the comparison over several backbones and seeds before reading small gaps. See [`writeup/relbench_ablation_gaps.md`](writeup/relbench_ablation_gaps.md) for the protocol and the reasons behind it.
 
 Reference: [Chen et al., ACL 2026](https://aclanthology.org/2026.acl-long.1398/).
