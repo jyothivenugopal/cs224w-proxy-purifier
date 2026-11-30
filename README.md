@@ -57,3 +57,41 @@ python -m pytest tests -q
 ```
 
 Reference: [Chen et al., ACL 2026](https://aclanthology.org/2026.acl-long.1398/).
+
+## RelBench experiments
+
+Run these commands from the repository root in a fresh Python 3.13 environment.
+The CPU setup below uses the versions tested on Apple silicon. For other platforms
+or CUDA, install the `pyg-lib` wheel matching your PyTorch build.
+RelBench and MiniLM download and cache their assets on first use.
+
+```sh
+python -m pip install torch==2.10.0 torch-geometric==2.8.1 relbench==3.1.0 \
+  pytorch-frame==0.3.0 transformers==4.57.1 huggingface-hub==0.36.2 safetensors==0.6.2
+python -m pip install pyg-lib==0.8.0 -f 'https://data.pyg.org/whl/torch-2.10.0+cpu.html'
+```
+
+Check one training batch per task before running the full comparison.
+
+```sh
+python train_relbench.py --task driver-dnf
+python train_relbench.py --task driver-top3
+```
+
+Train the baseline and run the frozen control and B–D on each official split
+with seed 42. Use new output directories for repeat runs.
+
+```sh
+for task in driver-dnf driver-top3; do
+  python train_relbench.py --task "$task" --epochs 3 --batch-size 128 \
+    --seed 42 --output "runs/relbench/$task/baseline" || break
+  python train_relbench.py --task "$task" --epochs 30 --alignment-epochs 30 \
+    --batch-size 128 --seed 42 --compare-types --compare-relations \
+    --frozen-checkpoint "runs/relbench/$task/baseline/checkpoint.pt" \
+    --output "runs/relbench/$task/comparison" || break
+done
+```
+
+The baseline and comparison each write test ROC-AUC to `metrics.json`.
+Omitting `--task` selects `driver-dnf`. Frozen comparisons require a checkpoint
+from the selected task.

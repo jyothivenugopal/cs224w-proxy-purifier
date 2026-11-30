@@ -32,6 +32,7 @@ def main():
     parser.add_argument("--compare-relations", action="store_true",
                         help="Compare type-aware and type-and-relation-aware purifiers.")
     parser.add_argument("--alignment-epochs", type=int, default=30)
+    parser.add_argument("--task", choices=(TASK, "driver-top3"), default=TASK)
     args = parser.parse_args()
     if args.frozen_checkpoint and (not args.epochs or args.alignment_epochs < 1):
         parser.error("Frozen experiments require positive head and alignment epochs")
@@ -66,7 +67,7 @@ def main():
 
     seed_everything(args.seed)
     dataset = load_dataset(DATASET)
-    task = dataset.load_task(TASK)
+    task = dataset.load_task(args.task)
     db = dataset.get_db()
     column_types = get_stype_proposal(db)
     # Treat strings as categorical row attributes for this lightweight baseline.
@@ -94,7 +95,7 @@ def main():
         )
 
     entity = task.entity_table
-    print(f"{DATASET}/{TASK}: {len(graph.node_types)} node types, "
+    print(f"{DATASET}/{args.task}: {len(graph.node_types)} node types, "
           f"{len(graph.edge_types)} edge types", flush=True)
     width = 64
     model = torch.nn.ModuleDict({
@@ -134,7 +135,7 @@ def main():
         from train_relbench_distillation import run_frozen_experiment
 
         run_frozen_experiment(args, model, encode, make_loader, task, db, graph.edge_types,
-                              {"dataset": DATASET, "task": TASK, "channels": width,
+                              {"dataset": DATASET, "task": args.task, "channels": width,
                                "fanout": FANOUT})
         return
 
@@ -195,7 +196,7 @@ def main():
 
     model.load_state_dict(best_state)
     args.output.mkdir(parents=True)
-    config = {"dataset": DATASET, "task": TASK, "seed": args.seed,
+    config = {"dataset": DATASET, "task": args.task, "seed": args.seed,
               "epochs": args.epochs, "batch_size": args.batch_size,
               "fanout": FANOUT, "channels": width, "device": args.device}
     torch.save({"model_state_dict": best_state, "config": config,
@@ -207,7 +208,7 @@ def main():
 
     pred_path = args.output / "test_predictions.csv"
     write_prediction_table(task, predict(make_loader("test")), pred_path)
-    test_metrics = evaluate_task(f"{DATASET}/{TASK}", pred_path)
+    test_metrics = evaluate_task(f"{DATASET}/{args.task}", pred_path)
     report["test"] = {key: float(value) for key, value in test_metrics.items()}
     report_path.write_text(json.dumps(report, indent=2) + "\n")
     print(f"Selected epoch {best_epoch}; test metrics: {report['test']}")
