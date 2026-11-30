@@ -132,7 +132,7 @@ def main():
         return encoded[entity][:seeds.batch_size]
 
     if args.frozen_checkpoint:
-        from train_relbench_distillation import run_frozen_experiment
+        from .train_relbench_distillation import run_frozen_experiment
 
         run_frozen_experiment(args, model, encode, make_loader, task, db, graph.edge_types,
                               {"dataset": DATASET, "task": args.task, "channels": width,

@@ -74,8 +74,8 @@ python -m pip install pyg-lib==0.8.0 -f 'https://data.pyg.org/whl/torch-2.10.0+c
 Check one training batch per task before running the full comparison.
 
 ```sh
-python train_relbench.py --task driver-dnf
-python train_relbench.py --task driver-top3
+python -m experiments.relbench.train_relbench --task driver-dnf
+python -m experiments.relbench.train_relbench --task driver-top3
 ```
 
 Train the baseline and run the frozen control and B–D on each official split
@@ -83,9 +83,9 @@ with seed 42. Use new output directories for repeat runs.
 
 ```sh
 for task in driver-dnf driver-top3; do
-  python train_relbench.py --task "$task" --epochs 3 --batch-size 128 \
+  python -m experiments.relbench.train_relbench --task "$task" --epochs 3 --batch-size 128 \
     --seed 42 --output "runs/relbench/$task/baseline" || break
-  python train_relbench.py --task "$task" --epochs 30 --alignment-epochs 30 \
+  python -m experiments.relbench.train_relbench --task "$task" --epochs 30 --alignment-epochs 30 \
     --batch-size 128 --seed 42 --compare-types --compare-relations \
     --frozen-checkpoint "runs/relbench/$task/baseline/checkpoint.pt" \
     --output "runs/relbench/$task/comparison" || break
