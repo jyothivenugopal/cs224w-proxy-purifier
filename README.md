@@ -24,13 +24,13 @@ It adds shuffled teacher rows, KL without the purifier, a teacher-only classifie
 Full beats no-KL on WikiCS at matched rates, but still trails the simpler probe and linear proxy in accuracy.
 Cora gains vary across seeds. These post-hoc MiniLM results do not establish convergence or reproduce the paper's Vicuna setup.
 **Caveat:** under the 200-epoch, 1e-4 alignment schedule, every trained representation matched the teacher worse than a constant teacher-mean vector.
-The [alignment-schedule study](experiments/ALIGNMENT_STUDY.md) refits Stage 1; on Cora, full then trails no-KL in all 10 runs, and true teacher rows beat shuffled rows for no-KL in all 10.
+The [alignment-schedule study](experiments/ALIGNMENT_STUDY.md) refits Stage 1 up to 4,000 steps across Cora and all 200 WikiCS jobs: Stage 1 now beats the constant baseline on WikiCS for proxy and no-KL, true pairing beats shuffled rows by 9–10 points for no-KL, all aligned variants still trail the frozen probe on WikiCS, and the KL-by-pairing interaction is negative in all four groups.
 RelBench was not rerun.
 
 - [Original results](experiments/results/fresh-2026-11-27/RESULTS.md) and [follow-up tables](experiments/results/followup-2026-11-28/RESULTS.md)
 - [Training protocol](experiments/PROTOCOL.md) and [follow-up execution guide](experiments/FOLLOWUP_REPRODUCTION.md)
 - [Saved objective diagnostics](experiments/ALIGNMENT_OBJECTIVE_DIAGNOSTICS.md) and [audit records](experiments/AUDITS.md)
-- [Alignment-schedule study](experiments/ALIGNMENT_STUDY.md): Stage 1 refit with a validation-selected schedule plus a shuffled no-KL arm; Cora results in, WikiCS pending
+- [Alignment-schedule study](experiments/ALIGNMENT_STUDY.md): Stage 1 refit up to 4,000 steps plus a shuffled no-KL arm; Cora and all 200 WikiCS jobs complete
 
 ### Verify the results
 

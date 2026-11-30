@@ -87,7 +87,8 @@
       200,
       500,
       1000,
-      2000
+      2000,
+      4000
     ],
     "pool": "val",
     "criterion": "variant's own Stage 1 objective on validation nodes (MSE for proxy and no-KL, MSE + lambda_kl * KL for full), evaluation mode, validation moments",

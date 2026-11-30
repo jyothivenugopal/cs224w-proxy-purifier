@@ -1,0 +1,350 @@
+{
+  "schema_version": 1,
+  "job": {
+    "dataset": "wikics",
+    "architecture": "gcn",
+    "split": 14,
+    "seed": 102
+  },
+  "config_sha256": "6d0b2c75c98a6cdcd4ba2f76fd8451cef592cad545f643ab85d21f5c701d9f2f",
+  "schedule_sha256": "d30cbce298644b58f76dc779e941824939a52399775d6be1879de8dbc4a64555",
+  "backbone": {
+    "best_epoch": 114,
+    "epochs_run": 214
+  },
+  "shuffle": {
+    "seed": 1143102,
+    "fixed_points": 3,
+    "mapping_sha256": "9da47ccbdfb0cfcd9d8490364564fb0ddcdaed998c7053d02c06847fad071c41"
+  },
+  "baseline": {
+    "train": {
+      "mse": 0.7819344997406006,
+      "cosine": 0.4669749438762665
+    },
+    "val": {
+      "mse": 0.7816851735115051,
+      "cosine": 0.4672417938709259
+    }
+  },
+  "arms": {
+    "probe": {
+      "representation_variant": "probe",
+      "candidates": [
+        {
+          "index": 0,
+          "learning_rate": 0.0005,
+          "validation_loss": 0.671986997127533,
+          "stopping_loss": 0.6963406205177307,
+          "best_epoch": 1431,
+          "epochs_run": 1581,
+          "stopped_at_limit": false
+        },
+        {
+          "index": 1,
+          "learning_rate": 0.002,
+          "validation_loss": 0.6721312999725342,
+          "stopping_loss": 0.6968265771865845,
+          "best_epoch": 377,
+          "epochs_run": 527,
+          "stopped_at_limit": false
+        },
+        {
+          "index": 2,
+          "learning_rate": 0.01,
+          "validation_loss": 0.6774676442146301,
+          "stopping_loss": 0.7062729001045227,
+          "best_epoch": 65,
+          "epochs_run": 215,
+          "stopped_at_limit": false
+        }
+      ]
+    },
+    "proxy": {
+      "representation_variant": "proxy",
+      "schedule": {
+        "learning_rate": 0.001,
+        "epochs": 4000,
+        "mean_val_objective": 0.7141910195350647,
+        "pilot_jobs": 2
+      },
+      "lambda_kl": 0.0,
+      "alignment_seconds": 14.656194167000649,
+      "final_training_loss": 0.5910888910293579,
+      "fit": {
+        "train": {
+          "objective": 0.5910764336585999,
+          "mse": 0.5910764336585999,
+          "kl": 0.0,
+          "cosine": 0.6381101608276367,
+          "output_norm": 0.6212085485458374
+        },
+        "val": {
+          "objective": 0.7020806074142456,
+          "mse": 0.7020806074142456,
+          "kl": 0.0,
+          "cosine": 0.5626899600028992,
+          "output_norm": 0.6280189156532288
+        }
+      },
+      "candidates": [
+        {
+          "index": 0,
+          "learning_rate": 0.0005,
+          "validation_loss": 0.74494868516922,
+          "stopping_loss": 0.7653731107711792,
+          "best_epoch": 6000,
+          "epochs_run": 6000,
+          "stopped_at_limit": true
+        },
+        {
+          "index": 1,
+          "learning_rate": 0.002,
+          "validation_loss": 0.7428692579269409,
+          "stopping_loss": 0.7635148763656616,
+          "best_epoch": 5957,
+          "epochs_run": 6000,
+          "stopped_at_limit": true
+        },
+        {
+          "index": 2,
+          "learning_rate": 0.01,
+          "validation_loss": 0.7428678870201111,
+          "stopping_loss": 0.763514518737793,
+          "best_epoch": 2286,
+          "epochs_run": 2436,
+          "stopped_at_limit": false
+        }
+      ]
+    },
+    "purifier": {
+      "representation_variant": "purifier",
+      "schedule": {
+        "learning_rate": 0.01,
+        "epochs": 4000,
+        "mean_val_objective": 0.7099524438381195,
+        "pilot_jobs": 2
+      },
+      "lambda_kl": 0.0,
+      "alignment_seconds": 107.72904050000034,
+      "final_training_loss": 0.5565448999404907,
+      "fit": {
+        "train": {
+          "objective": 0.5545989871025085,
+          "mse": 0.5545989871025085,
+          "kl": 0.0,
+          "cosine": 0.6646185517311096,
+          "output_norm": 0.6403487920761108
+        },
+        "val": {
+          "objective": 0.7003678679466248,
+          "mse": 0.7003678679466248,
+          "kl": 0.0,
+          "cosine": 0.5676408410072327,
+          "output_norm": 0.647763192653656
+        }
+      },
+      "candidates": [
+        {
+          "index": 0,
+          "learning_rate": 0.0005,
+          "validation_loss": 0.7297552824020386,
+          "stopping_loss": 0.7458496689796448,
+          "best_epoch": 6000,
+          "epochs_run": 6000,
+          "stopped_at_limit": true
+        },
+        {
+          "index": 1,
+          "learning_rate": 0.002,
+          "validation_loss": 0.7280120253562927,
+          "stopping_loss": 0.7442386746406555,
+          "best_epoch": 5598,
+          "epochs_run": 5748,
+          "stopped_at_limit": false
+        },
+        {
+          "index": 2,
+          "learning_rate": 0.01,
+          "validation_loss": 0.7280105948448181,
+          "stopping_loss": 0.7442383766174316,
+          "best_epoch": 2040,
+          "epochs_run": 2190,
+          "stopped_at_limit": false
+        }
+      ]
+    },
+    "full": {
+      "representation_variant": "full",
+      "schedule": {
+        "learning_rate": 0.001,
+        "epochs": 4000,
+        "mean_val_objective": 0.913483589887619,
+        "pilot_jobs": 2
+      },
+      "lambda_kl": 0.001,
+      "alignment_seconds": 141.82030275000034,
+      "final_training_loss": 0.5560656189918518,
+      "fit": {
+        "train": {
+          "objective": 0.5031711459159851,
+          "mse": 0.45560839772224426,
+          "kl": 47.56273651123047,
+          "cosine": 0.7356640696525574,
+          "output_norm": 0.7630565166473389
+        },
+        "val": {
+          "objective": 0.8685424327850342,
+          "mse": 0.8012213110923767,
+          "kl": 67.32115173339844,
+          "cosine": 0.5433534979820251,
+          "output_norm": 0.776250958442688
+        }
+      },
+      "candidates": [
+        {
+          "index": 0,
+          "learning_rate": 0.0005,
+          "validation_loss": 0.6713624000549316,
+          "stopping_loss": 0.6942822337150574,
+          "best_epoch": 6000,
+          "epochs_run": 6000,
+          "stopped_at_limit": true
+        },
+        {
+          "index": 1,
+          "learning_rate": 0.002,
+          "validation_loss": 0.6702324151992798,
+          "stopping_loss": 0.6933616995811462,
+          "best_epoch": 4645,
+          "epochs_run": 4795,
+          "stopped_at_limit": false
+        },
+        {
+          "index": 2,
+          "learning_rate": 0.01,
+          "validation_loss": 0.6702328324317932,
+          "stopping_loss": 0.6933594346046448,
+          "best_epoch": 1340,
+          "epochs_run": 1490,
+          "stopped_at_limit": false
+        }
+      ]
+    },
+    "shuffled_purifier": {
+      "representation_variant": "purifier",
+      "schedule": {
+        "learning_rate": 0.01,
+        "epochs": 4000,
+        "mean_val_objective": 0.7099524438381195,
+        "pilot_jobs": 2
+      },
+      "lambda_kl": 0.0,
+      "alignment_seconds": 91.11019545899944,
+      "final_training_loss": 0.6891171932220459,
+      "fit": {
+        "train": {
+          "objective": 0.8592221736907959,
+          "mse": 0.8592221736907959,
+          "kl": 0.0,
+          "cosine": 0.407002717256546,
+          "output_norm": 0.5360207557678223
+        },
+        "val": {
+          "objective": 0.8656401038169861,
+          "mse": 0.8656401038169861,
+          "kl": 0.0,
+          "cosine": 0.40810292959213257,
+          "output_norm": 0.5406764149665833
+        }
+      },
+      "candidates": [
+        {
+          "index": 0,
+          "learning_rate": 0.0005,
+          "validation_loss": 1.3222306966781616,
+          "stopping_loss": 1.3321136236190796,
+          "best_epoch": 6000,
+          "epochs_run": 6000,
+          "stopped_at_limit": true
+        },
+        {
+          "index": 1,
+          "learning_rate": 0.002,
+          "validation_loss": 1.3188894987106323,
+          "stopping_loss": 1.3285783529281616,
+          "best_epoch": 3596,
+          "epochs_run": 3746,
+          "stopped_at_limit": false
+        },
+        {
+          "index": 2,
+          "learning_rate": 0.01,
+          "validation_loss": 1.318858027458191,
+          "stopping_loss": 1.3285695314407349,
+          "best_epoch": 953,
+          "epochs_run": 1103,
+          "stopped_at_limit": false
+        }
+      ]
+    },
+    "shuffled_full": {
+      "representation_variant": "full",
+      "schedule": {
+        "learning_rate": 0.001,
+        "epochs": 4000,
+        "mean_val_objective": 0.913483589887619,
+        "pilot_jobs": 2
+      },
+      "lambda_kl": 0.001,
+      "alignment_seconds": 149.77158283400058,
+      "final_training_loss": 0.7058908939361572,
+      "fit": {
+        "train": {
+          "objective": 1.1402539014816284,
+          "mse": 1.0512974262237549,
+          "kl": 88.95648956298828,
+          "cosine": 0.3276546597480774,
+          "output_norm": 0.6810522675514221
+        },
+        "val": {
+          "objective": 1.202171802520752,
+          "mse": 1.1028226613998413,
+          "kl": 99.34911346435547,
+          "cosine": 0.32749688625335693,
+          "output_norm": 0.6974939703941345
+        }
+      },
+      "candidates": [
+        {
+          "index": 0,
+          "learning_rate": 0.0005,
+          "validation_loss": 1.0894502401351929,
+          "stopping_loss": 1.0961217880249023,
+          "best_epoch": 6000,
+          "epochs_run": 6000,
+          "stopped_at_limit": true
+        },
+        {
+          "index": 1,
+          "learning_rate": 0.002,
+          "validation_loss": 1.0866056680679321,
+          "stopping_loss": 1.0929979085922241,
+          "best_epoch": 3463,
+          "epochs_run": 3613,
+          "stopped_at_limit": false
+        },
+        {
+          "index": 2,
+          "learning_rate": 0.01,
+          "validation_loss": 1.0865402221679688,
+          "stopping_loss": 1.0929608345031738,
+          "best_epoch": 844,
+          "epochs_run": 994,
+          "stopped_at_limit": false
+        }
+      ]
+    }
+  },
+  "predictions_sha256": "17f9631849138b1beba9950b52854f4d241319fb799c3757ccdf94824595adc9"
+}

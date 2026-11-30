@@ -2,82 +2,95 @@
 
 ## Why this study exists
 
-The purifier is trained in two stages. Stage 1 teaches it to turn each node's graph embedding into something close to that node's text embedding from the MiniLM "teacher." Stage 2 trains a simple classifier on top.
+The purifier trains in two stages. Stage 1 maps each node's graph embedding toward that node's MiniLM text embedding. Stage 2 fits a linear classifier on top.
 
-In the November 27 study, Stage 1 ran 200 steps at learning rate 0.0001. That was far too little. After training, every representation matched the teacher *worse* than a lazy baseline that outputs the same average teacher vector for every node. On WikiCS/GraphSAGE test nodes, the full model's error was 5.86 against the baseline's 0.78. So the old comparisons ("full beats no-KL", "full trails the probe") were between purifiers that had never learned their job. They said little about whether teacher knowledge helps.
+In the November 27 study, Stage 1 ran 200 steps at learning rate 0.0001. Every representation finished further from the teacher than a constant vector equal to the training-node teacher mean. On WikiCS/GraphSAGE test nodes, full-model MSE was 5.86 against 0.78 for that baseline. The old comparisons therefore tested barely aligned representations.
 
-This study changes one thing, the Stage 1 schedule, and adds one missing control:
+This study updates Stage 1's schedule and adds the missing control:
 
-1. **A Stage 1 schedule chosen fairly.** For each dataset, backbone and variant, we try learning rates 0.0001, 0.001 and 0.01, and stopping points of 200, 500, 1,000 and 2,000 steps. We keep the setting whose own training objective is lowest on *validation* nodes. This choice uses a pilot seed (100) that no reported result comes from. It never reads test nodes, and it never sees classification labels except to train the backbone.
-2. **A shuffled-teacher no-KL arm.** The November 28 follow-up had "shuffled teacher, full" but no "shuffled teacher, no KL," so it couldn't tell whether the KL term's effect depends on each node getting its *own* text. Both shuffled arms now exist. They use the November 28 permutation maps and the same schedule as their true-teacher counterparts.
+1. **A validation-selected Stage 1 schedule.** We test rates 0.0001, 0.001, and 0.01 across 200, 500, 1,000, 2,000, and 4,000 steps. For each group and variant, we pick the setting with lowest validation-node Stage 1 objective. Selection uses pilot seed 100 only, with no study seeds and no test rows.
+2. **A shuffled-teacher no-KL arm.** The November 28 follow-up tested shuffled rows for full, but not for no-KL. Both shuffled arms now run with the November 28 permutation maps and the matching true-row schedule.
 
-Everything else matches the November 27 protocol: backbones and their seeds, the head learning-rate grid, the 6,000-epoch head budget with patience 150, the head-selection rule (lowest mean validation loss per group), and seed-level reporting. As a check, the frozen-probe rows reproduce the November 27 Cora numbers exactly.
+All other settings match the November 27 protocol. Backbones, seeds (101–105), head rates (0.0005, 0.002, 0.01), and the 6,000-epoch head budget with patience 150 stay fixed. Heads still select the rate with lowest group-mean validation loss, and reports average splits within each seed first. Frozen-probe accuracies match the November 27 run in all four groups.
 
 ## Does Stage 1 fit now?
 
-Validation nodes, mean over pilot jobs. Lower MSE and higher cosine are better.
+Validation nodes, mean over pilot jobs (seed 100). Lower MSE and higher cosine are better.
 
 | Group | Constant baseline (MSE / cos) | Proxy | No-KL purifier | Full |
 |---|---|---|---|---|
-| Cora / GCN | 0.830 / 0.415 | 0.790 / 0.48 | 0.794 / 0.48 | 0.892 / 0.43 |
-| Cora / GraphSAGE | 0.830 / 0.415 | 0.846 / 0.45 | 0.858 / 0.45 | 1.051 / 0.38 |
-| WikiCS / GCN | 0.785 / 0.463 | 0.716 / 0.55 | 0.732 / 0.55 | 0.837 / 0.53 |
-| WikiCS / GraphSAGE | 0.785 / 0.463 | 0.724 / 0.55 | 0.728 / 0.55 | 0.886 / 0.49 |
+| Cora / GCN | 0.830 / 0.415 | 0.790 / 0.48 | 0.794 / 0.48 | 0.866 / 0.46 |
+| Cora / GraphSAGE | 0.830 / 0.415 | 0.847 / 0.45 | 0.846 / 0.45 | 0.973 / 0.40 |
+| WikiCS / GCN | 0.786 / 0.463 | 0.714 / 0.56 | 0.710 / 0.56 | 0.827 / 0.54 |
+| WikiCS / GraphSAGE | 0.786 / 0.463 | 0.701 / 0.56 | 0.697 / 0.56 | 0.821 / 0.53 |
 
-Selected schedules (rate, steps): Cora/GCN proxy 0.001/2000, purifier 0.01/2000, full 0.01/2000. Cora/SAGE proxy 0.01/500, purifier 0.01/2000, full 0.01/2000. WikiCS/GCN proxy 0.01/1000, purifier 0.01/2000, full 0.001/2000. WikiCS/SAGE proxy 0.01/1000, purifier 0.01/2000, full 0.001/2000.
+Selected schedules (rate/steps): Cora/GCN proxy 0.001/2000, no-KL 0.01/2000, full 0.01/4000. Cora/GraphSAGE proxy 0.001/2000, no-KL 0.01/2000, full 0.01/4000. WikiCS/GCN proxy 0.001/4000, no-KL 0.01/4000, full 0.001/4000. WikiCS/GraphSAGE proxy 0.001/4000, no-KL 0.01/4000, full 0.001/4000.
 
-What this means:
-- **WikiCS now fits.** The proxy and no-KL purifier clearly beat the baseline on held-out nodes. The old schedule (200 steps at 0.0001) reproduces the November 27 failure in this pilot too: WikiCS/GCN proxy validation MSE is about 14 here, against 14.18 reported on test nodes.
-- **Cora barely fits.** With only 140 training nodes, the best settings only roughly tie the baseline on held-out nodes, and some start to overfit (no-KL at 0.001 gets worse after 200 steps). On Cora the limit is the amount of training data, not just the schedule.
-- **The KL term hurts per-node fit everywhere.** The full model never reaches the baseline's MSE. Its objective also rewards matching the overall spread of the teacher vectors, which pulls against matching each node.
-- **Several choices sit at the longest setting (2,000 steps).** On WikiCS the curves are flattening there but still improving slightly. Extending `epoch_checkpoints` to 4,000 before the WikiCS study is a reasonable option. It requires rerunning the pilot, because the config hash changes.
+Key fit takeaways:
 
-## Cora results
+- **WikiCS fits cleanly.** Both proxy and no-KL beat the constant-mean baseline by 0.07 to 0.09 MSE on held-out validation nodes (cosine 0.56 vs 0.46).
+- **Cora stays data-limited.** With 140 training nodes, proxy and no-KL peak at 2,000 steps and roughly tie the constant baseline on GraphSAGE.
+- **KL still trades off per-node MSE.** Full stays above the constant baseline's MSE in all four groups (`0.82` to `0.97`) because its objective balances per-node MSE with distribution-level KL.
+- **Ceiling note.** All six WikiCS schedules and both Cora full schedules picked the 4,000-step ceiling, so behavior past 4,000 steps remains untested.
 
-5 seeds × 2 backbones, run on Linux x86. Full tables: [results/alignment-2026-11-30/RESULTS.md](results/alignment-2026-11-30/RESULTS.md).
+## Cora and WikiCS results
 
-| Paired accuracy difference (points) | Cora / GCN | Cora / GraphSAGE |
-|---|---|---|
-| No-KL purifier − frozen probe | +0.72 ± 0.84 (4 of 5 seeds +) | +0.80 ± 1.26 (3 of 5 +) |
-| Full − no-KL purifier | −1.74 ± 1.01 (5 of 5 −) | −2.46 ± 1.90 (5 of 5 −) |
-| No-KL, true − shuffled teacher | **+2.20 ± 1.14 (5 of 5 +)** | **+2.50 ± 1.23 (5 of 5 +)** |
-| Full, true − shuffled teacher | +0.24 ± 2.24 (mixed) | +2.68 ± 2.37 (4 of 5 +) |
+All 10 Cora jobs and all 200 WikiCS jobs ran on macOS arm64 (`cpu_threads: 1`) with the frozen 4,000-step schedule. Zero heads reached the 6,000-epoch cap on any arm (`0/5` Cora, `0/100` WikiCS). Full tables: [results/alignment-2026-11-30/RESULTS.md](results/alignment-2026-11-30/RESULTS.md).
 
-What this means:
-- **Pairing matters once Stage 1 trains.** The no-KL purifier trained on each node's own text beats the same purifier trained on shuffled text in all 10 runs, by about 2–2.5 points. This is the first result here that cleanly depends on *which* text each node is matched to.
-- **The old "full beats no-KL" result reverses.** With a fitted Stage 1, adding KL lowers accuracy in all 10 runs. The November 27/28 advantage most likely came from KL reshaping a barely trained representation, not from transferring knowledge.
-- **The gain over the plain frozen backbone is still small.** The no-KL purifier is about 0.7–0.8 points ahead, which is within seed-to-seed spread on Cora's single split. WikiCS, with 20 splits, is the better test of that.
+| Paired accuracy difference (points) | Cora / GCN | Cora / GraphSAGE | WikiCS / GCN | WikiCS / GraphSAGE |
+|---|---:|---:|---:|---:|
+| Proxy − frozen probe | +0.56 ± 1.01 (3/5 +) | +0.54 ± 1.48 (4/5 +) | **−1.03 ± 0.09 (5/5 −)** | **−0.49 ± 0.12 (5/5 −)** |
+| No-KL purifier − frozen probe | +0.36 ± 1.02 (3/5 +) | +0.78 ± 1.20 (4/5 +) | **−0.90 ± 0.11 (5/5 −)** | **−0.51 ± 0.13 (5/5 −)** |
+| Full − frozen probe | −0.32 ± 1.08 (2/5 +) | +0.44 ± 0.84 (2/5 +) | **−0.29 ± 0.10 (5/5 −)** | **−0.52 ± 0.08 (5/5 −)** |
+| Full − no-KL purifier | −0.68 ± 0.99 (4/5 −) | −0.34 ± 0.46 (4/5 −) | **+0.61 ± 0.07 (5/5 +)** | −0.01 ± 0.09 (mixed) |
+| No-KL, true − shuffled teacher | **+2.08 ± 0.90 (5/5 +)** | **+2.60 ± 1.41 (5/5 +)** | **+10.22 ± 0.36 (5/5 +)** | **+8.95 ± 0.44 (5/5 +)** |
+| Full, true − shuffled teacher | +0.28 ± 1.42 (mixed) | **+2.06 ± 1.20 (5/5 +)** | **+4.94 ± 0.32 (5/5 +)** | **+6.29 ± 0.27 (5/5 +)** |
+| KL-by-pairing interaction | −1.80 ± 1.39 (4/5 −) | −0.54 ± 1.12 (3/5 −) | **−5.28 ± 0.18 (5/5 −)** | **−2.66 ± 0.34 (5/5 −)** |
 
-## Running WikiCS (and repeating Cora on another machine)
+What these results show:
 
-The schedule is already frozen in `results/alignment-2026-11-30/schedule_selection.json`. The train phase checks it against the config's hash. WikiCS is 200 jobs of about 4–5 CPU-minutes each on the 2-core Linux machine that produced the Cora results, roughly 15 CPU-hours in total. Split it into slices with `--job-start` and `--job-count`. Existing jobs are skipped, so an interrupted run resumes.
+- **Every aligned model still trails the frozen probe on WikiCS.** All three true-row variants lose to the frozen probe in all five WikiCS seeds on both backbones. GCN scores `77.77%`–`78.51%` vs `78.80%`; GraphSAGE scores `78.25%`–`78.28%` vs `78.77%`.
+- **Tighter alignment to a weaker teacher hurts WikiCS accuracy.** In November 27, `proxy` matched the probe (`78.82%`–`78.84%`) only because 200 steps at `0.0001` left it near a frozen projection. Once `proxy` aligns closely to MiniLM (`73.0%` alone), accuracy drops by `1.03` points on GCN and `0.49` points on GraphSAGE.
+- **Node-to-text pairing now creates a large effect.** Once Stage 1 fits, true teacher rows beat shuffled rows for `no-KL` in all five seeds on all four groups. WikiCS gains reach `+10.22` points on GCN and `+8.95` points on GraphSAGE.
+- **The KL-by-pairing interaction is negative in all four groups.** Comparing `(full − no-KL) − (shuffled full − shuffled no-KL)` gives `−5.28` on WikiCS/GCN and `−2.66` on WikiCS/GraphSAGE (`5/5` seeds −), plus `−1.80` and `−0.54` on Cora. KL boosts shuffled arms far more (`+5.89` on WikiCS/GCN, `+2.65` on WikiCS/SAGE) than true-row arms (`+0.61` and `−0.01`; negative on Cora). Under this MiniLM teacher, KL acts mainly as a regularizer against collapse onto weak or mismatched targets, not as extra node-specific text transfer.
+- **On Cora, 4,000 steps recover full's fit relative to 2,000 steps.** Cora/GraphSAGE validation MSE dropped from `1.664` at 2,000 steps to `0.993` at 4,000 steps. That narrowed `full − no-KL` to `−0.34` points (`−0.68` on GCN), though `no-KL` still leads `full` in `4/5` seeds on both backbones.
+
+## Reproducing or re-verifying
+
+Re-score the committed `test_predictions.npz` and verify `head_selection.json` hashes without rerunning training:
+
+```sh
+python run_alignment_study.py --phase evaluate \
+  --config experiments/configs/alignment-2026-11-30.json \
+  --output experiments/results/alignment-2026-11-30 \
+  --data-dir "$DATA_DIR" --text-root data
+```
+
+To rerun training from scratch with the frozen schedule, reuse the November 27 prepared teacher directory (`runs/fresh-2026-11-27/datasets`):
 
 ```sh
 OUT=runs/alignment-2026-11-30
-mkdir -p $OUT && cp experiments/results/alignment-2026-11-30/schedule_selection.json $OUT/
-# Teacher vectors: reuse the November 27 run's prepared teachers (one folder per dataset).
+mkdir -p "$OUT" && cp experiments/results/alignment-2026-11-30/schedule_selection.json "$OUT/"
 TEACH=runs/fresh-2026-11-27/datasets
 
-# Six parallel slices over the 200 WikiCS jobs (34 each; the last takes the rest).
-for start in 0 34 68 102 136 170; do
-  python run_alignment_study.py --phase train --output $OUT --data-dir "$DATA_DIR" --text-root data \
-    --teacher-dir $TEACH --datasets wikics --job-start $start --job-count 34 &
+for start in 0 20 40 60 80 100 120 140 160 180; do
+  python run_alignment_study.py --phase train --output "$OUT" --data-dir "$DATA_DIR" --text-root data \
+    --teacher-dir "$TEACH" --datasets wikics --job-start "$start" --job-count 20 &
 done; wait
 
-# Optional: rerun the 10 Cora jobs (a few minutes) to check reproducibility across machines.
-python run_alignment_study.py --phase train --output $OUT --data-dir "$DATA_DIR" --text-root data \
-  --teacher-dir $TEACH --datasets cora
+python run_alignment_study.py --phase train --output "$OUT" --data-dir "$DATA_DIR" --text-root data \
+  --teacher-dir "$TEACH" --datasets cora
 
-python run_alignment_study.py --phase select --output $OUT
-python run_alignment_study.py --phase evaluate --output $OUT --data-dir "$DATA_DIR" --text-root data
+python run_alignment_study.py --phase select --output "$OUT"
+python run_alignment_study.py --phase evaluate --output "$OUT" --data-dir "$DATA_DIR" --text-root data
 ```
 
-`select` freezes the head choices and a hash of every training record. `evaluate` refuses to run if any record changed after that. The training phase saves only argmax test predictions, never test scores.
+`select` freezes the head choices and a SHA-256 hash of all training records. `evaluate` refuses to run if any record changes after selection. The training phase stores argmax test predictions only, never test scores.
 
 ## Limits
 
-- Cora and WikiCS test sets were exposed in earlier studies, so this is a follow-up, not an untouched benchmark.
-- The teacher is MiniLM, a small sentence encoder, not the paper's Vicuna.
-- Schedules come from one pilot seed: one Cora split and two WikiCS splits per backbone.
-- Floating-point results differ across hardware. Teacher-vector hashes from this Linux machine don't match the macOS run byte for byte, although the Cora probe accuracies match exactly. Compare results across machines at the summary level, not bit for bit.
-- Descriptive summaries only. Splits share one graph and one test set, so they are not independent datasets.
+- Earlier runs already exposed the Cora and WikiCS test sets, so this is a post-hoc follow-up, not an untouched benchmark.
+- The teacher is MiniLM, a small sentence encoder, not the paper's Vicuna teacher.
+- Schedules come from one pilot seed (one Cora split and two WikiCS splits per backbone), and several variants still select the 4,000-step ceiling.
+- Floating-point results vary slightly across hardware; compare across machines at the summary level, not bit for bit.
+- Summaries are descriptive only; splits share one graph and test set and are not independent datasets.
