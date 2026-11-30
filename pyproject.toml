@@ -7,7 +7,7 @@ name = "cs224w-proxy-purifier"
 version = "0.1.0"
 description = "Proxy-Purifier knowledge compression for text-attributed graphs"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = ["torch>=2.0"]
 
 [project.optional-dependencies]
@@ -15,7 +15,11 @@ test = ["pytest>=8", "scikit-learn", "pandas"]
 
 [tool.setuptools]
 py-modules = ["gnn", "train_cora", "embed_cora", "prepare_cora_text", "run_cora", "train_distillation",
-              "train_relbench", "train_relbench_distillation", "run_relbench_sweep", "relbench_stats", "run_alignment_study"]
+              "train_relbench", "train_relbench_distillation", "run_relbench_sweep", "relbench_stats", "run_alignment_study",
+              "benchmark_data", "benchmark_evidence_audit", "benchmark_models", "diagnostics_saved",
+              "evaluate_followup", "export_benchmark", "followup_common", "plot_diagnostics",
+              "plot_followup", "run_benchmark", "summarize_benchmark", "summarize_followup",
+              "train_followup_controls"]
 
 [tool.setuptools.packages.find]
 where = ["."]

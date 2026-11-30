@@ -1,2 +1,6 @@
 experiments/results/** linguist-generated=true
 experiments/results/**/*.md linguist-generated=false
+# Verifiers hash these bytes; keep them identical on every OS (no CRLF conversion).
+experiments/** -text
+# Some tests hash Python sources; check them out with LF everywhere.
+*.py text eol=lf

@@ -23,6 +23,8 @@ The [follow-up analysis](experiments/FOLLOWUP_ANALYSIS.md) covers five seeds, tw
 It adds shuffled teacher rows, KL without the purifier, a teacher-only classifier, and longer head training.
 Full beats no-KL on WikiCS at matched rates, but still trails the simpler probe and linear proxy in accuracy.
 Cora gains vary across seeds. These post-hoc MiniLM results do not establish convergence or reproduce the paper's Vicuna setup.
+**Caveat:** under the 200-epoch, 1e-4 alignment schedule, every trained representation matched the teacher worse than a constant teacher-mean vector.
+The [alignment-schedule study](experiments/ALIGNMENT_STUDY.md) refits Stage 1; on Cora, full then trails no-KL in all 10 runs, and true teacher rows beat shuffled rows for no-KL in all 10.
 RelBench was not rerun.
 
 - [Original results](experiments/results/fresh-2026-11-27/RESULTS.md) and [follow-up tables](experiments/results/followup-2026-11-28/RESULTS.md)
@@ -32,7 +34,7 @@ RelBench was not rerun.
 
 ### Verify the results
 
-Use the recorded Python 3.13.5 / NumPy 2.5.5 environment. The suite passes 233 tests; four CUDA checks skip on CPU.
+Use the recorded Python 3.13.5 / NumPy 2.5.5 environment. The suite passes 253 tests; four CUDA checks skip on CPU. The code needs Python 3.11 or newer; the verifiers are only checked on the recorded versions.
 Both compact verifiers work without the raw runs. They check saved predictions and evidence; they do not rerun training or inference.
 
 ```sh
@@ -55,6 +57,19 @@ Full checkpoints and tensors remain local; the [retention record](experiments/re
 | `train_distillation.py` | Train alignment and classifier stages; load teacher-free inference |
 | `proxy_purifier/` | Proxy and residual purifier |
 | `knowledge_compression_loss/` | Instance alignment and diagonal-Gaussian KL loss |
+| `benchmark_data.py` | Row-verified Cora/WikiCS inputs and fingerprinted MiniLM teacher targets |
+| `benchmark_models.py` | Architecture-aware, teacher-free checkpoints for the paired benchmark |
+| `run_benchmark.py` | Train, freeze validation choices, then evaluate the paired Cora/WikiCS benchmark |
+| `summarize_benchmark.py` | Descriptive paired summaries of a complete benchmark run |
+| `export_benchmark.py` | Publish compact benchmark evidence and verify it without loading models |
+| `benchmark_evidence_audit.py` | Cross-check published benchmark records |
+| `train_followup_controls.py` | Shuffled-teacher, proxy+KL and teacher-only controls; head-budget refits |
+| `evaluate_followup.py` | Score every frozen head rate and measure alignment fit |
+| `summarize_followup.py` | Publish and independently verify the follow-up without importing Torch |
+| `followup_common.py` | Read-only, verified access to benchmark and follow-up outputs |
+| `diagnostics_saved.py` | Descriptive diagnostics from saved predictions and logs |
+| `plot_diagnostics.py`, `plot_followup.py` | Figures from the saved diagnostics and follow-up summary |
+| `run_alignment_study.py` | Validation-selected Stage 1 schedule, shuffled no-KL arm, paired re-evaluation |
 | `train_relbench.py` | Train a temporal GraphSAGE backbone on RelBench `rel-f1/driver-dnf`; run frozen purifier comparisons |
 | `train_relbench_distillation.py` | RelBench Stage 1 (KCL alignment) and Stage 2 (validation-tuned linear head) for every variant |
 | `run_relbench_sweep.py` | Repeat the matched RelBench comparison across backbones and seeds; write `summary.md` |
