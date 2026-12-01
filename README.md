@@ -1,8 +1,10 @@
 # cs224w-proxy-purifier
 
-Proxy-Purifier and knowledge-compression loss for text-attributed graphs, with a Cora training pipeline.
+This CS 224W project implements the Proxy-Purifier module and knowledge-compression loss proposed by Chen et al. in [*Compressing LLM Knowledge into Graph Representations for Text-attributed Graphs Learning* (ACL 2026)](https://aclanthology.org/2026.acl-long.1398/).
 
-## Run
+We evaluate the method on Cora using cached MiniLM embeddings as training targets. At prediction time, the trained purifier uses graph embeddings alone. In our [RelBench experiments](#relbench-experiments), we explore how adding node-type and relation information affects predictions on `driver-dnf` and `driver-top3`.
+
+## Run the Cora pipeline
 
 ```sh
 pip install -r requirements.txt
@@ -46,7 +48,7 @@ For saved Cora tensors, pass `index=train_mask` to restrict alignment to trainin
 
 See the [runnable Proxy-Purifier example](examples/README.md#proxy-purifier-with-cached-embeddings) for training with cached teacher embeddings and generating purified embeddings from graph inputs alone.
 
-## Protocol
+## Cora evaluation protocol
 
 Cora's public split: 140 training, 500 validation, 1,000 test nodes. The GCN checkpoint is selected by validation loss and frozen. Alignment uses only training-node teacher embeddings for 200 epochs. Each representation is then frozen; a fresh linear classifier trains for up to 300 epochs, selected by validation loss.
 
@@ -59,8 +61,6 @@ Teacher: pinned [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/
 ```sh
 python -m pytest tests -q
 ```
-
-Reference: [Chen et al., ACL 2026](https://aclanthology.org/2026.acl-long.1398/).
 
 ## RelBench experiments
 
