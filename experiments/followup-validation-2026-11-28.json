@@ -1,0 +1,237 @@
+{
+  "status": "passed",
+  "recorded_at_utc": "2026-11-28T20:21:18.542682+00:00",
+  "tests": {
+    "passed": 233,
+    "cuda_skipped": 4,
+    "log_sha256": "f2891674453305048fee7840e691b99efedcb264ec19c3b710795e3c13597809",
+    "code_files": {
+      "summarize_followup.py": "aa9aed8a47b10059553c3e4687065c6f8b2ae1e6f4fc4ad53bce517884b84f83",
+      "tests/test_followup_report.py": "257733b93f8c1d9e77ce525d4ab2ce7f3b1afea5c3cf3e833167490ae5e51280"
+    },
+    "worktree_base_commit": "bb97ffbb896e3778afc0fbc2b508597532aba0ad",
+    "scope": "Full suite after the additional consistency and provenance guards.",
+    "source_commit": "e83351cd1317903c3b5d568a58a9173e7e19d6ad",
+    "committed_source_hashes_match": true
+  },
+  "followup_publication": {
+    "counts": {
+      "budget": 1260,
+      "control": 2520,
+      "original": 2520
+    },
+    "exact_prefix_refits_reported": 514,
+    "model_records": 6300,
+    "selection_verification": "external_bytes",
+    "status": "passed"
+  },
+  "independent_numeric_audit": {
+    "checks": 99993,
+    "mismatches": 0,
+    "torch_imported": false
+  },
+  "original_publication": {
+    "files_unchanged": 18,
+    "sha256": {
+      "PUBLICATION.md": "aecd97f09a1d88718d165ff1bb64fd31dd677353fdb5e63dae7900da5df393b6",
+      "compact_audit.json.gz": "61936c7f06062bf75bd5d5f08b3dafacecade40e23570eb460471eba5e882be0",
+      "summary.json": "e40faef62976f60dc3281c7e85645233491a4edb6f7f91a2fe87bb284d11c240",
+      "compact_index.json.gz": "05dc772bbeb8c4cdf1d1f922d49059d0522e29044b89c39aea023d4ac698197e",
+      "results.png": "9f9e75c010aac87dcc6eae764da053ab6acb5bcb0c2170710df01806d2408c30",
+      "source_snapshot.json.gz": "eac620be46418ca3017f1d9b4a35933fb6fe267bdd5bf86fc8c022d81ac143b9",
+      "config.json": "216fca6b7867b9e11a120c69de31338cfc8c200869b385ff29a8d69837b70c1e",
+      "predictions.npz": "4607ec883bb4e26a8e094cdeec8add97876de8ba7d7b1ce6580d2d27f9330378",
+      "results.json.gz": "3398c18218c6122c22528ae268f48669b7d559477fede1c28b304ca20c56999a",
+      "raw_artifacts.json.gz": "ca014c8d2f91545cd2389189b082a37543d8a6671269121780b7846cfb0b2c57",
+      "RESULTS.md": "dd75071ca21443919dc6f0d4b4c083a0e3c17455f6d1781222416e566bccec1b",
+      "prediction_audit.json.gz": "f23165404cf64e4d408631d99c70ca84009f994ad64ade81fa7b6e2658146500",
+      "manifest.json": "e43ed5d9779ae80122762b3aa307a9ac33bc880199d268eff19a94e1fc854d5e",
+      "selection.json": "cebb49f22ed5bdd5496ac537b454143eb0490b7c04d0a3858f44145b841fc7a4",
+      "training_evidence.json.gz": "340ee4f81b45a3ccc9972e50f24d632105503ba10af270c4f92178ddeaac8a29",
+      "export_manifest.json": "9c63d54c9aa66b138ea7e6c69bd58065ae6268c015a27a101daf63b635ccb171",
+      "datasets/cora/teacher_manifest.json": "ee207a45650ce3d659a70561d2c7dff52bfe0ae2ad584420135d02aede378cf7",
+      "datasets/wikics/teacher_manifest.json": "b470027abb0122cf0f57424e0b5262aac177e27f80256a33cc5507e29a18463c"
+    }
+  },
+  "figure": {
+    "visually_checked": true,
+    "checked": "Readable labels, legend, all four panels, zero reference, seed-SD caption; plotted values reference verified summary.",
+    "receipt_sha256": "3004e723fac14bdba6a3a67748445237c6f025580efdeb55b8371667bbf9c689",
+    "preserved_png_bytes": true
+  },
+  "limitations": [
+    "CPU verification only; four CUDA checks skipped.",
+    "Compact verification recomputes saved scores, not model training, inference, history replay, or alignment tensors.",
+    "The separate local audit compares actual saved history prefixes and tensors. Original-best-state equality remains a producer runtime assertion.",
+    "Full raw tensors and checkpoints remain local; the publication carries compact predictions and hashes.",
+    "This follow-up reuses previously exposed graphs, test sets, backbones, and teacher vectors."
+  ],
+  "publication_manifest_sha256": "c74ba0197c7ecc7572757f1754a961cec32022ca1890c29212afefb19fdc13ff",
+  "alignment_aggregate_audit": {
+    "checks": 1568,
+    "mismatches": 0,
+    "scope": "Reaggregates saved diagnostic scalars, not fresh tensor measurements."
+  },
+  "alignment_replay": {
+    "representations": 8,
+    "history_rows": 1600,
+    "mismatches": 0,
+    "scope": "Four prespecified jobs; unchanged control path with identity permutations and no heads or test scoring."
+  },
+  "review_update_preservation": "experiments/followup-review-preservation-2026-11-28.json",
+  "clean_git_archive": {
+    "status": "passed",
+    "commit": "e83351cd1317903c3b5d568a58a9173e7e19d6ad",
+    "receipt": "experiments/review-iterations-clean-archive-2026-11-28.json",
+    "raw_runs_present": false,
+    "selection_verification": "external_bytes"
+  },
+  "amended_at_utc": "2026-11-28T22:39:42.576671+00:00",
+  "reviewed_head_code_binding": {
+    "tested_commit": "1a04ffd35fe525e1b5a0068f716436bf5e02881b",
+    "reviewed_head": "b0b704f26492ca3a74fe5e6f00e8d1c5e4670d55",
+    "changed_paths": [
+      "experiments/followup-clean-archive-review-2026-11-28.json",
+      "experiments/followup-validation-2026-11-28.json"
+    ],
+    "tested_code_hashes_match": true,
+    "benchmark_verifier_and_tests_unchanged": true,
+    "scope": "Historical binding at the reviewed head, before the final renderer correction."
+  },
+  "test_history": [
+    {
+      "passed": 194,
+      "cuda_skipped": 4,
+      "log_sha256": "7eb58f0135864ea4ffa46309902f4d8d43b46c3a509a3a6eb5829299075dcb8e",
+      "source_commit": "e86aa01"
+    },
+    {
+      "passed": 204,
+      "cuda_skipped": 4,
+      "log_sha256": "a4bd099f216ace85e6664280b7e55b91880e38e6ece6bd125ed1c7437b730fa7",
+      "code_files": {
+        "summarize_followup.py": "e27b885f4856608682ac044914c82da84af77d2de460621ee2e9da03247d835b",
+        "tests/test_followup_report.py": "c5411fdfb56b1c1784f417941c5d196a86a036913a4d4043d5b240403ad45713"
+      },
+      "source_commit": "1a04ffd35fe525e1b5a0068f716436bf5e02881b"
+    },
+    {
+      "passed": 206,
+      "cuda_skipped": 4,
+      "log_sha256": "bea27c3267aac5b27de03d8eb681e80067fc22531da284589e8ae224e1c5230c",
+      "code_files": {
+        "summarize_followup.py": "0be25136eec2a17b842a35728b5691189280ba70cf6a93e5508a2be013428a77",
+        "tests/test_followup_report.py": "5f1f17d196aa6be30cddb6b0d868ded190ebbc4fbb92ca09cec331b90baf0256"
+      },
+      "worktree_base_commit": "b0b704f26492ca3a74fe5e6f00e8d1c5e4670d55",
+      "scope": "Full suite after report-order correction; source hashes identify the tested files.",
+      "source_commit": "1d11ea6b68e55ea338a5e772cc56ea1424b62303",
+      "committed_source_hashes_match": true
+    }
+  ],
+  "render_preservation": "experiments/followup-render-preservation-2026-11-28.json",
+  "review_receipt": "experiments/followup-thanos-review-2026-11-28.json",
+  "clean_git_archive_history": [
+    {
+      "status": "passed",
+      "commit": "b0574f90d265ff8e1c703b450859dd12f3cb94c4",
+      "receipt": "experiments/followup-clean-archive-2026-11-28.json",
+      "raw_runs_present": false
+    },
+    {
+      "status": "passed",
+      "commit": "1a04ffd35fe525e1b5a0068f716436bf5e02881b",
+      "receipt": "experiments/followup-clean-archive-review-2026-11-28.json",
+      "raw_runs_present": false,
+      "selection_verification": "external_bytes"
+    },
+    {
+      "status": "passed",
+      "commit": "1d11ea6b68e55ea338a5e772cc56ea1424b62303",
+      "receipt": "experiments/followup-clean-archive-final-2026-11-28.json",
+      "raw_runs_present": false,
+      "selection_verification": "external_bytes"
+    }
+  ],
+  "additional_iteration_checks": "experiments/review-iterations-verifier-checks-2026-11-28.json",
+  "additional_preservation": "experiments/review-iterations-preservation-2026-11-28.json",
+  "additional_saved_diagnostics": {
+    "objective_report": "experiments/ALIGNMENT_OBJECTIVE_DIAGNOSTICS.md",
+    "objective_data": "experiments/alignment-objective-2026-11-28.json",
+    "objective_component_checks": {
+      "lower_full_kl": 8,
+      "lower_full_joint": 8,
+      "higher_full_mse_than_no_kl": 8,
+      "full_mse_above_constant_baseline": 8
+    },
+    "report_reproduction_snippet_executed": true,
+    "source_summary_sha256": "3d86cba71cc57449bf5198ef27cc66f66126a7dfc7c66470d7a5422c2e9d70eb",
+    "ta_claim_checks": "experiments/review-iterations-ta-claim-checks-2026-11-28.json",
+    "raw_retention_receipt": "experiments/review-iterations-retention-2026-11-28.json"
+  },
+  "additional_review_rounds": {
+    "completed": 3,
+    "successful_stages": 7,
+    "receipt": "experiments/review-iterations-thanos-2026-11-28.json",
+    "reviewed_head": "061897326d8e89653f775dcb68a35474a51ab7a6",
+    "post_review_python_changes": false,
+    "final_record_checks": "experiments/review-iterations-final-record-checks-2026-11-28.json",
+    "objective_arithmetic_checks": 360,
+    "scope": "No new benchmark training or scoring. Final prose and audit receipts follow the frozen review input; tested source and publications remain unchanged."
+  },
+  "historical_receipts": {
+    "archive": "experiments/audits/history-2026-11-28.tar.gz",
+    "index": "MANIFEST.json inside the archive",
+    "guide": "experiments/AUDITS.md",
+    "sha256": "00e2c802e1cbdb27d1c0f3d28e780c5db534a821625e99a7085bbfb2db14d10f",
+    "path_rule": "Historical receipt paths resolve to exact original members inside this archive."
+  },
+  "cleanup": {
+    "checked_at_utc": "2026-11-28T22:45:52.538600+00:00",
+    "base_commit": "c25ff51754bd8d40976d6532d5f507a435925149",
+    "knip_applicable": false,
+    "method": "Python AST and entrypoint/reference inspection; no JavaScript or TypeScript files exist. No dependency changes.",
+    "unused_test_imports_removed": 7,
+    "generated_latex_files_removed": 10,
+    "archived_historical_receipts": 31,
+    "archive_sha256": "00e2c802e1cbdb27d1c0f3d28e780c5db534a821625e99a7085bbfb2db14d10f",
+    "checks": {
+      "archive_members_byte_exact_against_source_commit": 31,
+      "restored_manifest_hashes_match": true,
+      "protected_directories_unchanged": [
+        "experiments/results",
+        "experiments/frozen",
+        "experiments/configs",
+        "experiments/figures"
+      ],
+      "production_python_byte_unchanged": true,
+      "test_bodies_ast_unchanged": true,
+      "markdown_links_checked_files": 8,
+      "broken_local_links": []
+    },
+    "tests": {
+      "passed": 233,
+      "cuda_skipped": 4,
+      "warnings": 4354,
+      "warning_note": "Existing Torch Geometric typing._eval_type deprecation warnings.",
+      "log_sha256": "5278b7613609992f8578bbdcef4e0a84fa77fb251891749a546f9b4546206c58"
+    },
+    "original_verifier": "Verified 1050 compact model records",
+    "followup_verifier": {
+      "counts": {
+        "budget": 1260,
+        "control": 2520,
+        "original": 2520
+      },
+      "exact_prefix_refits_reported": 514,
+      "model_records": 6300,
+      "selection_verification": "external_bytes",
+      "status": "passed"
+    },
+    "changed_test_sha256": {
+      "tests/test_benchmark.py": "1b64c2d1dd486b7858fe6bdb053b5570178df1e9e540fc812b53cf0135a1b405",
+      "tests/test_followup_controls.py": "a277cef3874ad846173382e54c1c0c1adb7fc4f3c8481e7d298e891d29aaf239",
+      "tests/test_followup_evaluation.py": "50faa791a39409ebbea007be79693ce954450482585a01b146ce625871ba8899"
+    }
+  }
+}

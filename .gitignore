@@ -230,3 +230,10 @@ data/cora_orig/
 model_cache/
 *.pt
 *.zip
+
+# Generated LaTeX build files
+writeup/*.aux
+writeup/*.out
+writeup/*.fls
+writeup/*.fdb_latexmk
+writeup/*.synctex.gz

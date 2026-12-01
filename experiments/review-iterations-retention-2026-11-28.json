@@ -1,0 +1,36 @@
+{
+  "archive_path": "/Users/kevin.lee1/.local/share/cs224w-analysis-archive/2026-11-28-review-iterations",
+  "copy_on_write_requested": true,
+  "exact_file_and_directory_grids": true,
+  "free_disk_bytes_after": 11916054528,
+  "free_disk_bytes_before": 11918594048,
+  "independent_file_inodes": true,
+  "manifest_bytes": 839465,
+  "manifest_relative_path": "manifest.json.gz",
+  "manifest_sha256": "8a5cd354dc0f3981c2cc6e2c702da84232ea54a4706fe0a18889858e1d7902bc",
+  "manifest_uncompressed_sha256": "cb6821f11baf38ab0c7e5dcdd2faf7892abc498bd96e462cc17f21b5cf5a8964",
+  "runs": {
+    "followup-2026-11-28": {
+      "directories": 654,
+      "file_index_sha256": "6e7c7ddef0e7e02bcef547f8bcd103ae137dab494528f27f4b8b64107e7fc6bc",
+      "files": 9106,
+      "logical_bytes": 936554361
+    },
+    "fresh-2026-11-27": {
+      "directories": 431,
+      "file_index_sha256": "a38b77b0d91092e884b67c03e2a38d6dcf7239b09376b2b361d50ab3820f7a22",
+      "files": 9490,
+      "logical_bytes": 2467953134
+    }
+  },
+  "schema_version": 1,
+  "scope": "Verified local retention outside the worktree. Protects against worktree deletion, not device failure or offsite loss. No training, inference, uploads, or source deletion. The compact PR alone cannot replay tensor alignment.",
+  "sha256_pairs_checked": 18596,
+  "source_unchanged_during_copy_and_hashing": true,
+  "special_files": 0,
+  "status": "verified",
+  "symlinks": 0,
+  "total_files": 18596,
+  "total_logical_bytes": 3404507495,
+  "verified_at_utc": "2026-11-28T22:19:51.645876+00:00"
+}

@@ -31,13 +31,26 @@ def main():
                         help="Compare shared and type-aware purifiers on driver and race rows.")
     parser.add_argument("--compare-relations", action="store_true",
                         help="Compare type-aware and type-and-relation-aware purifiers.")
-    parser.add_argument("--alignment-epochs", type=int, default=30)
+    parser.add_argument("--kcl-ablations", action="store_true",
+                        help="Add proxy-only and no-KL purifier variants (the Cora KCL ablations).")
+    parser.add_argument("--alignment-epochs", type=int, default=200,
+                        help="Stage 1 full-batch steps (Cora uses 200; PR #8 results used 30).")
+    parser.add_argument("--alignment-lr", type=float, default=1e-3)
+    parser.add_argument("--lambda-kl", type=float, default=1e-3,
+                        help="KL weight for the full KCL variants.")
+    parser.add_argument("--bootstrap-resamples", type=int, default=2000,
+                        help="Paired test bootstrap resamples; 0 disables it.")
     parser.add_argument("--task", choices=(TASK, "driver-top3"), default=TASK)
     args = parser.parse_args()
     if args.frozen_checkpoint and (not args.epochs or args.alignment_epochs < 1):
         parser.error("Frozen experiments require positive head and alignment epochs")
-    if (args.compare_types or args.compare_relations) and (not args.frozen_checkpoint or args.control_only):
-        parser.error("Type and relation comparisons require a frozen checkpoint and teacher alignment")
+    if (args.compare_types or args.compare_relations or args.kcl_ablations) and (
+            not args.frozen_checkpoint or args.control_only):
+        parser.error("Type, relation and KCL comparisons require a frozen checkpoint "
+                     "and teacher alignment")
+    if args.alignment_lr <= 0 or args.lambda_kl < 0 or args.bootstrap_resamples < 0:
+        parser.error("--alignment-lr must be positive; --lambda-kl and "
+                     "--bootstrap-resamples must be nonnegative")
     if args.control_only and not args.frozen_checkpoint:
         parser.error("--control-only requires --frozen-checkpoint")
     if args.epochs < 0:
@@ -65,6 +78,8 @@ def main():
     if args.device == "cuda" and not torch.cuda.is_available():
         parser.error("CUDA is unavailable. Choose --device cpu or use a GPU runtime.")
 
+    # In frozen runs this seed also drives neighbor sampling for the embedding
+    # export, so a seed sweep covers sampling noise as well as fitting noise.
     seed_everything(args.seed)
     dataset = load_dataset(DATASET)
     task = dataset.load_task(args.task)

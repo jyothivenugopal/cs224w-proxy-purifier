@@ -1,0 +1,604 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-11-27T15:27:27.401650+00:00",
+  "config_sha256": "d78e821983de381382e00cef5d253523d18ef0281dab498d14ce28410e944c34",
+  "method": "Equal-weight mean validation cross-entropy over the full split-by-seed grid, per dataset/architecture/variant.",
+  "selections": {
+    "cora/gcn/full": {
+      "selected_index": 1,
+      "learning_rate": 0.002,
+      "candidates": [
+        {
+          "index": 0,
+          "learning_rate": 0.0005,
+          "mean_validation_loss": 0.7556617975234985,
+          "n_jobs": 5
+        },
+        {
+          "index": 1,
+          "learning_rate": 0.002,
+          "mean_validation_loss": 0.7549524545669556,
+          "n_jobs": 5
+        },
+        {
+          "index": 2,
+          "learning_rate": 0.01,
+          "mean_validation_loss": 0.7549578428268433,
+          "n_jobs": 5
+        }
+      ]
+    },
+    "cora/gcn/probe": {
+      "selected_index": 2,
+      "learning_rate": 0.01,
+      "candidates": [
+        {
+          "index": 0,
+          "learning_rate": 0.0005,
+          "mean_validation_loss": 0.7286627888679504,
+          "n_jobs": 5
+        },
+        {
+          "index": 1,
+          "learning_rate": 0.002,
+          "mean_validation_loss": 0.7287798047065734,
+          "n_jobs": 5
+        },
+        {
+          "index": 2,
+          "learning_rate": 0.01,
+          "mean_validation_loss": 0.7278783321380615,
+          "n_jobs": 5
+        }
+      ]
+    },
+    "cora/gcn/proxy": {
+      "selected_index": 2,
+      "learning_rate": 0.01,
+      "candidates": [
+        {
+          "index": 0,
+          "learning_rate": 0.0005,
+          "mean_validation_loss": 0.7258783459663392,
+          "n_jobs": 5
+        },
+        {
+          "index": 1,
+          "learning_rate": 0.002,
+          "mean_validation_loss": 0.7256542205810547,
+          "n_jobs": 5
+        },
+        {
+          "index": 2,
+          "learning_rate": 0.01,
+          "mean_validation_loss": 0.7198886156082154,
+          "n_jobs": 5
+        }
+      ]
+    },
+    "cora/gcn/purifier": {
+      "selected_index": 1,
+      "learning_rate": 0.002,
+      "candidates": [
+        {
+          "index": 0,
+          "learning_rate": 0.0005,
+          "mean_validation_loss": 0.744455361366272,
+          "n_jobs": 5
+        },
+        {
+          "index": 1,
+          "learning_rate": 0.002,
+          "mean_validation_loss": 0.7424670934677124,
+          "n_jobs": 5
+        },
+        {
+          "index": 2,
+          "learning_rate": 0.01,
+          "mean_validation_loss": 0.742467212677002,
+          "n_jobs": 5
+        }
+      ]
+    },
+    "cora/sage/full": {
+      "selected_index": 2,
+      "learning_rate": 0.01,
+      "candidates": [
+        {
+          "index": 0,
+          "learning_rate": 0.0005,
+          "mean_validation_loss": 0.7869809389114379,
+          "n_jobs": 5
+        },
+        {
+          "index": 1,
+          "learning_rate": 0.002,
+          "mean_validation_loss": 0.783567476272583,
+          "n_jobs": 5
+        },
+        {
+          "index": 2,
+          "learning_rate": 0.01,
+          "mean_validation_loss": 0.7835447788238525,
+          "n_jobs": 5
+        }
+      ]
+    },
+    "cora/sage/probe": {
+      "selected_index": 2,
+      "learning_rate": 0.01,
+      "candidates": [
+        {
+          "index": 0,
+          "learning_rate": 0.0005,
+          "mean_validation_loss": 0.7523391127586365,
+          "n_jobs": 5
+        },
+        {
+          "index": 1,
+          "learning_rate": 0.002,
+          "mean_validation_loss": 0.7521811842918396,
+          "n_jobs": 5
+        },
+        {
+          "index": 2,
+          "learning_rate": 0.01,
+          "mean_validation_loss": 0.7483658194541931,
+          "n_jobs": 5
+        }
+      ]
+    },
+    "cora/sage/proxy": {
+      "selected_index": 2,
+      "learning_rate": 0.01,
+      "candidates": [
+        {
+          "index": 0,
+          "learning_rate": 0.0005,
+          "mean_validation_loss": 0.7355928540229797,
+          "n_jobs": 5
+        },
+        {
+          "index": 1,
+          "learning_rate": 0.002,
+          "mean_validation_loss": 0.7357395410537719,
+          "n_jobs": 5
+        },
+        {
+          "index": 2,
+          "learning_rate": 0.01,
+          "mean_validation_loss": 0.7313036799430848,
+          "n_jobs": 5
+        }
+      ]
+    },
+    "cora/sage/purifier": {
+      "selected_index": 2,
+      "learning_rate": 0.01,
+      "candidates": [
+        {
+          "index": 0,
+          "learning_rate": 0.0005,
+          "mean_validation_loss": 0.8278781652450562,
+          "n_jobs": 5
+        },
+        {
+          "index": 1,
+          "learning_rate": 0.002,
+          "mean_validation_loss": 0.8266899585723877,
+          "n_jobs": 5
+        },
+        {
+          "index": 2,
+          "learning_rate": 0.01,
+          "mean_validation_loss": 0.8266819596290589,
+          "n_jobs": 5
+        }
+      ]
+    },
+    "wikics/gcn/full": {
+      "selected_index": 1,
+      "learning_rate": 0.002,
+      "candidates": [
+        {
+          "index": 0,
+          "learning_rate": 0.0005,
+          "mean_validation_loss": 0.7191553276777267,
+          "n_jobs": 100
+        },
+        {
+          "index": 1,
+          "learning_rate": 0.002,
+          "mean_validation_loss": 0.7181564033031463,
+          "n_jobs": 100
+        },
+        {
+          "index": 2,
+          "learning_rate": 0.01,
+          "mean_validation_loss": 0.7181743478775025,
+          "n_jobs": 100
+        }
+      ]
+    },
+    "wikics/gcn/probe": {
+      "selected_index": 0,
+      "learning_rate": 0.0005,
+      "candidates": [
+        {
+          "index": 0,
+          "learning_rate": 0.0005,
+          "mean_validation_loss": 0.6988429635763168,
+          "n_jobs": 100
+        },
+        {
+          "index": 1,
+          "learning_rate": 0.002,
+          "mean_validation_loss": 0.6991315877437592,
+          "n_jobs": 100
+        },
+        {
+          "index": 2,
+          "learning_rate": 0.01,
+          "mean_validation_loss": 0.7045447367429734,
+          "n_jobs": 100
+        }
+      ]
+    },
+    "wikics/gcn/proxy": {
+      "selected_index": 0,
+      "learning_rate": 0.0005,
+      "candidates": [
+        {
+          "index": 0,
+          "learning_rate": 0.0005,
+          "mean_validation_loss": 0.6914798188209533,
+          "n_jobs": 100
+        },
+        {
+          "index": 1,
+          "learning_rate": 0.002,
+          "mean_validation_loss": 0.6919120222330093,
+          "n_jobs": 100
+        },
+        {
+          "index": 2,
+          "learning_rate": 0.01,
+          "mean_validation_loss": 0.6967703342437744,
+          "n_jobs": 100
+        }
+      ]
+    },
+    "wikics/gcn/purifier": {
+      "selected_index": 2,
+      "learning_rate": 0.01,
+      "candidates": [
+        {
+          "index": 0,
+          "learning_rate": 0.0005,
+          "mean_validation_loss": 0.7476482176780701,
+          "n_jobs": 100
+        },
+        {
+          "index": 1,
+          "learning_rate": 0.002,
+          "mean_validation_loss": 0.7463044857978821,
+          "n_jobs": 100
+        },
+        {
+          "index": 2,
+          "learning_rate": 0.01,
+          "mean_validation_loss": 0.746303584575653,
+          "n_jobs": 100
+        }
+      ]
+    },
+    "wikics/sage/full": {
+      "selected_index": 0,
+      "learning_rate": 0.0005,
+      "candidates": [
+        {
+          "index": 0,
+          "learning_rate": 0.0005,
+          "mean_validation_loss": 0.7169530564546585,
+          "n_jobs": 100
+        },
+        {
+          "index": 1,
+          "learning_rate": 0.002,
+          "mean_validation_loss": 0.7170406240224838,
+          "n_jobs": 100
+        },
+        {
+          "index": 2,
+          "learning_rate": 0.01,
+          "mean_validation_loss": 0.7218927663564682,
+          "n_jobs": 100
+        }
+      ]
+    },
+    "wikics/sage/probe": {
+      "selected_index": 0,
+      "learning_rate": 0.0005,
+      "candidates": [
+        {
+          "index": 0,
+          "learning_rate": 0.0005,
+          "mean_validation_loss": 0.6727949088811874,
+          "n_jobs": 100
+        },
+        {
+          "index": 1,
+          "learning_rate": 0.002,
+          "mean_validation_loss": 0.6743226891756058,
+          "n_jobs": 100
+        },
+        {
+          "index": 2,
+          "learning_rate": 0.01,
+          "mean_validation_loss": 0.6974046891927719,
+          "n_jobs": 100
+        }
+      ]
+    },
+    "wikics/sage/proxy": {
+      "selected_index": 0,
+      "learning_rate": 0.0005,
+      "candidates": [
+        {
+          "index": 0,
+          "learning_rate": 0.0005,
+          "mean_validation_loss": 0.6582047522068024,
+          "n_jobs": 100
+        },
+        {
+          "index": 1,
+          "learning_rate": 0.002,
+          "mean_validation_loss": 0.6592008978128433,
+          "n_jobs": 100
+        },
+        {
+          "index": 2,
+          "learning_rate": 0.01,
+          "mean_validation_loss": 0.6759413033723831,
+          "n_jobs": 100
+        }
+      ]
+    },
+    "wikics/sage/purifier": {
+      "selected_index": 1,
+      "learning_rate": 0.002,
+      "candidates": [
+        {
+          "index": 0,
+          "learning_rate": 0.0005,
+          "mean_validation_loss": 0.7404626381397247,
+          "n_jobs": 100
+        },
+        {
+          "index": 1,
+          "learning_rate": 0.002,
+          "mean_validation_loss": 0.7401310861110687,
+          "n_jobs": 100
+        },
+        {
+          "index": 2,
+          "learning_rate": 0.01,
+          "mean_validation_loss": 0.7401380681991577,
+          "n_jobs": 100
+        }
+      ]
+    }
+  },
+  "training_record_sha256": {
+    "cora-gcn-split00-seed101": "e68cf116b988ad7f4966a469c14cf170d396d8dcd9029936d82c927d0ae5b418",
+    "cora-gcn-split00-seed102": "f2693dec5898864da5e30ba20d9bff51dd7f239f16f5cf8c4fdf16df81c99a9d",
+    "cora-gcn-split00-seed103": "08a13a68732a0bcc33ceb9e4f82fffdd482f6e10b7a4fd83acb6d7212811bb1a",
+    "cora-gcn-split00-seed104": "a730d23c5dd1d762ceb1571159a0b6378aa3bcf8c308205df112bec23a15eee0",
+    "cora-gcn-split00-seed105": "808094e1a495ed13dc659fcabe78d36da22f6779a8f6ba41cf12b432432542a2",
+    "cora-sage-split00-seed101": "51b9ede4b52618fac44aadc61f97960256b7b3f71b2b920b039230e60ba68582",
+    "cora-sage-split00-seed102": "9040be8cb09d3291ae7af7a064013388a95068f3a8bdf06cd77ebcd95987b8de",
+    "cora-sage-split00-seed103": "860406aacb12f2f8ac064d1b568bf4957e410c5940a5445f542062900816cf61",
+    "cora-sage-split00-seed104": "854e727b0cb91df70755fe8fa481c47dd642de1cb0fbbc9e1faaa3310e7f8f27",
+    "cora-sage-split00-seed105": "0173d7aee9c3471f14dcbb04f4d156ddeb026c6fc3ef0250ef931f2c62a711cd",
+    "wikics-gcn-split00-seed101": "9f1aa3faa531b515ff2b889272c863b3121946921242bc2cc4f7608751eb5785",
+    "wikics-gcn-split00-seed102": "cd622050f0b85535c0c4b9838296b7f0e24b9703f634c2258ee80b6f802687b7",
+    "wikics-gcn-split00-seed103": "bb8f0c6291eea6cab7fc8bbe66324e3ebfa5886324ddce200af6aafc115ad408",
+    "wikics-gcn-split00-seed104": "160ac35b89764cf6b3e405467557af9468f460993c95c9513b5c67a607454aab",
+    "wikics-gcn-split00-seed105": "cceb001bd2b79ba76daf77957dcbee028b50a802a0b8fc383270423a4e0da9ba",
+    "wikics-gcn-split01-seed101": "a06ee50b4923184f6cc966446c94baeca7e5afc56ae93add40757e1e33f24733",
+    "wikics-gcn-split01-seed102": "af76985b0f9c6f8d13d9c6a98799b2b269d3ccb91652e4c3243f5c1cb42f7dca",
+    "wikics-gcn-split01-seed103": "415c57aa9a464a0622f2ad5e6ff0570630eedf68490683814c8f9240804f212b",
+    "wikics-gcn-split01-seed104": "92ca8088eb4bea5cc30014e6fb8532d573cd00f5f22d09335c3ea21ff951b291",
+    "wikics-gcn-split01-seed105": "98012293ecc59d56482b4b2b23a1eb6188a304fa7717224ce10b55a9e2959462",
+    "wikics-gcn-split02-seed101": "6365531617e579fc3f2990c5033e4eafd84fe6b501a419be3cce914d55cfa369",
+    "wikics-gcn-split02-seed102": "abb65a057cffe05194b89fa81456f009acbfa7af1595a6e302bf352bf485c11f",
+    "wikics-gcn-split02-seed103": "563b2faabd4918e666e4f35a9fd2ddd0ca83c0e42845929702d925d7fdcd4951",
+    "wikics-gcn-split02-seed104": "1b037ab561adbfa167d8a3270f5c219f761b32b092ad1d3b0dd92fbb1ac60716",
+    "wikics-gcn-split02-seed105": "392e9f1b05a86992ec5d018d05e69b9a84c456352387c0a6281869d74ec0466a",
+    "wikics-gcn-split03-seed101": "1eae2c326d1ff3231845c1d33d5a8443669b6678ba1f9d9933cf0a5ea4426e45",
+    "wikics-gcn-split03-seed102": "c9dd3ff64fd52dd5f07fb940c714291f1697c9c2a14d8026622aa85e00f6dd2b",
+    "wikics-gcn-split03-seed103": "df858c30a9d31822ae2b2d965a8fb30e69ad54f5ebb1ff34b8367ecc7a21ed1d",
+    "wikics-gcn-split03-seed104": "ea447fdbf60c71cbd37b81bac2272a637dc2e1995bdffc31d5ed3fd29526c7ee",
+    "wikics-gcn-split03-seed105": "dd356c045c6695970455e1392e3a83a37bd4662a53e941d03987cb3d02101968",
+    "wikics-gcn-split04-seed101": "806c442a53c48cd11f26515155251ce3b28eff134cf3ddd0c07f4273f235e8c4",
+    "wikics-gcn-split04-seed102": "8b22bde50c0ff24669242a82b7de335da2ac6404b1bf1b80d717b32614c60590",
+    "wikics-gcn-split04-seed103": "89cfed38e14e95c14565f92b701119e72f87b8500846753e6fb8ad9a9116e0dd",
+    "wikics-gcn-split04-seed104": "f1094997b606bab58e9db4c3f9b546beffa8e68aadad4b76be2a255ef3341150",
+    "wikics-gcn-split04-seed105": "8b93100e7333aaa2e0f64df1919b9d7b135362f48549d895bf62a4e6c61fca5d",
+    "wikics-gcn-split05-seed101": "bd104a82eb57f5c032fab9cfb41f102aa06bd7e23b5b22412e18701579f4d271",
+    "wikics-gcn-split05-seed102": "cce752d2ae0880e4ec5356d5631381f76204210c1c5fda40c40f24619edb93ab",
+    "wikics-gcn-split05-seed103": "a257ac560c2fdfc4da242e325606bb0f1065fd5b93a3413a8d76e5bdc2dc1ad9",
+    "wikics-gcn-split05-seed104": "45143027dedfacd9a5738794f52c441c077bf84b5ec21bad6877617523a8a0a9",
+    "wikics-gcn-split05-seed105": "0618b1f45feb8aa393e97573cd32cdfc12ee7a2303314223ca3a1018ddfec36e",
+    "wikics-gcn-split06-seed101": "ddfaf2af032ee2ff9cf39d361e289eab8ca6ea666a139d3df66912185bdb4c1f",
+    "wikics-gcn-split06-seed102": "e454daee0413eeafab172c817ab84736cafd4b24a7f2adb2ea1b8d4d97b5b3fe",
+    "wikics-gcn-split06-seed103": "d80cedd354ec874842ce863f4a49f9590415f52b2b0a12d97890b8d8410ee988",
+    "wikics-gcn-split06-seed104": "1e26ad309e252c258d7742812e7c8a003dac7d704a9ec30cc10343dae5f5514f",
+    "wikics-gcn-split06-seed105": "d689771d7c602ffebe55120d5bae39d37e7d391b87495b2368505a010348756c",
+    "wikics-gcn-split07-seed101": "d0036ae6c0c5eec528ec3e31e6db9fcf3f55de40063574070805f4ba6ce6c0df",
+    "wikics-gcn-split07-seed102": "697e878e1a3267baf33eef9c5a4b991de482854eddc89a09f21969dccac79f3e",
+    "wikics-gcn-split07-seed103": "b51c8119bf0511279df72ce0bd24262fb84413a58a8a4b0e60aa9cefd059842c",
+    "wikics-gcn-split07-seed104": "37775e3458b23e22da8c316d14dc2f0c094e3b056c8f7b0b0558873915445f38",
+    "wikics-gcn-split07-seed105": "ad8389e655364dc6a4a5a63f02df3bcd2aa7d9661da5142ffc204937c619605f",
+    "wikics-gcn-split08-seed101": "c4aee4493c52bfa92eced37345345af0ac5075a1c29d18e7c71b9038a8e86435",
+    "wikics-gcn-split08-seed102": "cf28a35851b70610095579867c55b845fc82e45aebeb78d9a2ac898a0f7548b8",
+    "wikics-gcn-split08-seed103": "5d8540b2c3dcdbcb98588f6409810b3e21e96e3d99ff37b5a1b982395c6d2074",
+    "wikics-gcn-split08-seed104": "df8927a6a9d4a5f3a83733fc0534ce3177359effe10ef610923392f0f8722074",
+    "wikics-gcn-split08-seed105": "a74b2a9a5e599f11ffe98a3f28954206279b853edb1d4905b13235a3d2aee4d9",
+    "wikics-gcn-split09-seed101": "827d00a7c1e9562d4a57fad459d79e4339d04c9c689dbf7c2ec2831c3fa0826c",
+    "wikics-gcn-split09-seed102": "2a43d5b031e5ab1083849664e355e42f211589457fd25bed994a87ec5979a494",
+    "wikics-gcn-split09-seed103": "6c5ae48bc6f9682db2b0ce2e97474655c8a760d5e84f6179e0e0bc5c3524d1c2",
+    "wikics-gcn-split09-seed104": "ca24b73ac40b0c6ab7fcfca92af61343ffab95b9cd5e9f2b9add800c0bf2f4bd",
+    "wikics-gcn-split09-seed105": "ac09aea4f7af06d8204812ac0591982e04a3c7f00cada5bb41a701a019145ddf",
+    "wikics-gcn-split10-seed101": "c5a04f56c45541fcde58634e7c098c0b97f566cee4d6149fa846749969204cdd",
+    "wikics-gcn-split10-seed102": "f9f7164a03ac47997e74a770e4f9c67bbe230641bee4a2fd3c4e9164ba989852",
+    "wikics-gcn-split10-seed103": "3361bf192a33cbda0915c1d70b8c7a9d92affc3a69e2b5bf3cd9b1c6e1c896e6",
+    "wikics-gcn-split10-seed104": "462a805fa009f0acdd2f5356982398e9a27a1b60ac85c54b955a19d10f7bdd40",
+    "wikics-gcn-split10-seed105": "9411f02771e7c21a8010327e400938780c6698d16bb86167422ec476e24795e0",
+    "wikics-gcn-split11-seed101": "3462cd795bfb74b300f573a6d4482daf60785d0126f9da75c73356433874bf89",
+    "wikics-gcn-split11-seed102": "c525a1956396552075e77531f23d0d1dcdd38098a76c62fb52040b10544aaff2",
+    "wikics-gcn-split11-seed103": "d66ca1314ff2435841e10ebc304da485532dd74d48026a8d4f1dd99581d0bedc",
+    "wikics-gcn-split11-seed104": "d532eb260590145f5bfac7d43daeb6ab8794cf63aaf224b4edadf29d91d5d722",
+    "wikics-gcn-split11-seed105": "75e1e58186e63cbd3935b821c2ecfe3180095e0fbfafd71c3cb633b19ffefc25",
+    "wikics-gcn-split12-seed101": "cda9b8a2d4330ad8bebd2752bae677c0966b7004ebfe883b2a8faca8a5b29a7d",
+    "wikics-gcn-split12-seed102": "873c2a83bac68c4ac23e96b5d671c5f69132f5d5b8556ad66679f6f6ef6218ed",
+    "wikics-gcn-split12-seed103": "31159d5ce27609c5dbbadb66c301e98833e87f24aa01813108f47e3bb612aabe",
+    "wikics-gcn-split12-seed104": "3cb328128e7effad85f4fb9a77b3b724e9a0254efbaef3d57d814ad8d4d57db0",
+    "wikics-gcn-split12-seed105": "5716069b613a3a9ce32d2322fd3d276b83c7e027bb6f3edce9dd14bf08103ace",
+    "wikics-gcn-split13-seed101": "b36ac7294d1e62ffae29c4a3b809e6c33f307acf5b2af1257a9e6a83542f94a2",
+    "wikics-gcn-split13-seed102": "f179c26d840105732a1e552a664a569933fdfaffcd5a708c01eb9f9b448985ea",
+    "wikics-gcn-split13-seed103": "1908e98cc43b9bf9655687e4b9ea5590d10922071850f484c1cb24772150129b",
+    "wikics-gcn-split13-seed104": "d12945ef8e2e36b30e2807aa170db6e328594a42f48f7ddb3a74b92eb77b6c78",
+    "wikics-gcn-split13-seed105": "e62fc5b165ace1abe9693886bb2887374efbe91e6fa7f2d865f5d13c27320069",
+    "wikics-gcn-split14-seed101": "dee9c86be86e89dacfb5cb38f96758476b1015ccf6b610cf2f71af8c81e4b0b4",
+    "wikics-gcn-split14-seed102": "0398f9889909faa9909b0519f1c14579adef5986ca324d57d70be651aa172c16",
+    "wikics-gcn-split14-seed103": "e97ebf474aaee6bf9b7093c52cd02daced54ac4aefa82aae83275395b1de3588",
+    "wikics-gcn-split14-seed104": "6a46d335fdd0fa027011dc96f799aa9d90052e80f639fc794954bceccad84de3",
+    "wikics-gcn-split14-seed105": "1d1f40b26ef08be7f0a990edb049590773e090ba5dd1f0d2bda7d10d1a025492",
+    "wikics-gcn-split15-seed101": "5eb75ea347ea8d867645a2e5b03ff67a0bf3b5b8f7288b2a0cc3ea1236538992",
+    "wikics-gcn-split15-seed102": "50c767632c923d56ca58196a7d911ad1c739484ffa8ff76eed734369810e9871",
+    "wikics-gcn-split15-seed103": "fbe416f98f79c1a848ef28f564733df522ca65a88370bd35c8d16633765b0ecb",
+    "wikics-gcn-split15-seed104": "029cdc1dd9cfbc0edbed2e18810f5e3ddae4dee38218a1f397659b1751f1e676",
+    "wikics-gcn-split15-seed105": "c0db0f1ed34f8c1924725351c2a4afefefb3b191940b58e8d356a7ea62f72e7d",
+    "wikics-gcn-split16-seed101": "860a23ade1d0c09b50dfd87d3f8afdf4537ea73a8fa26d96ade502ac951b55c3",
+    "wikics-gcn-split16-seed102": "8786cdadd3fbf5351e77e3c21747cf2ce1b3e048be15091e64c1b31bf0a7d2fa",
+    "wikics-gcn-split16-seed103": "2665d6a489cbffe49156da5ecddcaf4cc00ad6a1300f48e2d06937dd9df09e36",
+    "wikics-gcn-split16-seed104": "0246ede63c3ddbf656f23689bb459ff94c508e8952d3985de4344123dcbf9694",
+    "wikics-gcn-split16-seed105": "e709e8f429ab9b97d3d570c82d9a08c4553f7eeeba2e4083a86830cb39fcf5b8",
+    "wikics-gcn-split17-seed101": "ff33ad660bdf516ba7763454f7c296e87d510bcc7efd7608d6b47e854e29f6fa",
+    "wikics-gcn-split17-seed102": "80e1caddf145ea367b71b75040f31271a2758d409d3809c8eadb3d43a2310db6",
+    "wikics-gcn-split17-seed103": "23ccfa5957f3749f332cf57e9d8806550d16ac922452d31f88c7be7b8b86e967",
+    "wikics-gcn-split17-seed104": "c07d3f416a7f1d96a06365d904a3d037aaf4f3a4d2e469e0dcab8be8f5b03420",
+    "wikics-gcn-split17-seed105": "1081f91ac562a64ae71ef7e7a86bf6ebf88af7fc6b6ea488b4e974fe879aa51d",
+    "wikics-gcn-split18-seed101": "131f49688fde564adc549f9564f16bca88606e4cb6fa089308e78ad95e3e36ff",
+    "wikics-gcn-split18-seed102": "641afde96580206b8aae77b50607a05f951bff85e4785a34cd455c7a5ebffba6",
+    "wikics-gcn-split18-seed103": "6af04b16a6f827202b8b7d024bb5aca035bb76a7adcf77e80dba7241bfb51220",
+    "wikics-gcn-split18-seed104": "801fd78f49f9d146470cf078bb8705588c030de7f23dc5a38219e67e504d8eec",
+    "wikics-gcn-split18-seed105": "f63a2af05d89174d3a5cb024eed77db5aa392c6bb8f9fa110d9b6f5e946168f0",
+    "wikics-gcn-split19-seed101": "64e839ca8972563679127e41244180b66832c1378dd6d0d608580e93182c7fe1",
+    "wikics-gcn-split19-seed102": "2dbdcb279cb1f22b966580723178bbf6a78cc355767dd6819c69d7fca23c441f",
+    "wikics-gcn-split19-seed103": "39205934b61c77795b412aaa791e62c1b741c553b6df80e990ccae265b8cb26e",
+    "wikics-gcn-split19-seed104": "e0ed3436b465aa14007867dfaf9db77ff952851dbecb676f224db7d4db1e81cf",
+    "wikics-gcn-split19-seed105": "06089645960824ae64186df0bf2bba8a16138f1aadf5bd589fe932d46b9e25d4",
+    "wikics-sage-split00-seed101": "60354b37f0a967d7ef95984d2e47cef41d1b4de4af3987ee60f50866cf6e4466",
+    "wikics-sage-split00-seed102": "8aafbbac943da697798752bb17b3308894db0e7d84391bf8aa995a8e46447b59",
+    "wikics-sage-split00-seed103": "b10efac6709df6cbdd8e7baeee8287b5af43e4ce744529c48a29f56cf9f95bbe",
+    "wikics-sage-split00-seed104": "e5b4c4938b35046bbcb0eec710d7cef85bcb3ac94e85b723f40d03e153d8e47b",
+    "wikics-sage-split00-seed105": "3bcce03bd187013653e5dec1cb2ace2fb84256bee5bae3101958fdf97fcef395",
+    "wikics-sage-split01-seed101": "7f6694a1651ffd3f597016a19f37b37bd573397e185b24b6b474eb9d54b8eeb0",
+    "wikics-sage-split01-seed102": "4b90963bfec5ff43897f8c464ff6f4b9a0664ef2a579fb3f435b60e5b9d4a49c",
+    "wikics-sage-split01-seed103": "a85043c1fd1ca51c3e86bf0056711efd98d0682ab23e6b5dd33973bec3ac3aac",
+    "wikics-sage-split01-seed104": "43942e32c20b254ec187f816a57b8820e74fa9878785a788ae4b75e081adcc26",
+    "wikics-sage-split01-seed105": "14c44798d6782f80fd548b8b676d846c86ab278e466372520901548843795773",
+    "wikics-sage-split02-seed101": "b72319ef8706938bb5762c26aca9328eabb133d468b78e41c5c3486cf246d332",
+    "wikics-sage-split02-seed102": "6c3dbe3150f48a2fa316ed5254f63fa7b9e6aec89ead1d513376877cf09fdef2",
+    "wikics-sage-split02-seed103": "32f270b1a1d5d518da38e265d5378d9768577caa1b8c1ada4bf518d535d1d5b3",
+    "wikics-sage-split02-seed104": "b54d29ee004dddb8b9b196a79eb52c6f96c172557d9de16c88dbd9d34691b395",
+    "wikics-sage-split02-seed105": "07d2d950192642de47515d948a43fc6328155f78528cae360da103a425ebcc8b",
+    "wikics-sage-split03-seed101": "7f4dfd0785219f6e5446ddb572b6f37e3e556e8a82b5bd6471d8d7b85af01267",
+    "wikics-sage-split03-seed102": "4923c03669adb997af8aef72933e414fdc0c84193feed9f8d42e1b9f25babd22",
+    "wikics-sage-split03-seed103": "8095484c8fa04cdb77382f8e458a3d6d74714e46a1f2c0c72b230bbe6526552b",
+    "wikics-sage-split03-seed104": "337b81fc2659bcbe7726d5e3bde3c75435fda5aa3b45ec607eff5711a129b616",
+    "wikics-sage-split03-seed105": "e2a3d301ae34e420cad491b5f68aec0b464c33bc52e4e1cd91f59a36b42dc474",
+    "wikics-sage-split04-seed101": "28b4fc09a0da0b602c01a51ff148155c2c152759a26b9359af73c88f1058ea36",
+    "wikics-sage-split04-seed102": "f335efc9288239f30285a6cca253eec8c46658def44855a4b880f5e4f0a9c56a",
+    "wikics-sage-split04-seed103": "5b3bd86726dd24e124588f8108505e70ffd7c56c42ef650d0cb27f408a396572",
+    "wikics-sage-split04-seed104": "32acfd929b5ee62ab2e791a08c2274c5c10ccd3af337fbc56c8e81f6b7297800",
+    "wikics-sage-split04-seed105": "2fb7e8e3c5f1deb076b27c148a5338202a4235b398529a77ea52621adc643051",
+    "wikics-sage-split05-seed101": "8bddd636a0118fe4a4dbe3661e5f608118e69442a05785b7f694739e3aa5eaad",
+    "wikics-sage-split05-seed102": "5c2595fb4b529726c783b975732053b35b2144aca79ff1719dd035dff7452075",
+    "wikics-sage-split05-seed103": "d179c1715978caaa7dccf87d167c65937ea879233a3872ca1fc730b73c4b45b6",
+    "wikics-sage-split05-seed104": "39fd93837a2672ec99e3545ac911e6d95fa105e22cabe8864a539278ee8158ca",
+    "wikics-sage-split05-seed105": "9d0639e8c5efabdc894c7879fe6639c21c94d1251e01999eaa212c2263dea772",
+    "wikics-sage-split06-seed101": "0188fd39180a7a9094a2aee14e8c7cbd38d8cdf0467efec07a49d033ea09f6c7",
+    "wikics-sage-split06-seed102": "7bffb565bfc138c809919dc644a0e5498c9bf9206fab20c602ed1f632dc72379",
+    "wikics-sage-split06-seed103": "b622f50275d5cd9823ef23a2c2213f702d8bfd53a59c856e6090f8a305606059",
+    "wikics-sage-split06-seed104": "22a07f605c36933c10e92048ae6d89e8325831888a347e135af9dfc61e029087",
+    "wikics-sage-split06-seed105": "3006aad52e200a6d68e86936c4bb906662c2013479b7cf68a51e5c00b4907be3",
+    "wikics-sage-split07-seed101": "e845bbecfbe209b099d9cd4e49fdb7120feba902d7c4a1bd3fce7405ea83ba7b",
+    "wikics-sage-split07-seed102": "ff2c8cdea2482c6f3a0646701febd11f15beb27d874af754c0b556af62a6dca1",
+    "wikics-sage-split07-seed103": "4cca36047c5a5343a4940f1f84f2df20df230b249f129a0ed339715c5ea93bb8",
+    "wikics-sage-split07-seed104": "4d42f4209c0aa81a6d1fa016ae14de2ab1909a3d2e0bda4e6b74e465b5cebaca",
+    "wikics-sage-split07-seed105": "1adc2da47b4f1da419fbef1b83da39d34a0208c4121c42761c70467d98afbe07",
+    "wikics-sage-split08-seed101": "abc36e1e87bcdd3bf1268ef89d61241ef4270e063c04f622e8ebbe7d467ba675",
+    "wikics-sage-split08-seed102": "8206e93eb78700b152e64a77bb138d6c580fb15b86c20756ef584aee42e6cb61",
+    "wikics-sage-split08-seed103": "d68cb4a3c5f1ba4a8c0cc32bccae06ef833f7e53fcca39bda2ba051e6d0ff198",
+    "wikics-sage-split08-seed104": "a6c6e32869d7be7347b9185596bda53c8df6b09b03f8468bd038f72d2b771482",
+    "wikics-sage-split08-seed105": "69d13760449cfa7a4721227d9fe21d3656586dd0f3eaac7bd2f75857a93025b2",
+    "wikics-sage-split09-seed101": "a57204a7b000abe4973e4b959b9c4de95de2d792316936643b4a06d377b98db1",
+    "wikics-sage-split09-seed102": "9497fa85ac9c0180024c3a72ab6e600aca5433f460e44fbb0bc7fd5b5c06e4ec",
+    "wikics-sage-split09-seed103": "5c9219e9fbc6d774fd9b3e8ac6a138bb5b5de070a7ebc757d3774791069ea26b",
+    "wikics-sage-split09-seed104": "5775acf8986461302fd051b7752454ca99a1b3f252747d2d315ebc65c7edab70",
+    "wikics-sage-split09-seed105": "a512892a6ef89de11382c52cae359ceb2349fdc994b264dc00d31dbd2dfcc7ce",
+    "wikics-sage-split10-seed101": "c4b520a33f3150830377e0a0e88030e4610e8ca7777b4b218178c55e16f4a0bd",
+    "wikics-sage-split10-seed102": "cc4881b30cd9faceb343fbcbd6519de9c22abb33e7ddd90ea90cd9aa99dcf8b6",
+    "wikics-sage-split10-seed103": "98186cb45bfe11cc6389696e67ffdbef55bf3496961be00c4d64c515b61be078",
+    "wikics-sage-split10-seed104": "c14e0695041906602f7d90053301bfaaa53fe594cb8fcb53730488b56a998d93",
+    "wikics-sage-split10-seed105": "58cc660f840f07014580c4e468450f39262ae1fe9e325e1275f19c12ef7de3da",
+    "wikics-sage-split11-seed101": "afb9ee03ffed23beded591c1fb0e3ea61eb24d37098550e5fefe1a729030523f",
+    "wikics-sage-split11-seed102": "e12ba5820f514fc9f027491090e22dd15941ff765627c123e023babfd2971acc",
+    "wikics-sage-split11-seed103": "eec11c5cc0b4b3bc17a663e0c22bdbc977598bf0a29d33086c1fcee58439a562",
+    "wikics-sage-split11-seed104": "6b5ca2119a2fae1537edb68080853dd4ab819e5c919d648ae926e665a465e95f",
+    "wikics-sage-split11-seed105": "9925345087005524a0c8279dd4ff30c3edd27b5aea85cf9691cf6645d8b52171",
+    "wikics-sage-split12-seed101": "8a0fa61f6db920bb021eca2d1ffa9be4bc2b55a55575f68edd99f1a63c2c557e",
+    "wikics-sage-split12-seed102": "fd3bc6d957b7eb2aff582b5d40004a346c82cd84523c2b1ba83d1aaf9033a829",
+    "wikics-sage-split12-seed103": "0f7a4a2bdd42f18a9040092ba60f86082b329efca814a38e7aed4fee49d4e912",
+    "wikics-sage-split12-seed104": "99057b6b8f305ee4711590ebb0b0bfc8573896e2ddac5bbc6cab15ee68a610b9",
+    "wikics-sage-split12-seed105": "42985f9c51dd75187f9f642fa53348ab7c1d0d10e8be4062ffd2dab6ec21a64a",
+    "wikics-sage-split13-seed101": "a3641ce839cd4854a4663b5f1299ce1074fd35673e612980abd03d112180a108",
+    "wikics-sage-split13-seed102": "7311a0d9b703def9c1d6c136013dfbdf74498b9854043bc490a4a7b743e44064",
+    "wikics-sage-split13-seed103": "06186a1584867bb5cb2e867f0811643171fa488c929f44db947c16fe2bf3b187",
+    "wikics-sage-split13-seed104": "aac3f6217d6e7f45f6061b816cc37a415e54304d7231782238b217b726d542da",
+    "wikics-sage-split13-seed105": "f5e5c396d4282ff81b5a63097fee63d31fb69cf2a083170ef0cc93f53d48aed2",
+    "wikics-sage-split14-seed101": "a9a37d30c9570f8656a5d331200641db7975c7b81f831a518540b31cf82e86f1",
+    "wikics-sage-split14-seed102": "6d31522866a2a933cbe231aabdc1a4ebc53557eefc334a0a67f7555cfa60e92d",
+    "wikics-sage-split14-seed103": "50298fbf56127209e9d854d10a7256afb68102336220678dc89d42f9883d2527",
+    "wikics-sage-split14-seed104": "14b59a3873a4e3fd8260d1dd22c455a2747a833c7e562a5cc3a6866d61ba39e8",
+    "wikics-sage-split14-seed105": "aff019c57cf0ee6f7f54c64823f38a3ea7f86409c0a36edd142ea32b389d4db9",
+    "wikics-sage-split15-seed101": "e4e9c2e0d905a4f6786eed395edf481a7fff35435bae065975607625c7f74c63",
+    "wikics-sage-split15-seed102": "0c08fb814902497acd4793cf7f3546aa00fe3fda989c883e80d454dcde47d1e8",
+    "wikics-sage-split15-seed103": "f0964e5717c7ffd59fac63b8c6b2006c3e228d5ec9b86b6a882703a809ef8437",
+    "wikics-sage-split15-seed104": "a90506be8a2e9656424eb190fbcb7ef9fb7a9cd7c1f7af0e99f237b7e2b855ea",
+    "wikics-sage-split15-seed105": "66b4a9760ab1858c6c7235ad8748a07efd112dbcb18ae84792d92e475e11d154",
+    "wikics-sage-split16-seed101": "6c8e9edae5eeafe3ebe920a814e24f4c6707d9b5238f4208efd19bb9532b3fe0",
+    "wikics-sage-split16-seed102": "b6aeed3f25d64e676b31f50540fd1a1a9ac05c3d47bc3f828ea7ef49a9668928",
+    "wikics-sage-split16-seed103": "5efbb2133764ce8b60f0f2d35155be855a2bae5638a10fc37fc564ba87c5c8ef",
+    "wikics-sage-split16-seed104": "1608d361dd0a973b8f070d687fb11f9036eb1c67f6602d210a6f3143dab62075",
+    "wikics-sage-split16-seed105": "f332c0d8da10c23c378c6551851071a8818170778b46f617672945129e30288a",
+    "wikics-sage-split17-seed101": "43c352ede118e00bedc65e04838663cccaadbe5a7005179369d8efeaf86277cb",
+    "wikics-sage-split17-seed102": "a1a960b8783a7cc8648e2ebeee096d843a4cb217652d19d04a44c3bb02fcd4b9",
+    "wikics-sage-split17-seed103": "735a5141db10fef3af3d0c2a83d92fa104ae0cfb4e3d7e52a8e2e55745dfc587",
+    "wikics-sage-split17-seed104": "37ca60cb6b4b635ac11d03c81e5cf3710089a8c49c1f740b2bdd6a79d5482758",
+    "wikics-sage-split17-seed105": "a1559e5ca0e3190cf10d431a77880caed8e951d7be3c497237bb60853af78bd7",
+    "wikics-sage-split18-seed101": "d3754bc062ce54f4b376716369d90df81087bec8ab083f5a78cfdbc63a5caa98",
+    "wikics-sage-split18-seed102": "6e399e481036e1d23457fdeb09913f8add2b538cbb628d68500fa20e2e4581ab",
+    "wikics-sage-split18-seed103": "a6b023253e74a231eed7f5309202665e3b8c35c00bc74dd2145f5dbc175dd8b7",
+    "wikics-sage-split18-seed104": "dc16df5778c2cd9d854bf6d5b23aef835918d998f3e2ab400945a6cc7413de8d",
+    "wikics-sage-split18-seed105": "64e3710aff80553a0832c6b89edbc199a30b03877057f61caafedac633e1bf58",
+    "wikics-sage-split19-seed101": "116438d01efc4414bb5086d388d2bc8adb4bb6e0b578a23d2a81ddd8b1b5c0e9",
+    "wikics-sage-split19-seed102": "f2a4c0d3ae3af854969517d1fdd59b56aae0c76e4ebecaf9b272dccf8e6e48fd",
+    "wikics-sage-split19-seed103": "43c73145582b56701e96bc15a82a3c7a1ccc1732feddab2b5ba95fe1aab9643b",
+    "wikics-sage-split19-seed104": "576ba3f37897703cee3b60c09aceee55bc1c1741cf07c56203fdb1c15565aa44",
+    "wikics-sage-split19-seed105": "f37909a722647e7cc88cc66d8d778b1588d29d751031350ae2d9ccca25e687b9"
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "config_sha256": "6d0b2c75c98a6cdcd4ba2f76fd8451cef592cad545f643ab85d21f5c701d9f2f",
+  "records_sha256": "e8c067250c478fd121370cd7256524f73d465cfd63a799628b575bf2a11b9b2c",
+  "selections": {
+    "cora/gcn/proxy": {
+      "learning_rate": 0.001,
+      "epochs": 2000,
+      "mean_val_objective": 0.7902036905288696,
+      "pilot_jobs": 1
+    },
+    "cora/gcn/purifier": {
+      "learning_rate": 0.01,
+      "epochs": 2000,
+      "mean_val_objective": 0.7935751080513,
+      "pilot_jobs": 1
+    },
+    "cora/gcn/full": {
+      "learning_rate": 0.01,
+      "epochs": 4000,
+      "mean_val_objective": 0.9798485040664673,
+      "pilot_jobs": 1
+    },
+    "cora/sage/proxy": {
+      "learning_rate": 0.001,
+      "epochs": 2000,
+      "mean_val_objective": 0.8465967178344727,
+      "pilot_jobs": 1
+    },
+    "cora/sage/purifier": {
+      "learning_rate": 0.01,
+      "epochs": 2000,
+      "mean_val_objective": 0.8458907008171082,
+      "pilot_jobs": 1
+    },
+    "cora/sage/full": {
+      "learning_rate": 0.01,
+      "epochs": 4000,
+      "mean_val_objective": 1.1172596216201782,
+      "pilot_jobs": 1
+    },
+    "wikics/gcn/proxy": {
+      "learning_rate": 0.001,
+      "epochs": 4000,
+      "mean_val_objective": 0.7141910195350647,
+      "pilot_jobs": 2
+    },
+    "wikics/gcn/purifier": {
+      "learning_rate": 0.01,
+      "epochs": 4000,
+      "mean_val_objective": 0.7099524438381195,
+      "pilot_jobs": 2
+    },
+    "wikics/gcn/full": {
+      "learning_rate": 0.001,
+      "epochs": 4000,
+      "mean_val_objective": 0.913483589887619,
+      "pilot_jobs": 2
+    },
+    "wikics/sage/proxy": {
+      "learning_rate": 0.001,
+      "epochs": 4000,
+      "mean_val_objective": 0.7013844549655914,
+      "pilot_jobs": 2
+    },
+    "wikics/sage/purifier": {
+      "learning_rate": 0.01,
+      "epochs": 4000,
+      "mean_val_objective": 0.6972271502017975,
+      "pilot_jobs": 2
+    },
+    "wikics/sage/full": {
+      "learning_rate": 0.001,
+      "epochs": 4000,
+      "mean_val_objective": 0.9103766083717346,
+      "pilot_jobs": 2
+    }
+  }
+}

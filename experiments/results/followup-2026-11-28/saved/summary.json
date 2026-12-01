@@ -1,0 +1,181 @@
+{
+  "groups": {
+    "cora/gcn": {
+      "full_minus_probe": {
+        "accuracy_pp": {
+          "mean": 0.7800006866455078,
+          "negative": 1,
+          "positive": 4,
+          "sample_sd": 0.9984973300952366
+        },
+        "macro_f1": {
+          "mean": 0.008033657073974609,
+          "negative": 2,
+          "positive": 3,
+          "sample_sd": 0.00981877266136098
+        }
+      },
+      "full_minus_proxy": {
+        "accuracy_pp": {
+          "mean": -2.384185791015625e-06,
+          "negative": 3,
+          "positive": 2,
+          "sample_sd": 0.7968675889828785
+        },
+        "macro_f1": {
+          "mean": -3.1065940856933596e-05,
+          "negative": 3,
+          "positive": 2,
+          "sample_sd": 0.007739542248088249
+        }
+      },
+      "full_minus_purifier": {
+        "accuracy_pp": {
+          "mean": 0.139998197555542,
+          "negative": 3,
+          "positive": 2,
+          "sample_sd": 0.5941371534968506
+        },
+        "macro_f1": {
+          "mean": 0.0025748968124389648,
+          "negative": 3,
+          "positive": 2,
+          "sample_sd": 0.005820362236161563
+        }
+      }
+    },
+    "cora/sage": {
+      "full_minus_probe": {
+        "accuracy_pp": {
+          "mean": 0.679999589920044,
+          "negative": 2,
+          "positive": 3,
+          "sample_sd": 1.9485888768481892
+        },
+        "macro_f1": {
+          "mean": 0.008095550537109374,
+          "negative": 2,
+          "positive": 3,
+          "sample_sd": 0.018514850917492002
+        }
+      },
+      "full_minus_proxy": {
+        "accuracy_pp": {
+          "mean": -0.04000067710876465,
+          "negative": 2,
+          "positive": 3,
+          "sample_sd": 1.3667462429691708
+        },
+        "macro_f1": {
+          "mean": 0.001426231861114502,
+          "negative": 2,
+          "positive": 3,
+          "sample_sd": 0.014099768589935533
+        }
+      },
+      "full_minus_purifier": {
+        "accuracy_pp": {
+          "mean": 0.6400001049041748,
+          "negative": 3,
+          "positive": 2,
+          "sample_sd": 2.396457644139789
+        },
+        "macro_f1": {
+          "mean": 0.0033060669898986816,
+          "negative": 3,
+          "positive": 2,
+          "sample_sd": 0.024640654347674942
+        }
+      }
+    },
+    "wikics/gcn": {
+      "full_minus_probe": {
+        "accuracy_pp": {
+          "mean": -0.2550029158592224,
+          "negative": 5,
+          "positive": 0,
+          "sample_sd": 0.08332300716803377
+        },
+        "macro_f1": {
+          "mean": 0.0011587518453598023,
+          "negative": 0,
+          "positive": 5,
+          "sample_sd": 0.001184969100623905
+        }
+      },
+      "full_minus_proxy": {
+        "accuracy_pp": {
+          "mean": -0.2755262851715088,
+          "negative": 5,
+          "positive": 0,
+          "sample_sd": 0.021526737954602724
+        },
+        "macro_f1": {
+          "mean": -0.0004099905490875244,
+          "negative": 4,
+          "positive": 1,
+          "sample_sd": 0.0004962832826945848
+        }
+      },
+      "full_minus_purifier": {
+        "accuracy_pp": {
+          "mean": 0.44210702180862427,
+          "negative": 0,
+          "positive": 5,
+          "sample_sd": 0.0430678478272201
+        },
+        "macro_f1": {
+          "mean": 0.0073953717947006226,
+          "negative": 0,
+          "positive": 5,
+          "sample_sd": 0.00069358252610343
+        }
+      }
+    },
+    "wikics/sage": {
+      "full_minus_probe": {
+        "accuracy_pp": {
+          "mean": -0.5753378868103027,
+          "negative": 5,
+          "positive": 0,
+          "sample_sd": 0.15569680131320393
+        },
+        "macro_f1": {
+          "mean": -0.0010748493671417236,
+          "negative": 3,
+          "positive": 2,
+          "sample_sd": 0.0019680306924005474
+        }
+      },
+      "full_minus_proxy": {
+        "accuracy_pp": {
+          "mean": -0.6410125494003296,
+          "negative": 5,
+          "positive": 0,
+          "sample_sd": 0.13438256665165002
+        },
+        "macro_f1": {
+          "mean": -0.004829780459403992,
+          "negative": 5,
+          "positive": 0,
+          "sample_sd": 0.0010665290261553113
+        }
+      },
+      "full_minus_purifier": {
+        "accuracy_pp": {
+          "mean": 0.5082948803901672,
+          "negative": 0,
+          "positive": 5,
+          "sample_sd": 0.0585834320931068
+        },
+        "macro_f1": {
+          "mean": 0.0058034384250640865,
+          "negative": 0,
+          "positive": 5,
+          "sample_sd": 0.0004924804421914863
+        }
+      }
+    }
+  },
+  "schema_version": 1
+}

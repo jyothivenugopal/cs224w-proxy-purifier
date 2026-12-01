@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "status": "completed",
+  "recorded_at_utc": "2026-11-28T22:39:18.098004+00:00",
+  "additional_rounds_completed": 3,
+  "successful_review_stages": 7,
+  "scope": "Two independent requested models per round; final round also reconciled. Text-only review; reviewers did not execute local tests or inspect image pixels.",
+  "model_identity_limit": "Exact catalogue IDs and version-scoped runtime labels were checked. Backend identity, context capacity, and retention policy remain unverified.",
+  "rounds": [
+    {
+      "round": 1,
+      "reviewed_head": "bb97ffbb896e3778afc0fbc2b508597532aba0ad",
+      "mode": "code",
+      "started_at": "2026-11-28T21:54:38.439211+00:00",
+      "finished_at": "2026-11-28T22:03:39.668615+00:00",
+      "brief_sha256": "082a9dc9b2348e72a56a2ed904e89d77111819df8b7caca3761b04f8eb779e00",
+      "manifest_sha256": "f5f7c590df4bf964ae24cd6e4d88840b159181d26530f38e351bbf162c61a7f6",
+      "catalogue_sha256": "5e16320dfe40637026ef5878cdf12c47de2b4e5d70b76e12ec3472d7449e683e",
+      "cursor_version": "2026.11.22-e9042b2",
+      "reconciliation_requested": false,
+      "stages": {
+        "claude": {
+          "requested_model": "claude-fable-5-2-high",
+          "catalogue_label": "Claude Fable 5.2 1M (NO ZDR)",
+          "reported_model": "Claude Fable 5.2 300K High",
+          "model_verification": "known_runtime_label",
+          "status": "success",
+          "exit_code": 0,
+          "terminal": {
+            "type": "result",
+            "subtype": "success",
+            "is_error": false
+          },
+          "review_json_sha256": "37b8d5b060fe8bdefb49939284dc81c299f9f79225c618b40604d277b736fec8",
+          "review_markdown_sha256": "8b1bc49db4995348b6462bc150c0de136a79889e939f706e877c3e879625eb09",
+          "metadata_sha256": "c758a2bdba5579a47e3ad4827c6aea030d8eae526f842df61fea7fc97d769b58"
+        },
+        "gemini": {
+          "requested_model": "gemini-4-carbon-high",
+          "catalogue_label": "Gemini 4 Carbon  High",
+          "reported_model": "Gemini 4 Carbon 300K High",
+          "model_verification": "known_runtime_label",
+          "status": "success",
+          "exit_code": 0,
+          "terminal": {
+            "type": "result",
+            "subtype": "success",
+            "is_error": false
+          },
+          "review_json_sha256": "6d458eb03f88dd66cc47b9cc8dd263162b2594910aedaf2b2a736b6f07af33b8",
+          "review_markdown_sha256": "ca2858928a07a5e09a114d5a71bd98ab6e48e5d517b55541024d287ad0548f72",
+          "metadata_sha256": "51d4ec42df772af41d77b69dd2b236a2dceb0aea3e4de9a3d49e255825d23913"
+        }
+      }
+    },
+    {
+      "round": 2,
+      "reviewed_head": "e83351cd1317903c3b5d568a58a9173e7e19d6ad",
+      "mode": "adversarial",
+      "started_at": "2026-11-28T22:08:12.971764+00:00",
+      "finished_at": "2026-11-28T22:16:44.888839+00:00",
+      "brief_sha256": "e6bafa5705c61106f4f1acd98cba94364cd0de33572b21b51e1a0e999d656037",
+      "manifest_sha256": "b058ad53e65ee0fa64f68e84eb197de0c0f9bb605e10824f0014075f174f028e",
+      "catalogue_sha256": "5e16320dfe40637026ef5878cdf12c47de2b4e5d70b76e12ec3472d7449e683e",
+      "cursor_version": "2026.11.22-e9042b2",
+      "reconciliation_requested": false,
+      "stages": {
+        "claude": {
+          "requested_model": "claude-fable-5-2-high",
+          "catalogue_label": "Claude Fable 5.2 1M (NO ZDR)",
+          "reported_model": "Claude Fable 5.2 300K High",
+          "model_verification": "known_runtime_label",
+          "status": "success",
+          "exit_code": 0,
+          "terminal": {
+            "type": "result",
+            "subtype": "success",
+            "is_error": false
+          },
+          "review_json_sha256": "d17ed2054b93d5934179390b3c23fba4911bdb68eb00558031828c5755b5adb1",
+          "review_markdown_sha256": "30eaee7c27688952e2b8f1df1c74c3969b61997747b8b1647085c1a1787a180e",
+          "metadata_sha256": "31041038ea6ecb9b39e989e18dff0694b509fda1b2aa358e83176fff3adddcfc"
+        },
+        "gemini": {
+          "requested_model": "gemini-4-carbon-high",
+          "catalogue_label": "Gemini 4 Carbon  High",
+          "reported_model": "Gemini 4 Carbon 300K High",
+          "model_verification": "known_runtime_label",
+          "status": "success",
+          "exit_code": 0,
+          "terminal": {
+            "type": "result",
+            "subtype": "success",
+            "is_error": false
+          },
+          "review_json_sha256": "0e9c4409438f3fb6f8871aa7838d47cdb176629c1d84e4c04c03f84f925a1aed",
+          "review_markdown_sha256": "bc90ac65d62199832b4f27e62eed12272db1c01521ef2ae8a4ff6a06fc841f26",
+          "metadata_sha256": "06b9fbfefca665ff8d4dc29239cad7aa9c9d788e9a77592e61edeb3eb8f954b3"
+        }
+      }
+    },
+    {
+      "round": 3,
+      "reviewed_head": "061897326d8e89653f775dcb68a35474a51ab7a6",
+      "mode": "code",
+      "started_at": "2026-11-28T22:23:18.344813+00:00",
+      "finished_at": "2026-11-28T22:38:26.610703+00:00",
+      "brief_sha256": "a0e1f92e3e31a31c9c46e27f7e0b0f69616539347737da6b98d9b069af3e5201",
+      "manifest_sha256": "75d8c71f753d895fe7f74204ec7bb0fa61f6313421a567f1dc4ab4b114e4a4f7",
+      "catalogue_sha256": "5e16320dfe40637026ef5878cdf12c47de2b4e5d70b76e12ec3472d7449e683e",
+      "cursor_version": "2026.11.22-e9042b2",
+      "reconciliation_requested": true,
+      "stages": {
+        "claude": {
+          "requested_model": "claude-fable-5-2-high",
+          "catalogue_label": "Claude Fable 5.2 1M (NO ZDR)",
+          "reported_model": "Claude Fable 5.2 300K High",
+          "model_verification": "known_runtime_label",
+          "status": "success",
+          "exit_code": 0,
+          "terminal": {
+            "type": "result",
+            "subtype": "success",
+            "is_error": false
+          },
+          "review_json_sha256": "b50182b38a1efb86b53eed01131c06d87ae889f42008665d30f50bca1327815a",
+          "review_markdown_sha256": "007fff08a5ddd00e6f814d8bd3fe1882abd22bb5a9ab14ad8e008178abb5b6c5",
+          "metadata_sha256": "7e19d009e3132698ed90c388d19579697ec34e71f8d17fd0c7ed13cfe9e785ab"
+        },
+        "gemini": {
+          "requested_model": "gemini-4-carbon-high",
+          "catalogue_label": "Gemini 4 Carbon  High",
+          "reported_model": "Gemini 4 Carbon 300K High",
+          "model_verification": "known_runtime_label",
+          "status": "success",
+          "exit_code": 0,
+          "terminal": {
+            "type": "result",
+            "subtype": "success",
+            "is_error": false
+          },
+          "review_json_sha256": "7a64200ec33169b92d12b857f1a8b23e7a5fbee3b64e26112bae1377ff96b019",
+          "review_markdown_sha256": "f4a3f914a6256a244a7313d94e5e910a7abb835a0878066e932fe7758798e821",
+          "metadata_sha256": "d512326018545e7ae08af9472a674e4c5a019bc4e38ae5cedd1724192634d564"
+        },
+        "reconcile": {
+          "requested_model": "claude-fable-5-2-high",
+          "catalogue_label": "Claude Fable 5.2 1M (NO ZDR)",
+          "reported_model": "Claude Fable 5.2 300K High",
+          "model_verification": "known_runtime_label",
+          "status": "success",
+          "exit_code": 0,
+          "terminal": {
+            "type": "result",
+            "subtype": "success",
+            "is_error": false
+          },
+          "review_json_sha256": "7883a6c59d56d84f5e2e74c4edb8f17b3d1995adf1ab6f4df945984f88291fc8",
+          "review_markdown_sha256": "f509247d2d58bcf1baee294f518e07528b6d04f4b0852341ab664f59cc0e7a8d",
+          "metadata_sha256": "0753a7a4a36ba14104fbbc52070abff20037006050d9cde8a1cdab1e6ef7313b"
+        }
+      }
+    }
+  ],
+  "superseded_attempts": [
+    {
+      "status": "superseded_input_error",
+      "recorded_at_utc": "2026-11-28T22:08:12.750398+00:00",
+      "reason": "Builder did not strip renamed earlier-review section. Stopped before accepting either result; not counted as an independent round."
+    }
+  ],
+  "post_review_binding": {
+    "latest_reviewed_head": "061897326d8e89653f775dcb68a35474a51ab7a6",
+    "all_tracked_python_matches_reviewed_head": true,
+    "python_files_changed_after_review": [],
+    "post_review_changes": "Scope and epsilon qualifiers in prose; final record checks, objective arithmetic checks, and completion receipts. Reviewers did not see these later edits; local checks verified them.",
+    "unchanged_tracked_python_files": 37,
+    "publication_and_figure_bytes_match_tested_commit": "e83351cd1317903c3b5d568a58a9173e7e19d6ad",
+    "tests_passed": 233,
+    "cuda_tests_skipped": 4,
+    "as_of_commit": "c25ff51754bd8d40976d6532d5f507a435925149"
+  },
+  "evidence": {
+    "verifier_checks": "experiments/review-iterations-verifier-checks-2026-11-28.json",
+    "preservation": "experiments/review-iterations-preservation-2026-11-28.json",
+    "clean_archive": "experiments/review-iterations-clean-archive-2026-11-28.json",
+    "ta_claim_checks": "experiments/review-iterations-ta-claim-checks-2026-11-28.json",
+    "raw_retention": "experiments/review-iterations-retention-2026-11-28.json",
+    "final_record_checks": "experiments/review-iterations-final-record-checks-2026-11-28.json"
+  },
+  "adjudication_record": "experiments/REVIEW_ITERATIONS-2026-11-28.md",
+  "round3_judgments": {
+    "claude": {
+      "code_evidence": 8,
+      "bounded_science": 8,
+      "ta_readiness": 8
+    },
+    "gemini": {
+      "code_evidence": 8.5,
+      "bounded_science": 9,
+      "ta_readiness": 8.5
+    },
+    "reconciliation": {
+      "code_evidence": "about 8/10",
+      "bounded_science": "8 to 8.5/10",
+      "ta_readiness": "about 8/10"
+    },
+    "scope": "Model judgments on the supplied packet, not course grades or independent numerical validation. No reviewer identified a blocking defect or observed current-data error."
+  },
+  "remaining_gaps": [
+    "Optional general verifier guards and publish-path tests are not implemented; the separate audit found no corresponding mismatch in current records.",
+    "Fresh data, a shuffled no-KL arm, and validation-chosen alignment schedules remain future experiments.",
+    "Epsilon sensitivity and coordinate-level KL concentration were not measured."
+  ],
+  "historical_receipts": {
+    "archive": "experiments/audits/history-2026-11-28.tar.gz",
+    "index": "MANIFEST.json inside the archive",
+    "guide": "experiments/AUDITS.md",
+    "sha256": "00e2c802e1cbdb27d1c0f3d28e780c5db534a821625e99a7085bbfb2db14d10f",
+    "path_rule": "Historical receipt paths resolve to exact original members inside this archive."
+  },
+  "subsequent_cleanup": {
+    "production_python_unchanged": true,
+    "test_changes": "Seven unused imports removed from three test modules; test bodies remain AST-identical.",
+    "prose_and_receipts": "README and repeated review prose shortened; historical receipts preserved byte-for-byte in the indexed archive.",
+    "validation": "experiments/followup-validation-2026-11-28.json#cleanup",
+    "new_model_review": false
+  }
+}

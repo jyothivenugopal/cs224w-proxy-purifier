@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "study": "followup-2026-11-28",
+  "source": {
+    "git_commit": "780bcb8d9b7a8f633e181e93ef9786d29ce1df31",
+    "manifest_sha256": "e43ed5d9779ae80122762b3aa307a9ac33bc880199d268eff19a94e1fc854d5e",
+    "config_sha256": "216fca6b7867b9e11a120c69de31338cfc8c200869b385ff29a8d69837b70c1e",
+    "selection_sha256": "cebb49f22ed5bdd5496ac537b454143eb0490b7c04d0a3858f44145b841fc7a4",
+    "results_sha256": "e3654b73bfda6ae7a4b9088cf58e32e8174b65f5a976802d5e20a42f81002fb8",
+    "source_sha256": "3ff803644e73597aa5b831be8a23d6ae82d589c18d17cd1558df4c3fe1bb3cb3",
+    "publication_manifest_sha256": "9c63d54c9aa66b138ea7e6c69bd58065ae6268c015a27a101daf63b635ccb171"
+  },
+  "cpu_threads": 1,
+  "evaluation": {
+    "variants": [
+      "probe",
+      "proxy",
+      "purifier",
+      "full"
+    ],
+    "candidate_indices": [
+      0,
+      1,
+      2
+    ],
+    "alignment_variants": [
+      "proxy",
+      "purifier",
+      "full"
+    ],
+    "pools": [
+      "train",
+      "stopping",
+      "val",
+      "test",
+      "nontrain"
+    ]
+  },
+  "controls": {
+    "variants": [
+      "shuffled_proxy",
+      "shuffled_full",
+      "proxy_kl",
+      "teacher"
+    ],
+    "shuffle_seed_offset": 3000,
+    "shuffle_split_multiplier": 10000,
+    "shuffle_dataset_offsets": {
+      "cora": 0,
+      "wikics": 1000000
+    },
+    "alignment_epochs": 200,
+    "head_epochs": 6000,
+    "candidate_indices": [
+      0,
+      1,
+      2
+    ],
+    "reuse_original_config": true
+  },
+  "budget_sensitivity": {
+    "variants": [
+      "purifier",
+      "full"
+    ],
+    "head_epochs": 12000,
+    "pair_criterion": "either_original_head_reached_cap",
+    "expected_pairs": 257,
+    "require_exact_original_history_prefix": true,
+    "candidate_indices": [
+      0,
+      1,
+      2
+    ]
+  },
+  "reporting": {
+    "accuracy_primary": true,
+    "macro_f1_secondary": true,
+    "aggregation": "splits_within_seed_then_mean_sample_sd",
+    "no_significance_claims": true,
+    "all_rates_and_seeds": true,
+    "prior_test_exposure": true
+  }
+}
