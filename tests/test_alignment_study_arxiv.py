@@ -25,7 +25,7 @@ def test_arxiv_config_validates_and_targets_gpu():
     assert study.device_of(config) == "cuda" and config["teacher"] in ("minilm", "mpnet", "bge-base")
     assert config["shuffle"]["shuffle_dataset_offsets"]["arxiv"] > 0
     jobs = study.study_jobs(config)
-    assert len(jobs) == 10 and {j["dataset"] for j in jobs} == {"arxiv"}
+    assert len(jobs) == 5 * len(config["architectures"]) and {j["dataset"] for j in jobs} == {"arxiv"}
     assert all(j["seed"] != config["schedule"]["pilot_seed"] for j in jobs)
 
 

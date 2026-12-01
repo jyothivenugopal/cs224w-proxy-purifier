@@ -9,6 +9,8 @@ Everything below was tested end to end on CPU with a tiny configuration. The rea
 
 ## Colab runbook (T4 GPU)
 
+**Easiest path:** open [`experiments/colab/gpu_runs.ipynb`](../colab/gpu_runs.ipynb) in Colab and choose **Run all**. It runs the cells below (and an optional RelBench sweep) with resume support and picks the arXiv teacher automatically from validation loss. The cells below are the same steps, for running by hand.
+
 Choose **Runtime → Change runtime type → T4 GPU**. Keep the outputs on Google Drive: Colab sessions disconnect, and every phase skips finished work when rerun.
 
 ```python
