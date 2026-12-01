@@ -99,7 +99,7 @@ def validate_config(config):
             "Epoch checkpoints must be increasing positive integers")
     require(all(r > 0 and math.isfinite(r) for r in schedule["learning_rates"]), "Invalid alignment rates")
     for name, grid in config["datasets"].items():
-        require(name in ("cora", "wikics"), f"Unknown dataset {name}")
+        require(name in ("cora", "wikics", "arxiv"), f"Unknown dataset {name}")
         require(schedule["pilot_seed"] not in grid["seeds"], "Pilot seed must not be a study seed")
     return config
 
@@ -120,12 +120,17 @@ def pilot_jobs(config, datasets=None):
 
 # ----------------------------------------------------------------------------- shared steps
 
+def device_of(config):
+    """CPU unless the config asks otherwise; the Cora/WikiCS config has no device key."""
+    return config.get("device", "cpu")
+
+
 def fit_backbone(data, job, config):
     """Same procedure, seeds and stopping mask as the November 27 runner."""
-    setup({"seed": job["seed"], "cpu_threads": config["cpu_threads"]}, "cpu")
+    setup({"seed": job["seed"], "cpu_threads": config["cpu_threads"]}, device_of(config))
     backbone_config = {key: config["backbone"][key] for key in ("hidden_dim", "embedding_dim", "dropout")}
     backbone_config.update(in_dim=data.x.shape[1], num_classes=int(data.num_classes))
-    backbone = make_backbone(job["architecture"], backbone_config)
+    backbone = make_backbone(job["architecture"], backbone_config).to(data.x.device)
     training_data = data.clone()
     training_data.val_mask = data.stopping_mask
     run = train(backbone, training_data, config["backbone"])
@@ -145,8 +150,9 @@ def representation_config(z, teacher, config):
 
 def initial_representation(variant, rep_config, job, config):
     """All aligned variants of a job start from the November 27 seed offset."""
-    setup({"seed": job["seed"] + 1000, "cpu_threads": config["cpu_threads"]}, "cpu")
-    return make_representation("gcn" if variant == "probe" else variant, rep_config)
+    setup({"seed": job["seed"] + 1000, "cpu_threads": config["cpu_threads"]}, device_of(config))
+    # Initialize on the CPU so every device starts from the same parameters.
+    return make_representation("gcn" if variant == "probe" else variant, rep_config).to(device_of(config))
 
 
 @torch.no_grad()
@@ -278,8 +284,8 @@ def train_job(data, teacher, job, config, schedule_selection, output):
             features = rep(z).detach()
         candidates = []
         for index, rate in enumerate(config["head"]["lrs"]):
-            setup({"seed": job["seed"] + 2000, "cpu_threads": config["cpu_threads"]}, "cpu")
-            head = nn.Linear(features.shape[1], backbone_config["num_classes"])
+            setup({"seed": job["seed"] + 2000, "cpu_threads": config["cpu_threads"]}, device_of(config))
+            head = nn.Linear(features.shape[1], backbone_config["num_classes"]).to(features.device)
             history, best_epoch, best_loss = fit_head(
                 head, features, data.y, data.train_mask, data.stopping_mask,
                 epochs=config["head"]["epochs"], patience=config["head"]["patience"],
@@ -289,7 +295,7 @@ def train_job(data, teacher, job, config, schedule_selection, output):
                 validation_loss = F.cross_entropy(logits[data.val_mask], data.y[data.val_mask]).item()
             require(math.isfinite(validation_loss), "Non-finite validation loss")
             # Argmax only; labels are not compared with test rows in this phase.
-            predictions[f"{arm}_{index}"] = logits[data.test_mask].argmax(-1).to(torch.int16).numpy()
+            predictions[f"{arm}_{index}"] = logits[data.test_mask].argmax(-1).to(torch.int16).cpu().numpy()
             candidates.append({"index": index, "learning_rate": rate, "validation_loss": validation_loss,
                                "stopping_loss": best_loss, "best_epoch": best_epoch,
                                "epochs_run": len(history),
@@ -432,15 +438,33 @@ def render(summary, schedule_selection):
 
 # ----------------------------------------------------------------------------- CLI
 
+def load_teacher_screen_vectors(dataset, teacher_dir, teacher):
+    """Vectors written by teacher_screen.py --phase encode (<dir>/<dataset>/<teacher>/)."""
+    from teacher_screen import sha256_tensor
+    directory = Path(teacher_dir) / dataset.name / teacher
+    artifact = torch.load(directory / "teacher.pt", map_location="cpu", weights_only=True)
+    manifest = json.loads((directory / "manifest.json").read_text())
+    require(artifact["row_ids"] == dataset.row_ids, f"{directory}: row order mismatch")
+    require(manifest["embeddings_sha256"] == sha256_tensor(artifact["embeddings"]),
+            f"{directory}: vectors changed after encoding")
+    return artifact["embeddings"], manifest
+
+
 def load_inputs(config, data_dir, text_root, teacher_dir, datasets):
-    from benchmark_data import load_dataset, load_prepared_teacher
+    """Datasets and teacher vectors. Configs without a "teacher" key use the
+    November 27 MiniLM teacher folders; others use teacher_screen.py output."""
+    from study_data import load_study_dataset
     inputs = {}
     for name in config["datasets"]:
         if datasets and name not in datasets:
             continue
-        dataset = load_dataset(name, data_dir, text_root=text_root)
-        teacher, manifest = load_prepared_teacher(dataset, Path(teacher_dir) / name)
-        inputs[name] = (dataset, teacher, manifest)
+        dataset = load_study_dataset(name, data_dir, text_root=text_root)
+        if "teacher" in config:
+            teacher, manifest = load_teacher_screen_vectors(dataset, teacher_dir, config["teacher"])
+        else:
+            from benchmark_data import load_prepared_teacher
+            teacher, manifest = load_prepared_teacher(dataset, Path(teacher_dir) / name)
+        inputs[name] = (dataset, teacher.to(device_of(config)), manifest)
     return inputs
 
 
@@ -477,7 +501,7 @@ def main():
                 continue
             dataset, teacher, _ = inputs[job["dataset"]]
             started = time.perf_counter()
-            write_json(path, schedule_job(dataset.split(job["split"]), teacher, job, config))
+            write_json(path, schedule_job(dataset.split(job["split"]).to(device_of(config)), teacher, job, config))
             print(f"schedule {job_key(job)} {time.perf_counter() - started:.1f}s", flush=True)
         records = [read_json(p) for p in sorted(directory.glob("*.json"))]
         expected = {job_key(j) for j in pilot_jobs(config, args.datasets)}
@@ -499,7 +523,7 @@ def main():
             require(not directory.exists(), f"Incomplete job folder {directory}; remove it and resume")
             dataset, teacher, _ = inputs[job["dataset"]]
             started = time.perf_counter()
-            train_job(dataset.split(job["split"]), teacher, job, config, frozen["selections"], directory)
+            train_job(dataset.split(job["split"]).to(device_of(config)), teacher, job, config, frozen["selections"], directory)
             print(f"train {job_key(job)} {time.perf_counter() - started:.1f}s", flush=True)
         return
 
@@ -518,8 +542,9 @@ def main():
     records = [r for r in records if r["job"]["dataset"] in frozen["datasets"]]
     require(digest(records) == frozen["records_sha256"], "Training records changed after selection")
     require(args.data_dir, "--data-dir is required to read test labels")
-    from benchmark_data import load_dataset
-    datasets = {name: load_dataset(name, args.data_dir, text_root=args.text_root) for name in frozen["datasets"]}
+    from study_data import load_study_dataset
+    datasets = {name: load_study_dataset(name, args.data_dir, text_root=args.text_root)
+                for name in frozen["datasets"]}
     cache = {}
 
     def labels_for(job):

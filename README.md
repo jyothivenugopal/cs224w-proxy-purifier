@@ -35,6 +35,7 @@ RelBench was not rerun.
 - [Training protocol](experiments/PROTOCOL.md) and [follow-up execution guide](experiments/FOLLOWUP_REPRODUCTION.md)
 - [Saved objective diagnostics](experiments/ALIGNMENT_OBJECTIVE_DIAGNOSTICS.md) and [audit records](experiments/AUDITS.md)
 - [Alignment-schedule study](experiments/ALIGNMENT_STUDY.md): Stage 1 refit up to 4,000 steps plus a shuffled no-KL arm; Cora and all 200 WikiCS jobs complete
+- [Teacher screen](experiments/results/teacher-screen-2026-12-01/RESULTS.md): teacher-only accuracy for MiniLM, mpnet and bge-base; Cora done, WikiCS and arXiv via the [GPU runbook](experiments/arxiv/README.md)
 
 ### Verify the results
 
@@ -74,6 +75,9 @@ Full checkpoints and tensors remain local; the [retention record](experiments/re
 | `diagnostics_saved.py` | Descriptive diagnostics from saved predictions and logs |
 | `plot_diagnostics.py`, `plot_followup.py` | Figures from the saved diagnostics and follow-up summary |
 | `run_alignment_study.py` | Validation-selected Stage 1 schedule, shuffled no-KL arm, paired re-evaluation |
+| `teacher_screen.py` | Encode node text with several teachers and score teacher-only classifiers |
+| `study_data.py` | One loader for Cora, WikiCS and ogbn-arxiv |
+| `experiments/arxiv/arxiv_data.py` | Verified ogbn-arxiv graph with title/abstract text (no `ogb` package needed) |
 | `experiments/relbench/train_relbench.py` | Train a temporal GraphSAGE backbone on RelBench `rel-f1` (`driver-dnf` or `driver-top3`); run frozen purifier comparisons |
 | `experiments/relbench/train_relbench_distillation.py` | RelBench Stage 1 (KCL alignment) and Stage 2 (validation-tuned linear head) for every variant |
 | `experiments/relbench/run_relbench_sweep.py` | Repeat the matched RelBench comparison across backbones and seeds; write `summary.md` |

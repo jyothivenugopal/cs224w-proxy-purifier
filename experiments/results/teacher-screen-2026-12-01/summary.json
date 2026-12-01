@@ -1,0 +1,92 @@
+{
+  "head": {
+    "lrs": [
+      0.0005,
+      0.002,
+      0.01
+    ],
+    "epochs": 6000,
+    "patience": 150,
+    "weight_decay": 0.0005
+  },
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105
+  ],
+  "results": {
+    "cora": {
+      "bge-base": {
+        "selected_rate": 0.01,
+        "mean_validation_losses": [
+          0.8470502734184265,
+          0.8460882186889649,
+          0.8460737586021423
+        ],
+        "accuracy": {
+          "mean": 76.2,
+          "sd": 0.0,
+          "seeds": 5
+        },
+        "macro_f1": {
+          "mean": 0.7441329509292963,
+          "sd": 0.000142820297038446,
+          "seeds": 5
+        },
+        "heads_at_limit": 0,
+        "jobs": 5,
+        "texts_per_second": 8.194529314668783
+      },
+      "minilm": {
+        "selected_rate": 0.0005,
+        "mean_validation_losses": [
+          0.8115204453468323,
+          0.8115391850471496,
+          0.8115393042564392
+        ],
+        "accuracy": {
+          "mean": 74.78,
+          "sd": 0.044721359549993255,
+          "seeds": 5
+        },
+        "macro_f1": {
+          "mean": 0.7231937107529389,
+          "sd": 0.0003979453644688119,
+          "seeds": 5
+        },
+        "heads_at_limit": 5,
+        "jobs": 5,
+        "texts_per_second": 47.20494986627845
+      },
+      "mpnet": {
+        "selected_rate": 0.01,
+        "mean_validation_losses": [
+          0.7377661943435669,
+          0.7367457747459412,
+          0.7367457628250123
+        ],
+        "accuracy": {
+          "mean": 76.9,
+          "sd": 0.0,
+          "seeds": 5
+        },
+        "macro_f1": {
+          "mean": 0.7503277342553424,
+          "sd": 0.0,
+          "seeds": 5
+        },
+        "heads_at_limit": 0,
+        "jobs": 5,
+        "texts_per_second": 6.136032139567344
+      }
+    }
+  },
+  "graph_probe_reference": {
+    "cora/gcn": 79.62,
+    "cora/sage": 78.4,
+    "wikics/gcn": 78.80365999657946,
+    "wikics/sage": 78.77167778347871
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "dataset": "cora",
+  "teacher": "mpnet",
+  "model": "sentence-transformers/all-mpnet-base-v2",
+  "revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130",
+  "pooling": "mean",
+  "dim": 768,
+  "max_tokens": 256,
+  "normalization": "L2",
+  "shape": [
+    2708,
+    768
+  ],
+  "embeddings_sha256": "b2fa080bd3401e439aa77b8a2257ff2b3330f178e65f34d10e9e95592913b3a4",
+  "texts_sha256": "3e2c26569aed81c1dbe404588d79881c78d2f3b58ec2d463f1073db2db161232",
+  "input_recipe": "strip(title + newline + abstract); tokenizer truncates at 256 tokens",
+  "encode_seconds": 441.327544968,
+  "texts_per_second": 6.136032139567344,
+  "device": "cpu",
+  "threads": 2,
+  "batch_size": 32,
+  "machine": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39",
+  "processor": "x86_64",
+  "torch": "2.15.0+cpu",
+  "created_utc": "2026-12-01T21:32:52.384349+00:00"
+}
