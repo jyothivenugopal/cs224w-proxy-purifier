@@ -14,8 +14,7 @@ dependencies = ["torch>=2.0"]
 test = ["pytest>=8", "scikit-learn", "pandas"]
 
 [tool.setuptools]
-py-modules = ["gnn", "train_cora", "embed_cora", "prepare_cora_text", "run_cora", "train_distillation",
-              "train_relbench", "train_relbench_distillation", "run_relbench_sweep", "relbench_stats", "run_alignment_study",
+py-modules = ["gnn", "train_cora", "embed_cora", "train_distillation", "run_alignment_study",
               "benchmark_data", "benchmark_evidence_audit", "benchmark_models", "diagnostics_saved",
               "evaluate_followup", "export_benchmark", "followup_common", "plot_diagnostics",
               "plot_followup", "run_benchmark", "summarize_benchmark", "summarize_followup",
@@ -23,4 +22,4 @@ py-modules = ["gnn", "train_cora", "embed_cora", "prepare_cora_text", "run_cora"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["proxy_purifier*", "knowledge_compression_loss*"]
+include = ["proxy_purifier*", "knowledge_compression_loss*", "experiments.cora"]

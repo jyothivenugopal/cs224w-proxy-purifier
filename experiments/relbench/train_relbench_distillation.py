@@ -385,7 +385,7 @@ def bootstrap_report(task, test_predictions, args):
     labels = load_test_labels(task)
     if labels is None:
         return {"skipped": "this RelBench version does not expose test labels locally"}
-    from relbench_stats import paired_bootstrap_auc
+    from .relbench_stats import paired_bootstrap_auc
 
     results = {}
     for reference in ("frozen_control", "shared_purifier"):

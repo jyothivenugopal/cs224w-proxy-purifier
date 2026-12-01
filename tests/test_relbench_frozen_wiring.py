@@ -15,7 +15,7 @@ import pandas as pd
 import torch
 from sklearn.metrics import roc_auc_score
 
-import train_relbench_distillation as distill
+import experiments.relbench.train_relbench_distillation as distill
 
 N, GRAPH_DIM, TEXT_DIM, RELATIONS = 120, 8, 12, 3
 

@@ -18,7 +18,7 @@ Those gaps are a few thousandths of a point. Before presenting them as an ablati
 **The problem.** Retraining the same model with a different random seed moves ROC-AUC up or down a little, even with nothing else changed. On a test set this small, that wobble can easily be 0.003–0.005, about the size of our gaps. A single run is like flipping a coin once and declaring it biased.
 
 **What we added.**
-- `run_relbench_sweep.py` repeats the whole matched comparison over 3 backbones × 5 fitting seeds by default.
+- `experiments/relbench/run_relbench_sweep.py` repeats the whole matched comparison over 3 backbones × 5 fitting seeds by default.
   - The 3 backbones are independently trained GraphSAGE models. That variation matters most, because every PR #8 number came from one backbone.
   - The 5 fitting seeds change the purifier and head initialization and the neighbor sampling used to export embeddings.
 - The sweep writes `summary.md`, a ready-to-paste table: mean ± standard deviation per variant, plus how many runs each variant beat the control in.
@@ -83,17 +83,20 @@ That's a reasonable choice, but a reader should know about it. It's now written 
 
 ## How to run
 
+Run these from the repository root. `--task` accepts `driver-dnf` (default) or `driver-top3`; give each task its own `--root` or `--output` folder.
+
 ```sh
 # Full matched sweep: 3 backbones x 5 seeds, all ablations
-python run_relbench_sweep.py --root runs/relbench_sweep --device cuda \
+python -m experiments.relbench.run_relbench_sweep --task driver-dnf \
+    --root runs/relbench_sweep/driver-dnf --device cuda \
     --backbone-epochs 10 --head-epochs 200 \
     --compare-types --compare-relations --kcl-ablations
 
 # Re-summarize existing runs without training
-python run_relbench_sweep.py --root runs/relbench_sweep --aggregate-only
+python -m experiments.relbench.run_relbench_sweep --root runs/relbench_sweep/driver-dnf --aggregate-only
 
 # One run, as before, now with the new variants and checks
-python train_relbench.py --device cuda --frozen-checkpoint runs/backbone/checkpoint.pt \
+python -m experiments.relbench.train_relbench --task driver-dnf --device cuda --frozen-checkpoint runs/backbone/checkpoint.pt \
     --epochs 200 --output runs/frozen_seed0 --compare-types --compare-relations --kcl-ablations
 ```
 

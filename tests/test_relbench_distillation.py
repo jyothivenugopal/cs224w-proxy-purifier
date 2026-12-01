@@ -7,7 +7,7 @@ import pytest
 import torch
 from sklearn.metrics import roc_auc_score
 
-from train_relbench_distillation import (
+from experiments.relbench.train_relbench_distillation import (
     StandardizedHead, TypeAwarePurifier, alignment_summary, fit_head, load_test_labels,
 )
 

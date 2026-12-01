@@ -1,19 +1,23 @@
 # cs224w-proxy-purifier
 
-Proxy-Purifier and knowledge-compression loss for text-attributed graphs, with Cora and WikiCS evaluation.
+This CS 224W project implements the Proxy-Purifier module and knowledge-compression loss proposed by Chen et al. in [*Compressing LLM Knowledge into Graph Representations for Text-attributed Graphs Learning* (ACL 2026)](https://aclanthology.org/2026.acl-long.1398/).
 
-## Run
+We evaluate the method on Cora and WikiCS using cached MiniLM embeddings as training targets. At prediction time, the trained purifier uses graph embeddings alone. In our [RelBench experiments](#relbench-experiments), we explore how adding node-type and relation information affects predictions on `driver-dnf` and `driver-top3`.
+
+## Run the Cora pipeline
 
 ```sh
 pip install -r requirements.txt
 pip install -e '.[test]'
-python run_cora.py --device auto
-python train_distillation.py --run-dir runs/<embedding-run> --device auto
+python -m experiments.cora.run_cora --device auto
+python train_distillation.py --run-dir "runs/YOUR_EMBEDDING_RUN" --device auto
 ```
+
+Replace `runs/YOUR_EMBEDDING_RUN` with the actual output directory printed by `run_cora.py`.
 
 `auto` uses CUDA when available and CPU otherwise. Use `--device cuda` to require a GPU, including a Colab T4. Keep Colab's preinstalled CUDA-enabled PyTorch; the requirements do not force an upgrade.
 
-For Colab, download this branch's ZIP and upload `cora_experiments.ipynb`. Select **Runtime → Change runtime type → T4 GPU**, then run all cells and upload the ZIP when prompted. Both notebooks require CUDA in Colab and check a GCN forward/backward pass before training; local runs use the available device. `Cora.ipynb` retains the Steps 1–2 experiment.
+For Colab, download this branch's ZIP and upload [cora_experiments.ipynb](experiments/cora/cora_experiments.ipynb). Select **Runtime → Change runtime type → T4 GPU**, then run all cells and upload the ZIP when prompted. Both notebooks require CUDA in Colab and check a GCN forward/backward pass before training; local runs use the available device. [Cora.ipynb](experiments/cora/Cora.ipynb) retains the Steps 1–2 experiment.
 
 The November 5, 2026 experiment ran on a Tesla T4: **55 tests passed**, including CUDA checkpoint portability. `cora_experiments.ipynb` contains that run's results and three plots. The download includes runtime details, checkpoints, embeddings, metrics, plots, and test output.
 
@@ -70,10 +74,10 @@ Full checkpoints and tensors remain local; the [retention record](experiments/re
 | `diagnostics_saved.py` | Descriptive diagnostics from saved predictions and logs |
 | `plot_diagnostics.py`, `plot_followup.py` | Figures from the saved diagnostics and follow-up summary |
 | `run_alignment_study.py` | Validation-selected Stage 1 schedule, shuffled no-KL arm, paired re-evaluation |
-| `train_relbench.py` | Train a temporal GraphSAGE backbone on RelBench `rel-f1/driver-dnf`; run frozen purifier comparisons |
-| `train_relbench_distillation.py` | RelBench Stage 1 (KCL alignment) and Stage 2 (validation-tuned linear head) for every variant |
-| `run_relbench_sweep.py` | Repeat the matched RelBench comparison across backbones and seeds; write `summary.md` |
-| `relbench_stats.py` | Paired test bootstrap and multi-run summaries |
+| `experiments/relbench/train_relbench.py` | Train a temporal GraphSAGE backbone on RelBench `rel-f1` (`driver-dnf` or `driver-top3`); run frozen purifier comparisons |
+| `experiments/relbench/train_relbench_distillation.py` | RelBench Stage 1 (KCL alignment) and Stage 2 (validation-tuned linear head) for every variant |
+| `experiments/relbench/run_relbench_sweep.py` | Repeat the matched RelBench comparison across backbones and seeds; write `summary.md` |
+| `experiments/relbench/relbench_stats.py` | Paired test bootstrap and multi-run summaries |
 
 ```python
 import torch
@@ -89,7 +93,9 @@ loss.backward()
 
 For saved Cora tensors, pass `index=train_mask` to restrict alignment to training nodes.
 
-## November 5 single-seed protocol
+See the [runnable Proxy-Purifier example](examples/README.md#proxy-purifier-with-cached-embeddings) for training with cached teacher embeddings and generating purified embeddings from graph inputs alone.
+
+## Cora evaluation protocol (November 5, single seed)
 
 Cora's public split: 140 training, 500 validation, 1,000 test nodes. The runner selects a GCN checkpoint by validation loss and freezes it. Alignment uses only training-node teacher embeddings for 200 epochs. The runner then freezes each representation. A fresh linear classifier trains for up to 300 epochs, with validation loss used for epoch selection.
 
@@ -99,8 +105,54 @@ GCN embeddings are `[2708, 64]`; teacher embeddings are `[2708, 384]`. Checks co
 
 Teacher: pinned [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), mean pooling, L2 normalization, 256-token limit. This is a sentence-encoder substitution for the paper's teacher. The pipeline aligns [TAPE text](https://github.com/XiaoxinHe/TAPE#1-download-tag-datasets) with features and citation edges; 25 ambiguous paper-ID rows have identical text across all matches. See `data/text_metadata.json`.
 
-## RelBench
+## RelBench experiments
 
-`train_relbench.py` trains the GraphSAGE backbone (`--epochs N --output DIR`) or, with `--frozen-checkpoint`, compares a frozen control with purifier variants. Add `--compare-types`, `--compare-relations` and `--kcl-ablations` for the type-aware, relation-aware and proxy-only / no-KL variants; `--compare-relations` also adds a control given the same relation counts. Use `run_relbench_sweep.py` to repeat the comparison over several backbones and seeds before reading small gaps. See [`writeup/relbench_ablation_gaps.md`](writeup/relbench_ablation_gaps.md) for the protocol and the reasons behind it.
+Run these commands from the repository root in a fresh Python 3.13 environment.
+The CPU setup below uses the versions tested on Apple silicon. For other platforms
+or CUDA, install the `pyg-lib` wheel matching your PyTorch build.
+RelBench and MiniLM download and cache their assets on first use.
 
-Reference: [Chen et al., ACL 2026](https://aclanthology.org/2026.acl-long.1398/).
+```sh
+python -m pip install torch==2.10.0 torch-geometric==2.8.1 relbench==3.1.0 \
+  pytorch-frame==0.3.0 transformers==4.57.1 huggingface-hub==0.36.2 safetensors==0.6.2
+python -m pip install pyg-lib==0.8.0 -f 'https://data.pyg.org/whl/torch-2.10.0+cpu.html'
+```
+
+Check one training batch per task before running the full comparison.
+
+```sh
+python -m experiments.relbench.train_relbench --task driver-dnf
+python -m experiments.relbench.train_relbench --task driver-top3
+```
+
+Train the baseline and run the frozen control and B–D on each official split
+with seed 42. Use new output directories for repeat runs.
+
+```sh
+for task in driver-dnf driver-top3; do
+  python -m experiments.relbench.train_relbench --task "$task" --epochs 3 --batch-size 128 \
+    --seed 42 --output "runs/relbench/$task/baseline" || break
+  python -m experiments.relbench.train_relbench --task "$task" --epochs 30 --alignment-epochs 30 \
+    --batch-size 128 --seed 42 --compare-types --compare-relations \
+    --frozen-checkpoint "runs/relbench/$task/baseline/checkpoint.pt" \
+    --output "runs/relbench/$task/comparison" || break
+done
+```
+
+The baseline and comparison each write test ROC-AUC to `metrics.json`.
+Omitting `--task` selects `driver-dnf`. Frozen comparisons require a checkpoint
+from the selected task.
+
+### Ablations and multi-seed sweep
+
+Add `--kcl-ablations` for the proxy-only and no-KL variants. `--compare-relations` also adds a control that receives the same relation counts as the relation-aware purifier. Every Stage 2 head now uses standardized features and a validation-selected learning-rate and weight-decay grid. Stage 1 defaults to 200 steps and records a convergence flag; the commands above pass `--alignment-epochs 30`, as in the original runs.
+
+Single-seed gaps of a few thousandths of ROC-AUC sit inside seed noise, so repeat the matched comparison over several backbones and fitting seeds:
+
+```sh
+python -m experiments.relbench.run_relbench_sweep --task driver-dnf \
+  --root runs/relbench_sweep/driver-dnf --device cuda --backbone-epochs 3 --head-epochs 200 \
+  --compare-types --compare-relations --kcl-ablations
+```
+
+The sweep writes `summary.md` with mean ± SD per variant and paired gaps to the frozen control. See [`writeup/relbench_ablation_gaps.md`](writeup/relbench_ablation_gaps.md) for the protocol and the reasons behind each change.

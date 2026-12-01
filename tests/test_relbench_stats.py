@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from relbench_stats import format_markdown, load_reports, paired_bootstrap_auc, summarize_runs
+from experiments.relbench.relbench_stats import format_markdown, load_reports, paired_bootstrap_auc, summarize_runs
 
 
 def make_scores(seed=0, n=400):

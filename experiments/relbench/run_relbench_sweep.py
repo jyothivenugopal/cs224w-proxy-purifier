@@ -13,11 +13,15 @@ This script runs the same matched comparison many times and summarizes it:
 Finished runs are reused, so an interrupted sweep can be restarted with the
 same command. Example (driver-dnf, all ablations, 3 backbones x 5 seeds):
 
-    python run_relbench_sweep.py --root runs/relbench_sweep --device cuda \\
+    python -m experiments.relbench.run_relbench_sweep --task driver-dnf \\
+        --root runs/relbench_sweep/driver-dnf --device cuda \\
         --backbone-epochs 10 --head-epochs 200 \\
         --compare-types --compare-relations --kcl-ablations
 
-    python run_relbench_sweep.py --root runs/relbench_sweep --aggregate-only
+    python -m experiments.relbench.run_relbench_sweep \\
+        --root runs/relbench_sweep/driver-dnf --aggregate-only
+
+Run from the repository root. Use a separate --root per task.
 """
 
 import argparse
@@ -26,14 +30,15 @@ import subprocess
 import sys
 from pathlib import Path
 
-from relbench_stats import format_markdown, load_reports, summarize_runs
+from .relbench_stats import format_markdown, load_reports, summarize_runs
 
-SCRIPT = Path(__file__).with_name("train_relbench.py")
+MODULE = "experiments.relbench.train_relbench"
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def run(command):
     print("+", " ".join(map(str, command)), flush=True)
-    subprocess.run([str(part) for part in command], check=True)
+    subprocess.run([str(part) for part in command], check=True, cwd=REPO_ROOT)
 
 
 def finished(directory, artifact):
@@ -49,6 +54,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument("--task", choices=("driver-dnf", "driver-top3"), default="driver-dnf")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--backbone-seeds", type=int, nargs="+", default=[42, 43, 44])
     parser.add_argument("--fit-seeds", type=int, nargs="+", default=[0, 1, 2, 3, 4])
@@ -63,12 +69,13 @@ def main():
     parser.add_argument("--aggregate-only", action="store_true",
                         help="Only summarize the runs already under --root.")
     args = parser.parse_args()
+    args.root = args.root.resolve()  # Jobs run from the repository root.
 
     if not args.aggregate_only:
         flags = [flag for flag, on in (("--compare-types", args.compare_types),
                                        ("--compare-relations", args.compare_relations),
                                        ("--kcl-ablations", args.kcl_ablations)) if on]
-        common = [sys.executable, SCRIPT, "--device", args.device,
+        common = [sys.executable, "-m", MODULE, "--task", args.task, "--device", args.device,
                   "--batch-size", args.batch_size]
         for backbone_seed in args.backbone_seeds:
             backbone_dir = args.root / f"backbone_seed{backbone_seed}"

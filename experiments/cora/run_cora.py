@@ -7,7 +7,7 @@ from train_cora import CONFIG, run as train
 
 
 def run(data_dir=None, output_dir="runs", config=None, device="cpu", batch_size=32):
-    data = Path(data_dir) if data_dir is not None else Path(__file__).parent / "data"
+    data = Path(data_dir) if data_dir is not None else Path(__file__).resolve().parents[2] / "data"
     output = train(data, output_dir, config, device)
     generate(output, data / "cora_text.jsonl", data / "text_metadata.json",
              batch_size=batch_size, device=device)
