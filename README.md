@@ -8,8 +8,10 @@ Proxy-Purifier and knowledge-compression loss for text-attributed graphs, with a
 pip install -r requirements.txt
 pip install -e '.[test]'
 python run_cora.py --device auto
-python train_distillation.py --run-dir runs/<embedding-run> --device auto
+python train_distillation.py --run-dir "runs/YOUR_EMBEDDING_RUN" --device auto
 ```
+
+Replace `runs/YOUR_EMBEDDING_RUN` with the actual output directory printed by `run_cora.py`.
 
 `auto` uses CUDA when available and CPU otherwise. Use `--device cuda` to require a GPU, including a Colab T4. Keep Colab's preinstalled CUDA-enabled PyTorch; the requirements do not force an upgrade.
 
@@ -41,6 +43,8 @@ loss.backward()
 ```
 
 For saved Cora tensors, pass `index=train_mask` to restrict alignment to training nodes.
+
+See the [runnable Proxy-Purifier example](examples/README.md#proxy-purifier-with-cached-embeddings) for training with cached teacher embeddings and generating purified embeddings from graph inputs alone.
 
 ## Protocol
 
