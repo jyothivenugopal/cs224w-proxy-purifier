@@ -14,8 +14,8 @@ dependencies = ["torch>=2.0"]
 test = ["pytest>=8"]
 
 [tool.setuptools]
-py-modules = ["gnn", "train_cora", "embed_cora", "prepare_cora_text", "run_cora", "train_distillation"]
+py-modules = ["gnn", "train_cora", "embed_cora", "train_distillation"]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["proxy_purifier*", "knowledge_compression_loss*"]
+include = ["proxy_purifier*", "knowledge_compression_loss*", "experiments.cora"]
