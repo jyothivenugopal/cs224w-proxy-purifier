@@ -4,7 +4,7 @@ Against the graph probe, the full model changed mean test accuracy by -1.680 per
 
 MPNet had the lowest mean validation loss (1.1559). Both graph backbones used this teacher.
 
-![Paired accuracy differences for five seeds per backbone. The full purifier trails the graph baseline in all ten comparisons and beats the purifier without KL in all ten.](paired-accuracy.png)
+![Left of zero favors the comparison model. Right of zero favors the full purifier. Zero means a tie. The graph-only models win all ten comparisons with the full purifier.](paired-accuracy.png)
 
 The KL term improved the purifier’s mean accuracy by about one percentage point on each backbone. The graph-only baseline still led on every seed. [Download the vector figure](paired-accuracy.pdf)
 
@@ -20,7 +20,7 @@ Each linear classifier used frozen title and abstract embeddings. Each entry giv
 
 ## Graph results
 
-![Mean accuracy and macro-F1 for MPNet and the graph models. MPNet leads on accuracy at 68.80 percent. The graph baselines lead on macro-F1 at 0.412 for GCN and 0.417 for GraphSAGE.](accuracy-and-macro-f1.png)
+![Farther right is better in both panels. MPNet leads on accuracy at 68.80 percent. The graph baselines lead on macro-F1 at 0.412 for GCN and 0.417 for GraphSAGE.](accuracy-and-macro-f1.png)
 
 MPNet classified the most papers correctly. Both graph-only models scored higher than MPNet when each subject received equal weight. [Download the vector figure](accuracy-and-macro-f1.pdf)
 

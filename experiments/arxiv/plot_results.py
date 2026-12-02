@@ -38,13 +38,16 @@ def base_axes(ax, positions, labels):
 
 
 def paired_figure(rows):
-    fig, ax = plt.subplots(figsize=(8.4, 4.4))
+    fig, ax = plt.subplots(figsize=(8.4, 4.8))
     fig.subplots_adjust(left=.19, right=.85, bottom=.21, top=.75)
     fig.text(.045, .92, "The full purifier trails both graph baselines", fontsize=18, weight="bold")
-    fig.text(.045, .84, "Each dot shows ogbn-arxiv test accuracy for the full purifier minus the comparator on the same seed.", color=MUTED)
+    fig.text(.045, .85, "Each dot compares the full purifier with the model named below on the same ogbn-arxiv seed.", color=MUTED)
     base_axes(ax, [3, 2, .55, -.45], ["GCN", "GraphSAGE"] * 2)
     ax.set_ylim(-.94, 3.94)
     ax.axvline(0, color=INK, linewidth=1.25)
+    ax.text(0, 1.05, "← Comparison model wins", transform=ax.transAxes, weight="bold")
+    ax.text(0, 1.05, "0 = tie", transform=ax.get_xaxis_transform(), ha="center", color=MUTED)
+    ax.text(1, 1.05, "Full purifier wins →", transform=ax.transAxes, ha="right", weight="bold")
     ax.xaxis.set_major_locator(MaxNLocator(nbins=8, steps=[1, 2, 5, 10]))
     ax.set_xlabel("Difference in test accuracy (percentage points)", labelpad=9)
     ax.text(1.03, 3.78, "Mean", transform=ax.get_yaxis_transform(), weight="bold")
@@ -68,7 +71,7 @@ def paired_figure(rows):
 
 def metric_figure(rows, teacher_name, teacher):
     fig, axes = plt.subplots(1, 2, figsize=(8.4, 4.3), sharey=True)
-    fig.subplots_adjust(left=.285, right=.96, top=.72, bottom=.18, wspace=.27)
+    fig.subplots_adjust(left=.285, right=.96, top=.72, bottom=.23, wspace=.27)
     fig.text(.045, .92, "The leading model depends on the metric", fontsize=18, weight="bold")
     fig.text(.045, .84, "On ogbn-arxiv, accuracy counts papers equally. Macro-F1 gives each of the 40 subjects equal weight.",
              color=MUTED)
@@ -84,6 +87,7 @@ def metric_figure(rows, teacher_name, teacher):
         base_axes(ax, positions, names)
         ax.set_ylim(-.55, 4.55)
         ax.set_title(label, loc="left", fontsize=12, weight="bold")
+        ax.set_xlabel("Higher is better →", fontsize=10, weight="bold", labelpad=7)
         for i, (value, y) in enumerate(zip(values, positions)):
             color = COLORS["text" if i == 0 else methods[i-1][0]]
             marker = "D" if i == 0 else ("o" if methods[i-1][1] == "probe" else "s")
