@@ -1,0 +1,26 @@
+{
+  "dataset": "wikics",
+  "teacher": "minilm",
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "pooling": "mean",
+  "dim": 384,
+  "max_tokens": 256,
+  "normalization": "L2",
+  "shape": [
+    11701,
+    384
+  ],
+  "embeddings_sha256": "3ea63ea4ba9e3fe03d1d662bd217882b50dc57e06afd43ba538c243179f57470",
+  "texts_sha256": "2a6a7a4adbd7bb5b740c5cb4b98e6b1c1f20343bd29203ee7a6fc719d30b7827",
+  "input_recipe": "strip(title + newline + first 300 article tokens); tokenizer truncates at 256 tokens",
+  "encode_seconds": 42.93853182599997,
+  "texts_per_second": 272.5058240793146,
+  "device": "cuda",
+  "threads": 1,
+  "batch_size": 128,
+  "machine": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "processor": "x86_64",
+  "torch": "2.14.1+cu130",
+  "created_utc": "2026-12-02T03:19:32.730538+00:00"
+}

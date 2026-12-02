@@ -1,4 +1,5 @@
 {
+  "study": "teacher-screen-2026-12-01",
   "head": {
     "lrs": [
       0.0005,
@@ -81,6 +82,204 @@
         "jobs": 5,
         "texts_per_second": 6.136032139567344
       }
+    },
+    "wikics": {
+      "bge-base": {
+        "selected_rate": 0.01,
+        "mean_validation_losses": [
+          0.8993931621313095,
+          0.8986965435743332,
+          0.8986959558725357
+        ],
+        "accuracy": {
+          "mean": 74.25876517872413,
+          "sd": 0.00038242996023136306,
+          "seeds": 5
+        },
+        "macro_f1": {
+          "mean": 0.6793846517222295,
+          "sd": 1.8156629726030696e-06,
+          "seeds": 5
+        },
+        "heads_at_limit": 0,
+        "jobs": 100,
+        "texts_per_second": 61.5452059242521
+      },
+      "minilm": {
+        "selected_rate": 0.002,
+        "mean_validation_losses": [
+          0.8730054384469986,
+          0.8716256052255631,
+          0.8716269600391388
+        ],
+        "accuracy": {
+          "mean": 72.96938600991962,
+          "sd": 0.000764859920468287,
+          "seeds": 5
+        },
+        "macro_f1": {
+          "mean": 0.693698810345716,
+          "sd": 8.803818515004287e-06,
+          "seeds": 5
+        },
+        "heads_at_limit": 63,
+        "jobs": 100,
+        "texts_per_second": 272.5058240793146
+      },
+      "mpnet": {
+        "selected_rate": 0.002,
+        "mean_validation_losses": [
+          0.7793845653533935,
+          0.7788740509748459,
+          0.7788747853040695
+        ],
+        "accuracy": {
+          "mean": 76.33675389088421,
+          "sd": 0.002522298820549093,
+          "seeds": 5
+        },
+        "macro_f1": {
+          "mean": 0.7355459094412836,
+          "sd": 3.76885132776802e-05,
+          "seeds": 5
+        },
+        "heads_at_limit": 52,
+        "jobs": 100,
+        "texts_per_second": 58.98510318042428
+      }
+    },
+    "arxiv": {
+      "bge-base": {
+        "selected_rate": 0.01,
+        "mean_validation_losses": [
+          1.4235014200210572,
+          1.4229811191558839,
+          1.4229739904403687
+        ],
+        "accuracy": {
+          "mean": 65.1301359998354,
+          "sd": 0.000920135784829481,
+          "seeds": 5
+        },
+        "macro_f1": {
+          "mean": 0.27923708539425973,
+          "sd": 8.309850490366279e-06,
+          "seeds": 5
+        },
+        "heads_at_limit": 0,
+        "jobs": 5,
+        "texts_per_second": 57.499905578496865
+      },
+      "minilm": {
+        "selected_rate": 0.01,
+        "mean_validation_losses": [
+          1.2154484987258911,
+          1.2141648769378661,
+          1.2141554355621338
+        ],
+        "accuracy": {
+          "mean": 67.32053576939695,
+          "sd": 0.0017214164280643387,
+          "seeds": 5
+        },
+        "macro_f1": {
+          "mean": 0.33090148469390107,
+          "sd": 2.9494018206728507e-06,
+          "seeds": 5
+        },
+        "heads_at_limit": 0,
+        "jobs": 5,
+        "texts_per_second": 250.09388286745371
+      },
+      "mpnet": {
+        "selected_rate": 0.01,
+        "mean_validation_losses": [
+          1.1561602830886841,
+          1.155939531326294,
+          1.155921745300293
+        ],
+        "accuracy": {
+          "mean": 68.80357179597966,
+          "sd": 0.003120332260991654,
+          "seeds": 5
+        },
+        "macro_f1": {
+          "mean": 0.35515610046887497,
+          "sd": 3.399834022723814e-05,
+          "seeds": 5
+        },
+        "heads_at_limit": 0,
+        "jobs": 5,
+        "texts_per_second": 54.64802143550944
+      }
+    }
+  },
+  "node_features_only": {
+    "cora": {
+      "selected_rate": 0.01,
+      "mean_validation_losses": [
+        1.7265795707702636,
+        1.6879350900650025,
+        1.687820267677307
+      ],
+      "accuracy": {
+        "mean": 60.36,
+        "sd": 0.05477225575051739,
+        "seeds": 5
+      },
+      "macro_f1": {
+        "mean": 0.5827488705911247,
+        "sd": 0.000497211018254772,
+        "seeds": 5
+      },
+      "heads_at_limit": 0,
+      "jobs": 5,
+      "feature_dim": 1433,
+      "seconds": 74.80426454544067
+    },
+    "wikics": {
+      "selected_rate": 0.01,
+      "mean_validation_losses": [
+        0.8387037247419358,
+        0.8385002410411835,
+        0.8381260573863983
+      ],
+      "accuracy": {
+        "mean": 72.58730973148623,
+        "sd": 0.007346239642524911,
+        "seeds": 5
+      },
+      "macro_f1": {
+        "mean": 0.6856298701761944,
+        "sd": 0.00012565420157421416,
+        "seeds": 5
+      },
+      "heads_at_limit": 0,
+      "jobs": 100,
+      "feature_dim": 300,
+      "seconds": 1479.3289330005646
+    },
+    "arxiv": {
+      "selected_rate": 0.01,
+      "mean_validation_losses": [
+        1.7708865880966187,
+        1.7661144733428955,
+        1.766064190864563
+      ],
+      "accuracy": {
+        "mean": 50.42651688167397,
+        "sd": 0.0033807947503574527,
+        "seeds": 5
+      },
+      "macro_f1": {
+        "mean": 0.20737987619229017,
+        "sd": 9.541252784441722e-05,
+        "seeds": 5
+      },
+      "heads_at_limit": 0,
+      "jobs": 5,
+      "feature_dim": 128,
+      "seconds": 2739.872107744217
     }
   },
   "graph_probe_reference": {
@@ -88,5 +287,38 @@
     "cora/sage": 78.4,
     "wikics/gcn": 78.80365999657946,
     "wikics/sage": 78.77167778347871
+  },
+  "runs": {
+    "cora": {
+      "device": "cpu",
+      "machine": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39",
+      "torch": "2.15.0+cpu"
+    },
+    "wikics": {
+      "device": "cuda",
+      "machine": "Linux-6.6.159+-x86_64-with-glibc2.39",
+      "torch": "2.14.1+cu130"
+    },
+    "arxiv": {
+      "device": "cuda",
+      "machine": "Linux-6.6.159+-x86_64-with-glibc2.39",
+      "torch": "2.14.1+cu130"
+    }
+  },
+  "arxiv_teacher_choice": {
+    "rule": "lowest teacher-only validation loss (test never consulted)",
+    "validation_loss": {
+      "bge-base": 1.4229739904403687,
+      "minilm": 1.2141554355621338,
+      "mpnet": 1.155921745300293
+    },
+    "chosen": "mpnet"
+  },
+  "checks": {
+    "vector_hashes": "all nine teacher vectors match their manifest SHA-256, are unit-norm and finite",
+    "minilm_reproduces_earlier_controls": {
+      "cora": 74.78,
+      "wikics": 72.96938600991962
+    }
   }
 }

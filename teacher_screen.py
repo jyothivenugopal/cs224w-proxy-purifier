@@ -11,6 +11,9 @@ Phases:
 ``encode``  Encode a dataset's verified node texts with one teacher (pinned
             revision, 256-token limit, L2 normalization, the model's own
             pooling) and save the vectors with a manifest and timing.
+``features`` The same head on each dataset's original node features (no text,
+            no graph): the baseline the text has to beat. Writes
+            ``node_features.json``.
 ``score``   Fit the November 27 teacher-only head on each saved teacher:
             linear classifier, rates 0.0005 / 0.002 / 0.01, up to 6,000
             epochs with patience 150 on the stopping mask, one rate per
@@ -259,9 +262,28 @@ def score_phase(args):
     print((args.output / "RESULTS.md").read_text())
 
 
+def features_phase(args):
+    from study_data import load_study_dataset
+    path = args.output / "node_features.json"
+    results = json.loads(path.read_text()) if path.exists() else {}
+    for name in args.datasets or ("cora", "wikics", "arxiv"):
+        if name in results:
+            print(f"skip {name}: already scored")
+            continue
+        dataset = load_study_dataset(name, args.data_dir, text_root=args.text_root)
+        started = time.perf_counter()
+        row = score_dataset(dataset, dataset.data.x.float(), splits=list(range(dataset.split_count)),
+                            device=args.device)
+        row.update(feature_dim=int(dataset.data.x.shape[1]), seconds=time.perf_counter() - started)
+        results[name] = row
+        args.output.mkdir(parents=True, exist_ok=True)
+        write_json(path, results)
+        print(f"{name}: node features only {row['accuracy']['mean']:.2f}", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--phase", choices=("encode", "score"), required=True)
+    parser.add_argument("--phase", choices=("encode", "score", "features"), required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--data-dir", type=Path, required=True)
     parser.add_argument("--text-root", type=Path, default=Path("data"))
@@ -276,6 +298,8 @@ def main():
     if args.phase == "encode":
         require(args.dataset and args.teacher, "encode needs --dataset and --teacher")
         encode_phase(args)
+    elif args.phase == "features":
+        features_phase(args)
     else:
         score_phase(args)
 

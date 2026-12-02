@@ -35,7 +35,7 @@ RelBench was not rerun.
 - [Training protocol](experiments/PROTOCOL.md) and [follow-up execution guide](experiments/FOLLOWUP_REPRODUCTION.md)
 - [Saved objective diagnostics](experiments/ALIGNMENT_OBJECTIVE_DIAGNOSTICS.md) and [audit records](experiments/AUDITS.md)
 - [Alignment-schedule study](experiments/ALIGNMENT_STUDY.md): Stage 1 refit up to 4,000 steps plus a shuffled no-KL arm; Cora and all 200 WikiCS jobs complete
-- [Teacher screen](experiments/results/teacher-screen-2026-12-01/RESULTS.md): teacher-only accuracy for MiniLM, mpnet and bge-base; Cora done, WikiCS and arXiv via the [Colab GPU notebook](experiments/colab/gpu_runs.ipynb)
+- [Teacher screen](experiments/results/teacher-screen-2026-12-01/RESULTS.md): teacher-only accuracy for MiniLM, mpnet and bge-base on Cora, WikiCS and ogbn-arxiv, plus a node-features-only baseline; mpnet is strongest everywhere, and only on arXiv does text clearly beat the node features (GPU runs via the [Colab notebook](experiments/colab/gpu_runs.ipynb))
 
 ### Verify the results
 

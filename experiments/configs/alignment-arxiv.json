@@ -87,5 +87,5 @@
   },
   "selection": "group_mean_validation_loss",
   "device": "cuda",
-  "teacher": "minilm"
+  "teacher": "mpnet"
 }
