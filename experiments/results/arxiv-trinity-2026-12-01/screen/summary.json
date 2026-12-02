@@ -1,0 +1,92 @@
+{
+  "head": {
+    "lrs": [
+      0.0005,
+      0.002,
+      0.01
+    ],
+    "epochs": 6000,
+    "patience": 150,
+    "weight_decay": 0.0005
+  },
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105
+  ],
+  "results": {
+    "arxiv": {
+      "bge-base": {
+        "selected_rate": 0.01,
+        "mean_validation_losses": [
+          1.4235013723373413,
+          1.4229811191558839,
+          1.4229739665985108
+        ],
+        "accuracy": {
+          "mean": 65.1301359998354,
+          "sd": 0.000920135784829481,
+          "seeds": 5
+        },
+        "macro_f1": {
+          "mean": 0.27923642885318933,
+          "sd": 7.483987199189735e-06,
+          "seeds": 5
+        },
+        "heads_at_limit": 0,
+        "jobs": 5,
+        "texts_per_second": 145.63213700692242
+      },
+      "minilm": {
+        "selected_rate": 0.01,
+        "mean_validation_losses": [
+          1.2154484748840333,
+          1.2141649007797242,
+          1.214155411720276
+        ],
+        "accuracy": {
+          "mean": 67.32053576939695,
+          "sd": 0.0017214164280643387,
+          "seeds": 5
+        },
+        "macro_f1": {
+          "mean": 0.33090148469390107,
+          "sd": 2.9494018206728507e-06,
+          "seeds": 5
+        },
+        "heads_at_limit": 0,
+        "jobs": 5,
+        "texts_per_second": 660.1477938856794
+      },
+      "mpnet": {
+        "selected_rate": 0.01,
+        "mean_validation_losses": [
+          1.156160306930542,
+          1.155939531326294,
+          1.1559218168258667
+        ],
+        "accuracy": {
+          "mean": 68.80357179597966,
+          "sd": 0.0023458951609952824,
+          "seeds": 5
+        },
+        "macro_f1": {
+          "mean": 0.3551527375542554,
+          "sd": 2.6478772387843706e-05,
+          "seeds": 5
+        },
+        "heads_at_limit": 0,
+        "jobs": 5,
+        "texts_per_second": 148.32121262180868
+      }
+    }
+  },
+  "graph_probe_reference": {
+    "cora/gcn": 79.62,
+    "cora/sage": 78.4,
+    "wikics/gcn": 78.80365999657946,
+    "wikics/sage": 78.77167778347871
+  }
+}

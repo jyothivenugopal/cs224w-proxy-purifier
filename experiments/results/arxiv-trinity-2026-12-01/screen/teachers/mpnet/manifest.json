@@ -1,0 +1,26 @@
+{
+  "dataset": "arxiv",
+  "teacher": "mpnet",
+  "model": "sentence-transformers/all-mpnet-base-v2",
+  "revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130",
+  "pooling": "mean",
+  "dim": 768,
+  "max_tokens": 256,
+  "normalization": "L2",
+  "shape": [
+    169343,
+    768
+  ],
+  "embeddings_sha256": "784ebc971ba0c32d40ebc8b76ddf7a85f5f0560f685480cd01112a3d9602905f",
+  "texts_sha256": "3b7fe17e7727c1b7214f54b218a9cb4c8058dadc389c214ec645d569b357ab48",
+  "input_recipe": "strip(title + newline + abstract); tokenizer truncates at 256 tokens",
+  "encode_seconds": 1141.7314961669908,
+  "texts_per_second": 148.32121262180868,
+  "device": "mps",
+  "threads": 1,
+  "batch_size": 128,
+  "machine": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "processor": "arm",
+  "torch": "2.15.0",
+  "created_utc": "2026-12-02T08:10:05.695740+00:00"
+}

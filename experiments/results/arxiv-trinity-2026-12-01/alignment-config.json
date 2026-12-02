@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "study": "alignment-arxiv",
+  "purpose": "ogbn-arxiv version of the alignment-schedule study: the dataset where shallow features are weakest relative to text. Same protocol as alignment-2026-11-30; GPU; teacher chosen by the teacher screen.",
+  "cpu_threads": 1,
+  "datasets": {
+    "arxiv": {
+      "splits": [
+        0
+      ],
+      "seeds": [
+        101,
+        102,
+        103,
+        104,
+        105
+      ]
+    }
+  },
+  "architectures": [
+    "gcn",
+    "sage"
+  ],
+  "backbone": {
+    "hidden_dim": 64,
+    "embedding_dim": 64,
+    "dropout": 0.5,
+    "learning_rate": 0.01,
+    "weight_decay": 0.0005,
+    "max_epochs": 500,
+    "patience": 100
+  },
+  "alignment": {
+    "weight_decay": 0.0005,
+    "lambda_kl": 0.001,
+    "hidden_dim": 512,
+    "dropout": 0.1
+  },
+  "schedule": {
+    "pilot_seed": 100,
+    "pilot_splits": {
+      "arxiv": [
+        0
+      ]
+    },
+    "learning_rates": [
+      0.0001,
+      0.001,
+      0.01
+    ],
+    "epoch_checkpoints": [
+      200,
+      500,
+      1000,
+      2000,
+      4000
+    ],
+    "pool": "val",
+    "criterion": "variant's own Stage 1 objective on validation nodes (MSE for proxy and no-KL, MSE + lambda_kl * KL for full), evaluation mode, validation moments",
+    "selection": "minimum mean criterion over pilot jobs per dataset/architecture/variant; ties prefer fewer epochs, then the lower rate",
+    "shuffled_arms": "reuse the schedule selected for the matching true-row variant"
+  },
+  "arms": [
+    "probe",
+    "proxy",
+    "purifier",
+    "full",
+    "shuffled_purifier",
+    "shuffled_full"
+  ],
+  "shuffle": {
+    "shuffle_seed_offset": 3000,
+    "shuffle_split_multiplier": 10000,
+    "shuffle_dataset_offsets": {
+      "arxiv": 2000000
+    }
+  },
+  "head": {
+    "lrs": [
+      0.0005,
+      0.002,
+      0.01
+    ],
+    "epochs": 6000,
+    "patience": 150,
+    "weight_decay": 0.0005
+  },
+  "selection": "group_mean_validation_loss",
+  "device": "mps",
+  "teacher": "mpnet"
+}
