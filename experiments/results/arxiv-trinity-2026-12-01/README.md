@@ -4,6 +4,10 @@ Against the graph probe, the full model changed mean test accuracy by -1.680 per
 
 MPNet had the lowest mean validation loss (1.1559). Both graph backbones used this teacher.
 
+![Paired accuracy differences for five seeds per backbone. The full purifier trails the graph baseline in all ten comparisons and beats the purifier without KL in all ten.](paired-accuracy.png)
+
+The KL term improved the purifier’s mean accuracy by about one percentage point on each backbone. The graph-only baseline still led on every seed. [Download the vector figure](paired-accuracy.pdf)
+
 ## Teacher screen
 
 Each linear classifier used frozen title and abstract embeddings. Each entry gives the mean and sample standard deviation across five seeds.
@@ -15,6 +19,10 @@ Each linear classifier used frozen title and abstract embeddings. Each entry giv
 | BGE-base | 1.4230 | 65.13 ± 0.00 | 0.2792 ± 0.0000 |
 
 ## Graph results
+
+![Mean accuracy and macro-F1 for MPNet and the graph models. MPNet leads on accuracy at 68.80 percent. The graph baselines lead on macro-F1 at 0.412 for GCN and 0.417 for GraphSAGE.](accuracy-and-macro-f1.png)
+
+MPNet classified the most papers correctly. Both graph-only models scored higher than MPNet when each subject received equal weight. [Download the vector figure](accuracy-and-macro-f1.pdf)
 
 Each entry gives the mean and sample standard deviation across the same five seeds.
 
@@ -56,6 +64,8 @@ The teacher screen saved aggregate test scores. It did not save per-seed teacher
 ## Evidence and reproduction
 
 The per-seed table includes the selected rates, correct predictions, and both test metrics. [Per-seed results](per_seed.csv) · [Verification receipt](verification.json)
+
+To redraw the figures from the saved scores, run `python experiments/arxiv/plot_results.py` from the repository root. Add `--format pdf` for the vector versions.
 
 The archive contains both pilot records, both selection files, and each job's training record and predictions. [Download the evidence](alignment-evidence.tar.gz)
 
