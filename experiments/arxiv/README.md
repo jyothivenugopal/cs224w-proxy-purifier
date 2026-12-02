@@ -9,7 +9,7 @@ Everything below was tested end to end on CPU with a tiny configuration. The rea
 
 ## Colab runbook (T4 GPU)
 
-**Easiest path:** open [`experiments/colab/gpu_runs.ipynb`](../colab/gpu_runs.ipynb) in Colab and choose **Run all**. It runs the cells below (and an optional RelBench sweep) with resume support and picks the arXiv teacher automatically from validation loss. The cells below are the same steps, for running by hand.
+**Teacher vectors:** the teacher screen already encoded arXiv with all three teachers (`experiments/colab/gpu_runs.ipynb`, steps 1–6; vectors on Drive under `screen/teachers/`). The config uses mpnet, the teacher with the lowest validation loss. Pass that folder as `--teacher-dir`, or re-encode with step 2 below. The arXiv study itself is run by hand with steps 3–6.
 
 Choose **Runtime → Change runtime type → T4 GPU**. Keep the outputs on Google Drive: Colab sessions disconnect, and every phase skips finished work when rerun.
 
@@ -36,9 +36,9 @@ for dataset in ['wikics', 'arxiv']:
 `score` writes `screen/RESULTS.md`: teacher-only accuracy per teacher, next to the frozen graph probe where one exists.
 
 ```python
-# 3. Pick the arXiv teacher: set "teacher" in experiments/configs/alignment-arxiv.json
-#    (default "minilm"). Do this before step 4; the schedule is locked to the config's hash.
-#    The study reads vectors from the screen's folder, so encode that teacher in step 2 first.
+# 3. The teacher is already set to "mpnet" in experiments/configs/alignment-arxiv.json
+#    (lowest teacher-only validation loss). Change it only before step 4; the schedule is
+#    locked to the config's hash. The study reads vectors from the screen's folder.
 ARX = f'{OUT}/alignment-arxiv'
 CFG = 'experiments/configs/alignment-arxiv.json'
 COMMON = f'--config {CFG} --output {ARX} --data-dir {DATA} --teacher-dir {OUT}/screen/teachers --datasets arxiv'
