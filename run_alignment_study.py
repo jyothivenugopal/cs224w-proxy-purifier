@@ -45,7 +45,8 @@ from torch import nn
 from benchmark_models import make_backbone
 from gnn import freeze
 from knowledge_compression_loss import KnowledgeCompressionLoss
-from train_cora import setup, train
+from study_runtime import setup
+from train_cora import train
 from train_distillation import assert_frozen, fit_alignment, fit_head, make_representation, state_copy
 from train_followup_controls import shuffled_targets
 

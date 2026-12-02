@@ -7,6 +7,16 @@ ogbn-arxiv is the dataset where a text teacher has the most room to help: its no
 
 Everything below was tested end to end on CPU with a tiny configuration. The real runs need a GPU: arXiv's 90,941 training nodes make Stage 1 roughly 150× costlier per step than WikiCS.
 
+## Run the notebook on an Apple GPU
+
+From the repository root, use a fresh output directory for each run. The adapter reads the experiment cells from Daniel’s Colab notebook.
+
+```sh
+python experiments/arxiv/run_trinity.py --device mps --data-dir ../arxiv-data --output ../arxiv-results
+```
+
+The run screens three text models, selects one by validation loss, and compares six arms across five seeds for GCN and GraphSAGE. The output includes the selected settings, per-seed training records, predictions, and the final report in `alignment-arxiv/RESULTS.md`.
+
 ## Colab runbook (T4 GPU)
 
 **Easiest path:** open [`experiments/colab/gpu_runs.ipynb`](../colab/gpu_runs.ipynb) in Colab and choose **Run all**. It runs the cells below (and an optional RelBench sweep) with resume support and picks the arXiv teacher automatically from validation loss. The cells below are the same steps, for running by hand.

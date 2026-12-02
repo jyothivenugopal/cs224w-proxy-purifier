@@ -139,7 +139,7 @@ def encode_phase(args):
 
 def fit_teacher_head(features, data, seed, *, device="cpu"):
     """Every head rate for one job; returns candidates with validation loss and test argmax."""
-    from train_cora import setup
+    from study_runtime import setup
     from train_distillation import fit_head
     candidates = []
     for index, rate in enumerate(HEAD["lrs"]):
