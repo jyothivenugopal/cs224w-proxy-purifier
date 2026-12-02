@@ -36,8 +36,9 @@ def test_config_teacher_and_schedule_lock(tmp_path):
     path.parent.mkdir(parents=True)
     path.write_text(json.dumps(config))
     assert helpers.set_config_teacher(path, config["teacher"]) is False
-    assert helpers.set_config_teacher(path, "mpnet") is True
-    assert json.loads(path.read_text())["teacher"] == "mpnet"
+    other = "minilm" if config["teacher"] != "minilm" else "mpnet"
+    assert helpers.set_config_teacher(path, other) is True
+    assert json.loads(path.read_text())["teacher"] == other
 
     from run_alignment_study import digest
     out = tmp_path / "study"
