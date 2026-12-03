@@ -9,10 +9,10 @@ import numpy as np
 import torch
 from torch_geometric.data import Data
 
-from benchmark_data import MASK_KEYS, hash_json, hash_tensor, validate_masks
-from benchmark_models import make_backbone
+from experiments.cora_wikics.benchmark_data import MASK_KEYS, hash_json, hash_tensor, validate_masks
+from experiments.cora_wikics.benchmark_models import make_backbone
 from gnn import freeze
-from run_benchmark import (digest_json, expected_jobs, job_key, runtime_manifest,
+from experiments.cora_wikics.run_benchmark import (digest_json, expected_jobs, job_key, runtime_manifest,
                            sha256_file, state_hash, verify_job)
 from train_cora import setup
 from train_distillation import make_representation
@@ -96,7 +96,7 @@ class FollowupSource:
         source = self.manifest["source"]
         require(source["source_sha256"] == pinned["source_sha256"]
                 == canonical_hash(source["file_sha256"]), "Frozen training source mismatch")
-        code_root = Path(__file__).resolve().parent
+        code_root = Path(__file__).resolve().parents[2]
         for name, digest in source["file_sha256"].items():
             require(sha256_file(code_root / name) == digest, f"Training source changed: {name}")
         config_hash = canonical_hash(self.config)

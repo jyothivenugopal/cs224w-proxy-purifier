@@ -8,8 +8,8 @@ import torch
 import torch.nn.functional as F
 from torch_geometric.data import Data
 
-from benchmark_models import load_checkpoint, parameter_counts
-from run_benchmark import (VARIANTS, collect_jobs, digest_json, evaluate_matrix,
+from experiments.cora_wikics.benchmark_models import load_checkpoint, parameter_counts
+from experiments.cora_wikics.run_benchmark import (VARIANTS, collect_jobs, digest_json, evaluate_matrix,
                            initialize_run, job_key, select_configuration,
                            sha256_file, train_job, train_matrix, validate_config,
                            verify_job, write_json)
@@ -169,7 +169,7 @@ def test_resume_requires_identical_inputs_and_verified_artifacts(tmp_path, confi
     changed["head"]["epochs"] += 1
     with pytest.raises(ValueError, match="mismatch"):
         initialize_run(output, changed, resume=True)
-    monkeypatch.setattr("run_benchmark.train_job", lambda *a, **k: pytest.fail("Completed job was trained twice"))
+    monkeypatch.setattr("experiments.cora_wikics.run_benchmark.train_job", lambda *a, **k: pytest.fail("Completed job was trained twice"))
     train_matrix(output, manifest, inputs, resume=True)
     job = manifest["planned_jobs"][0]
     path = output / "jobs" / job_key(job)

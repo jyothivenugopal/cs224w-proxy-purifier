@@ -10,11 +10,11 @@ import torch
 from torch import nn
 import torch.nn.functional as F
 
-from followup_common import (FollowupSource, atomic_json, atomic_json_gz, canonical_hash, json_gz,
+from experiments.cora_wikics.followup_common import (FollowupSource, atomic_json, atomic_json_gz, canonical_hash, json_gz,
                              prepare_output, read_json, require, sha256_file)
 from gnn import freeze
 from knowledge_compression_loss import KnowledgeCompressionLoss
-from run_benchmark import job_key, state_hash
+from experiments.cora_wikics.run_benchmark import job_key, state_hash
 from train_cora import setup
 
 

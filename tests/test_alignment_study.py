@@ -9,7 +9,7 @@ import pytest
 import torch
 from torch_geometric.data import Data
 
-import run_alignment_study as study
+from experiments.cora_wikics import run_alignment_study as study
 
 CONFIG = json.loads(Path("experiments/configs/alignment-2026-11-30.json").read_text())
 

@@ -1,7 +1,7 @@
 """Publish compact benchmark evidence and audit saved claims without loading models.
 
-python export_benchmark.py RUN_DIR experiments/results/RUN_ID
-python export_benchmark.py --verify experiments/results/RUN_ID
+python -m experiments.cora_wikics.export_benchmark RUN_DIR experiments/results/RUN_ID
+python -m experiments.cora_wikics.export_benchmark --verify experiments/results/RUN_ID
 """
 import argparse
 import gzip
@@ -401,7 +401,7 @@ def _build_export(source, destination, source_dir):
         "This folder contains compact integer predictions for every model and node. "
         "Labels, all four split masks, and row indices appear once per dataset and split. "
         "The compact audit recomputes test and validation scores with NumPy.\n\n"
-        "Run `python export_benchmark.py --verify experiments/results/<run-id>` from the repository root. "
+        "Run `python -m experiments.cora_wikics.export_benchmark --verify experiments/results/<run-id>` from the repository root. "
         "This checks every exported file and recomputes each score. "
         "It also checks validation choices, selected-model metadata, summaries, and the report.\n\n"
         "Use `export_benchmark.py`, `benchmark_evidence_audit.py`, and `summarize_benchmark.py` "
@@ -448,7 +448,7 @@ def export_run(source, destination, *, source_dir=None):
     destination.parent.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix=".benchmark-export-", dir=destination.parent))
     try:
-        code_root = Path(__file__).resolve().parent if source_dir is None else Path(source_dir).resolve()
+        code_root = Path(__file__).resolve().parents[2] if source_dir is None else Path(source_dir).resolve()
         audit = _build_export(source, staging, code_root)
         staging.rename(destination)
         return audit
@@ -462,7 +462,7 @@ def main():
     parser.add_argument("run_dir", type=Path, nargs="?")
     parser.add_argument("output_dir", type=Path, nargs="?")
     parser.add_argument("--verify", type=Path)
-    parser.add_argument("--source-dir", type=Path, default=Path(__file__).resolve().parent)
+    parser.add_argument("--source-dir", type=Path, default=Path(__file__).resolve().parents[2])
     args = parser.parse_args()
     if args.verify:
         if args.run_dir or args.output_dir:

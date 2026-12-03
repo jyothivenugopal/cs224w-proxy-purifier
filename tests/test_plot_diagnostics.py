@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import pytest
 
-import plot_diagnostics as pd_mod
+from experiments.cora_wikics import plot_diagnostics as pd_mod
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 

@@ -42,12 +42,12 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
-from benchmark_models import make_backbone
+from experiments.cora_wikics.benchmark_models import make_backbone
 from gnn import freeze
 from knowledge_compression_loss import KnowledgeCompressionLoss
 from train_cora import setup, train
 from train_distillation import assert_frozen, fit_alignment, fit_head, make_representation, state_copy
-from train_followup_controls import shuffled_targets
+from experiments.cora_wikics.train_followup_controls import shuffled_targets
 
 ARMS = ("probe", "proxy", "purifier", "full", "shuffled_purifier", "shuffled_full")
 ALIGNED = ("proxy", "purifier", "full")
@@ -433,7 +433,7 @@ def render(summary, schedule_selection):
 # ----------------------------------------------------------------------------- CLI
 
 def load_inputs(config, data_dir, text_root, teacher_dir, datasets):
-    from benchmark_data import load_dataset, load_prepared_teacher
+    from experiments.cora_wikics.benchmark_data import load_dataset, load_prepared_teacher
     inputs = {}
     for name in config["datasets"]:
         if datasets and name not in datasets:
@@ -518,7 +518,7 @@ def main():
     records = [r for r in records if r["job"]["dataset"] in frozen["datasets"]]
     require(digest(records) == frozen["records_sha256"], "Training records changed after selection")
     require(args.data_dir, "--data-dir is required to read test labels")
-    from benchmark_data import load_dataset
+    from experiments.cora_wikics.benchmark_data import load_dataset
     datasets = {name: load_dataset(name, args.data_dir, text_root=args.text_root) for name in frozen["datasets"]}
     cache = {}
 

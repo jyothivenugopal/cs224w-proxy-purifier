@@ -6,9 +6,9 @@ import math
 import numpy as np
 import pytest
 
-from diagnostics_saved import (class_metrics, compute_diagnostics, curve_description,
+from experiments.cora_wikics.diagnostics_saved import (class_metrics, compute_diagnostics, curve_description,
                                describe, discordance, hierarchy, report_markdown, run as diagnose)
-from export_benchmark import export_run
+from experiments.cora_wikics.export_benchmark import export_run
 from tests.test_benchmark_evidence_audit import make_analysis_fixture
 from tests.test_benchmark_export import run  # Reuse the complete export fixture.
 

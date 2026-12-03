@@ -6,12 +6,12 @@ import pytest
 import torch
 from torch_geometric.data import Data
 
-from benchmark_data import MASK_KEYS, hash_json, hash_tensor
-from evaluate_followup import (alignment_statistics, evaluate_job, prediction_metrics,
+from experiments.cora_wikics.benchmark_data import MASK_KEYS, hash_json, hash_tensor
+from experiments.cora_wikics.evaluate_followup import (alignment_statistics, evaluate_job, prediction_metrics,
                                 run, train_mean_baseline, verify_output_job)
-from followup_common import (FollowupSource, atomic_json, prepare_output,
+from experiments.cora_wikics.followup_common import (FollowupSource, atomic_json, prepare_output,
                              sha256_file, slice_graph)
-from run_benchmark import (evaluate_job as original_evaluate_job, initialize_run,
+from experiments.cora_wikics.run_benchmark import (evaluate_job as original_evaluate_job, initialize_run,
                            job_key, select_configuration, train_job)
 
 

@@ -43,8 +43,8 @@ Both compact verifiers work without the raw runs. They check saved predictions a
 
 ```sh
 python -m pytest tests -q
-python -I export_benchmark.py --verify experiments/results/fresh-2026-11-27
-python -I summarize_followup.py --verify experiments/results/followup-2026-11-28 \
+python -I experiments/cora_wikics/export_benchmark.py --verify experiments/results/fresh-2026-11-27
+python -I experiments/cora_wikics/summarize_followup.py --verify experiments/results/followup-2026-11-28 \
   --frozen-selection experiments/frozen/followup-2026-11-28-selection.json
 ```
 
@@ -61,19 +61,19 @@ Full checkpoints and tensors remain local; the [retention record](experiments/re
 | `train_distillation.py` | Train alignment and classifier stages; load teacher-free inference |
 | `proxy_purifier/` | Proxy and residual purifier |
 | `knowledge_compression_loss/` | Instance alignment and diagonal-Gaussian KL loss |
-| `benchmark_data.py` | Row-verified Cora/WikiCS inputs and fingerprinted MiniLM teacher targets |
-| `benchmark_models.py` | Architecture-aware, teacher-free checkpoints for the paired benchmark |
-| `run_benchmark.py` | Train, freeze validation choices, then evaluate the paired Cora/WikiCS benchmark |
-| `summarize_benchmark.py` | Descriptive paired summaries of a complete benchmark run |
-| `export_benchmark.py` | Publish compact benchmark evidence and verify it without loading models |
-| `benchmark_evidence_audit.py` | Cross-check published benchmark records |
-| `train_followup_controls.py` | Shuffled-teacher, proxy+KL and teacher-only controls; head-budget refits |
-| `evaluate_followup.py` | Score every frozen head rate and measure alignment fit |
-| `summarize_followup.py` | Publish and independently verify the follow-up without importing Torch |
-| `followup_common.py` | Read-only, verified access to benchmark and follow-up outputs |
-| `diagnostics_saved.py` | Descriptive diagnostics from saved predictions and logs |
-| `plot_diagnostics.py`, `plot_followup.py` | Figures from the saved diagnostics and follow-up summary |
-| `run_alignment_study.py` | Validation-selected Stage 1 schedule, shuffled no-KL arm, paired re-evaluation |
+| `experiments/cora_wikics/benchmark_data.py` | Row-verified Cora/WikiCS inputs and fingerprinted MiniLM teacher targets |
+| `experiments/cora_wikics/benchmark_models.py` | Architecture-aware, teacher-free checkpoints for the paired benchmark |
+| `experiments/cora_wikics/run_benchmark.py` | Train, freeze validation choices, then evaluate the paired Cora/WikiCS benchmark |
+| `experiments/cora_wikics/summarize_benchmark.py` | Descriptive paired summaries of a complete benchmark run |
+| `experiments/cora_wikics/export_benchmark.py` | Publish compact benchmark evidence and verify it without loading models |
+| `experiments/cora_wikics/benchmark_evidence_audit.py` | Cross-check published benchmark records |
+| `experiments/cora_wikics/train_followup_controls.py` | Shuffled-teacher, proxy+KL and teacher-only controls; head-budget refits |
+| `experiments/cora_wikics/evaluate_followup.py` | Score every frozen head rate and measure alignment fit |
+| `experiments/cora_wikics/summarize_followup.py` | Publish and independently verify the follow-up without importing Torch |
+| `experiments/cora_wikics/followup_common.py` | Read-only, verified access to benchmark and follow-up outputs |
+| `experiments/cora_wikics/diagnostics_saved.py` | Descriptive diagnostics from saved predictions and logs |
+| `experiments/cora_wikics/plot_diagnostics.py`, `experiments/cora_wikics/plot_followup.py` | Figures from the saved diagnostics and follow-up summary |
+| `experiments/cora_wikics/run_alignment_study.py` | Validation-selected Stage 1 schedule, shuffled no-KL arm, paired re-evaluation |
 | `experiments/relbench/train_relbench.py` | Train a temporal GraphSAGE backbone on RelBench `rel-f1` (`driver-dnf` or `driver-top3`); run frozen purifier comparisons |
 | `experiments/relbench/train_relbench_distillation.py` | RelBench Stage 1 (KCL alignment) and Stage 2 (validation-tuned linear head) for every variant |
 | `experiments/relbench/run_relbench_sweep.py` | Repeat the matched RelBench comparison across backbones and seeds; write `summary.md` |

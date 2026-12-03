@@ -6,8 +6,8 @@ import statistics
 
 import pytest
 
-from benchmark_evidence_audit import audit_analysis
-from summarize_benchmark import report_markdown, summarize
+from experiments.cora_wikics.benchmark_evidence_audit import audit_analysis
+from experiments.cora_wikics.summarize_benchmark import report_markdown, summarize
 
 VARIANTS = ("joint", "probe", "proxy", "purifier", "full")
 

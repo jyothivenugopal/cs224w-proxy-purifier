@@ -9,7 +9,7 @@ import sys
 import numpy as np
 import pytest
 
-import summarize_followup as report
+from experiments.cora_wikics import summarize_followup as report
 
 def saved_payload(bundle, sources):
     hashes = {name: item["sha256"] for name, item in report.read(bundle, "original/export_manifest.json")["files"].items()}

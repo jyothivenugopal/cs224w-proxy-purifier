@@ -1,6 +1,6 @@
 """Train, freeze validation choices, then evaluate a fresh paired benchmark.
 
-Example: python run_benchmark.py --config experiments/protocol.json --output runs/fresh
+Example: python -m experiments.cora_wikics.run_benchmark --config experiments/protocol.json --output runs/fresh
 --data-dir data --phase train. Run --phase select, then --phase evaluate separately.
 The test split is scored only by the evaluate phase.
 """
@@ -26,14 +26,16 @@ import torch.nn.functional as F
 import torch_geometric
 from torch import nn
 
-from benchmark_models import checkpoint_payload, load_checkpoint, make_backbone, parameter_counts
+from experiments.cora_wikics.benchmark_models import checkpoint_payload, load_checkpoint, make_backbone, parameter_counts
 from gnn import freeze
 from train_cora import benchmark, classification_metrics, setup, train
 from train_distillation import (DistilledClassifier, assert_frozen, compare_reload_logits,
                                fit_alignment, fit_head, make_representation, state_copy)
 
 VARIANTS = ("joint", "probe", "proxy", "purifier", "full")
-SOURCE_FILES = ("run_benchmark.py", "benchmark_models.py", "benchmark_data.py", "gnn.py",
+SOURCE_FILES = ("experiments/cora_wikics/run_benchmark.py",
+                "experiments/cora_wikics/benchmark_models.py",
+                "experiments/cora_wikics/benchmark_data.py", "gnn.py",
                 "train_cora.py", "train_distillation.py", "embed_cora.py",
                 "proxy_purifier/__init__.py", "knowledge_compression_loss/__init__.py",
                 "proxy_purifier/proxy_purifier.py",
@@ -129,8 +131,8 @@ def job_key(job):
 
 
 def source_manifest():
-    root = Path(__file__).resolve().parent
-    files = {name: sha256_file(root / name) for name in SOURCE_FILES if (root / name).exists()}
+    root = Path(__file__).resolve().parents[2]
+    files = {name: sha256_file(root / name) for name in SOURCE_FILES}
     try:
         commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     except (OSError, subprocess.CalledProcessError):
@@ -166,7 +168,7 @@ def initialize_run(output, config, *, resume=False):
     manifest = {"schema_version": 1, "created_at": utc_now(), "config": config,
                 "config_sha256": config_hash, "source": source,
                 "runtime": runtime,
-                "command": "python run_benchmark.py --config <protocol.json> --output <run-dir> "
+                "command": "python -m experiments.cora_wikics.run_benchmark --config <protocol.json> --output <run-dir> "
                            "--data-dir <data-dir> --phase train",
                 "planned_jobs": expected_jobs(config),
                 "test_policy": "No test metrics in train/select; evaluate after frozen selection."}
@@ -402,7 +404,7 @@ def evaluate_job(data, record, config, selection, training_path, output):
 
 
 def prepare_inputs(output, config, data_dir, text_root, *, resume):
-    from benchmark_data import load_dataset, load_prepared_teacher, prepare_teacher
+    from experiments.cora_wikics.benchmark_data import load_dataset, load_prepared_teacher, prepare_teacher
     inputs = {}
     for name in config["datasets"]:
         dataset = load_dataset(name, data_dir, text_root=text_root)
