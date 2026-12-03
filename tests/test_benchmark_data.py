@@ -6,7 +6,7 @@ import pytest
 import torch
 from torch_geometric.data import Data
 
-import benchmark_data as bd
+from experiments.cora_wikics import benchmark_data as bd
 
 
 def small_dataset(name="wikics"):

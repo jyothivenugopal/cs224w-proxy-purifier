@@ -5,7 +5,7 @@ import hashlib
 import numpy as np
 import pytest
 
-from summarize_benchmark import VARIANTS, summarize, verify_predictions
+from experiments.cora_wikics.summarize_benchmark import VARIANTS, summarize, verify_predictions
 
 
 def fixture_results():
@@ -136,7 +136,7 @@ def test_prediction_audit_rejects_invalid_test_mask(prediction_artifact, bad_mas
 
 def test_audits_allow_float32_f1_roundoff_but_reject_changed_scores(tmp_path):
     import torch
-    from export_benchmark import check_metrics
+    from experiments.cora_wikics.export_benchmark import check_metrics
 
     # A ten-class case where float32 reduction differs from float64 by >1e-7.
     confusion = np.array([

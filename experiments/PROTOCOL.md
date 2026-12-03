@@ -117,13 +117,13 @@ initialize_run(output, config)
 setup({"seed": 0, "cpu_threads": 4}, "cpu")
 prepare_inputs(output, config, Path(sys.argv[1]), Path(sys.argv[2]), resume=False)
 PY
-python run_benchmark.py --config experiments/configs/fresh-2026-11-27.json \
+python -m experiments.cora_wikics.run_benchmark --config experiments/configs/fresh-2026-11-27.json \
   --output runs/fresh-2026-11-27 --data-dir "$DATA_DIR" --text-root "$TEXT_DIR" --phase train --resume
-python run_benchmark.py --config experiments/configs/fresh-2026-11-27.json \
+python -m experiments.cora_wikics.run_benchmark --config experiments/configs/fresh-2026-11-27.json \
   --output runs/fresh-2026-11-27 --data-dir "$DATA_DIR" --text-root "$TEXT_DIR" --phase select
-python run_benchmark.py --config experiments/configs/fresh-2026-11-27.json \
+python -m experiments.cora_wikics.run_benchmark --config experiments/configs/fresh-2026-11-27.json \
   --output runs/fresh-2026-11-27 --data-dir "$DATA_DIR" --text-root "$TEXT_DIR" --phase evaluate
-python summarize_benchmark.py runs/fresh-2026-11-27
+python -m experiments.cora_wikics.summarize_benchmark runs/fresh-2026-11-27
 ```
 
 Use `--resume` only with the same code, settings, runtime, and input identities.

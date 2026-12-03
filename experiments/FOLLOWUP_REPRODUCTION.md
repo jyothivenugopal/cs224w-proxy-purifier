@@ -8,8 +8,8 @@ The original publication remains unchanged. Follow-up files belong in a separate
 Run these commands from the repository root with the verified environment: Python 3.13.5 and NumPy 2.5.5.
 
 ```sh
-python -I export_benchmark.py --verify experiments/results/fresh-2026-11-27
-python -I summarize_followup.py --verify experiments/results/followup-2026-11-28 \
+python -I experiments/cora_wikics/export_benchmark.py --verify experiments/results/fresh-2026-11-27
+python -I experiments/cora_wikics/summarize_followup.py --verify experiments/results/followup-2026-11-28 \
   --frozen-selection experiments/frozen/followup-2026-11-28-selection.json
 ```
 
@@ -32,6 +32,7 @@ Use an archive's recorded verifier revision for older formats. The current verif
 
 ## Run the frozen follow-up
 
+For exact replay, use the original repository layout at commit `7772b2e` for the commands below.
 These commands require the retained original run at `runs/fresh-2026-11-27` and the recorded Torch environment.
 Exact history replay also requires the original CPU architecture and numerical environment.
 Matching package versions alone does not guarantee identical floating-point results on different hardware.

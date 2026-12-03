@@ -12,12 +12,12 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
-import evaluate_followup
-from evaluate_followup import pools, prediction_metrics, verify_output_job
-from followup_common import (FollowupSource, atomic_json, atomic_json_gz, canonical_hash,
+from experiments.cora_wikics import evaluate_followup
+from experiments.cora_wikics.evaluate_followup import pools, prediction_metrics, verify_output_job
+from experiments.cora_wikics.followup_common import (FollowupSource, atomic_json, atomic_json_gz, canonical_hash,
                              json_gz, prepare_output, read_json, require, sha256_file)
 from gnn import freeze
-from run_benchmark import caps, job_key, state_hash, utc_now
+from experiments.cora_wikics.run_benchmark import caps, job_key, state_hash, utc_now
 from train_cora import setup
 from train_distillation import assert_frozen, fit_alignment, fit_head, state_copy
 

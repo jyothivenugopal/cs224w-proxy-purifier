@@ -60,7 +60,7 @@ What these results show:
 Re-score the committed `test_predictions.npz` and verify `head_selection.json` hashes without rerunning training:
 
 ```sh
-python run_alignment_study.py --phase evaluate \
+python -m experiments.cora_wikics.run_alignment_study --phase evaluate \
   --config experiments/configs/alignment-2026-11-30.json \
   --output experiments/results/alignment-2026-11-30 \
   --data-dir "$DATA_DIR" --text-root data
@@ -74,15 +74,15 @@ mkdir -p "$OUT" && cp experiments/results/alignment-2026-11-30/schedule_selectio
 TEACH=runs/fresh-2026-11-27/datasets
 
 for start in 0 20 40 60 80 100 120 140 160 180; do
-  python run_alignment_study.py --phase train --output "$OUT" --data-dir "$DATA_DIR" --text-root data \
+  python -m experiments.cora_wikics.run_alignment_study --phase train --output "$OUT" --data-dir "$DATA_DIR" --text-root data \
     --teacher-dir "$TEACH" --datasets wikics --job-start "$start" --job-count 20 &
 done; wait
 
-python run_alignment_study.py --phase train --output "$OUT" --data-dir "$DATA_DIR" --text-root data \
+python -m experiments.cora_wikics.run_alignment_study --phase train --output "$OUT" --data-dir "$DATA_DIR" --text-root data \
   --teacher-dir "$TEACH" --datasets cora
 
-python run_alignment_study.py --phase select --output "$OUT"
-python run_alignment_study.py --phase evaluate --output "$OUT" --data-dir "$DATA_DIR" --text-root data
+python -m experiments.cora_wikics.run_alignment_study --phase select --output "$OUT"
+python -m experiments.cora_wikics.run_alignment_study --phase evaluate --output "$OUT" --data-dir "$DATA_DIR" --text-root data
 ```
 
 `select` freezes the head choices and a SHA-256 hash of all training records. `evaluate` refuses to run if any record changes after selection. The training phase stores argmax test predictions only, never test scores.

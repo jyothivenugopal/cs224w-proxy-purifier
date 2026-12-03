@@ -8,9 +8,9 @@ import shutil
 import numpy as np
 import pytest
 
-from export_benchmark import (COMPRESSED_JSON, VARIANTS, audit_compact, export_run, json_digest,
+from experiments.cora_wikics.export_benchmark import (COMPRESSED_JSON, VARIANTS, audit_compact, export_run, json_digest,
                               read_json, read_json_bytes, sample_curve, sha256, verify_export, write_json)
-from summarize_benchmark import report_markdown, summarize
+from experiments.cora_wikics.summarize_benchmark import report_markdown, summarize
 from tests.test_benchmark_evidence_audit import make_analysis_fixture
 
 
