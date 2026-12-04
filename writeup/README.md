@@ -2,7 +2,7 @@
 
 The [technical report](final-report.tex) supplements the team’s Mode 3 contribution. For the course, submit the private Medium draft URL, the Medium account name, and the upstream PyG pull request. Edit [the blog post](medium-post.tex) for the tutorial. Both are LaTeX sources. The report includes its result sections from [report/](report/). Read the compiled [blog PDF](medium-post.pdf) or [report PDF](final-report.pdf) to review a change. The proposal and milestone are earlier submissions.
 
-The blog draws four code listings from [the runnable lesson](medium/short_lesson.py). Edit the Python file when the lesson changes. Adjust the listing line ranges in the article if lines move. The other examples live in the article.
+The blog draws four code listings from [the runnable lesson](medium/short_lesson.py). Edit the Python file when the lesson changes. Adjust the listing line ranges in the article if lines move. The [ogbn-arxiv loader](medium/load_arxiv.py) supplies the public-data example. The remaining code lives in the article.
 
 ## Build a PDF
 

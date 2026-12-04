@@ -154,11 +154,11 @@ The models could use the full citation graph in both directions.
 Later papers could contribute features during training.
 Their test labels stayed hidden.
 
-A pilot chose the alignment schedule with the lowest validation alignment loss.
-We then fit each graph network with five random seeds.
-A random seed sets the model's starting weights and the random choices made during training.
-Each pair used the same papers, graph vectors and labels.
-We chose classifier learning rates by validation loss.
+Each graph network maps the 128 input features to 64 graph features. The purifier maps those to 768 MPNet features.
+Pilot seed 100 selected 4,000 updates at a learning rate of 0.001 for the full purifier by validation alignment loss.
+Its KL weight was 0.001. We then compared seeds 101 through 105.
+A seed sets the starting weights and the random choices during training. Each pair shared graph vectors, labels and test papers.
+We chose each classifier's learning rate from 0.0005, 0.002 and 0.01 by validation loss.
 
 \begin{itemize}
 
@@ -214,6 +214,11 @@ The graph classifier got 72 to 90 of those papers right per seed.
 The purifier got \textbf{zero in every seed}.
 The largest average F1 drop was among the middle 20 subjects, so the loss extended beyond the rarest topics.
 
+A low validation alignment loss rewards vectors that resemble the text teacher.
+A linear classifier needs vectors that separate one subject from another.
+One possibility is that matching MPNet weakened distinctions that helped identify smaller subjects.
+These comparisons cannot tell us whether that caused the errors.
+
 Chen et al. reported higher GraphSAGE macro-F1 after compression, from 26.60 to 55.41.
 On the same 0--100 scale, ours fell from 41.73 to 30.71.
 Both teams froze the graph network.
@@ -223,21 +228,40 @@ The starting scores also differed.
 These runs show that copying MPNet reorganized the fixed graph vectors in a way that hurt our classifier.
 They leave open why the two studies differ. \href{https://aclanthology.org/2026.acl-long.1398.pdf\#page=7}{Paper, Table 5} · \href{https://aclanthology.org/2026.acl-long.1398.pdf\#page=13}{Training details, Appendix C}
 
+\subsection*{Load the same citation graph}
+
+The count check above uses only Python. To inspect the graph itself, download the \href{https://snap.stanford.edu/ogb/data/nodeproppred/arxiv.zip}{official OGB graph archive} (83 MB).
+Keep \texttt{arxiv.zip} beside \texttt{load\_arxiv.py} and run \texttt{python load\_arxiv.py} from that directory.
+The loader converts NumPy arrays to PyTorch tensors, then assembles the features, citations, paper IDs and split masks in PyG.
+\href{https://docs.pytorch.org/docs/stable/generated/torch.from_numpy.html}{PyTorch tensor conversion} · \href{https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.data.Data.html}{PyG graph data}
+
+\lstinputlisting[language=Python]{medium/load_arxiv.py}
+
+The loader found 169,343 papers with 128 features each.
+Adding reverse citations and removing duplicate edge entries produced 2,315,598 directed edge entries.
+The masks contain 90,941 training papers, 29,799 validation papers and 48,603 test papers.
+The team repository contains the full training guide, including the text download, encoder checkpoints and software setup.
+Its results table gives the test counts for each seed.
+\href{https://github.com/jyothivenugopal/cs224w-proxy-purifier/blob/97598861d0161c034662f6437ad9ab67fce39c53/experiments/arxiv/README.md}{Training recipe} · \href{https://github.com/jyothivenugopal/cs224w-proxy-purifier/blob/97598861d0161c034662f6437ad9ab67fce39c53/experiments/results/arxiv-trinity-2026-12-01/per_seed.csv}{Per-seed results}
+
 \subsection*{Try your own graph}
 
-For a small graph, start with a PyG \texttt{Data} object, its paper IDs in node order, and its known number of classes.
+The teaching network uses 16 hidden features and exports eight graph features. The benchmark exports 64 and aligns them to 768 MPNet features.
+The helper's 30 updates give you a quick check on a small graph.
+
+Start with a PyG \texttt{Data} object, its paper IDs in node order, and its known number of classes.
 Supply one integer label per node.
 For each split, create a boolean vector of length \texttt{data.num\_nodes} and mark its node indices true.
 Use three disjoint masks, with at least two training nodes.
-We added the reverse of each citation in our experiment.
 
-The optional block below reads a list of \texttt{(paper\_id,\ title,\ abstract)} records.
+For ogbn-arxiv, join the \href{https://snap.stanford.edu/ogb/data/misc/ogbn_arxiv/titleabs.tsv.gz}{public paper titles and abstracts} to the graph by paper ID.
+Give the optional block a list of \texttt{(paper\_id,\ title,\ abstract)} records in graph row order.
 It checks the IDs, runs the same frozen MPNet checkpoint we used, and calls the classifier comparison.
 We tested this path with Transformers 4.57.1 on CPU.
 The first use needs the checkpoint in your cache or a download.
 The four-block lesson above runs without it.
 
-The notebook already defines \texttt{compare}.
+If you ran the four blocks in one Python session, \texttt{compare} is already defined.
 For a separate script, place \texttt{short\_lesson.py} beside it and add \texttt{from\ short\_lesson\ import\ compare}.
 If you already have frozen vectors, you can skip encoding and pass the ID-aligned matrix directly.
 
@@ -282,7 +306,6 @@ with torch.inference_mode():
 compare(data.cpu(), torch.cat(vectors), num_classes, backbone="sage")
 \end{lstlisting}
 
-The 30 updates in the toy give you a quick check on your data.
 For a result you intend to report, choose training settings on validation data and compare paired runs.
 A teacher's own score tells you what its text vectors can predict.
 A classifier on the original graph vectors tells you whether the transfer helped.
