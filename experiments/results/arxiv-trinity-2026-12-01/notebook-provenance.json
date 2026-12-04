@@ -1,0 +1,46 @@
+{
+  "upstream_commit": "033c9c6c9d52f970fd63a6a15d1e2f1765cb1879",
+  "notebook": "experiments/colab/gpu_runs.ipynb",
+  "notebook_sha256": "52d729127c015e600200c4efe24cd29fed304d11ced1c006590f500ca16ea78f",
+  "adapter": "experiments/arxiv/run_trinity.py",
+  "device": "mps",
+  "completed_cells": [
+    10,
+    12,
+    14,
+    16,
+    18,
+    20
+  ],
+  "source_cells": {
+    "10": {
+      "original_sha256": "a7b6ecacdc4922bce00223fb9b222910050a1ea12ddf3bb4d56fecee137c50ff",
+      "executed_sha256": "f7497aaba17dd14676e10dca373b25b416e2a991c30c25d67827de1dfb4cb532"
+    },
+    "12": {
+      "original_sha256": "0fe5e7eab99389ca44a3e65adf85509075db86f423733bbe2af39c1c19a8962b",
+      "executed_sha256": "ae3adfee9796d13a6dc1b490ef4a38fd451bdf183e908e5e0de70cdda9d70130"
+    },
+    "14": {
+      "original_sha256": "8dd9b5dfc57d72b0b0ce21ce71f29ee81fe37a00b1d286ae3bfc13dda5a0b593",
+      "executed_sha256": "3831c757f5753d4b0ab79330c30f8a4ffd9d82bef9ee8adc9a2da44f70494533"
+    },
+    "16": {
+      "original_sha256": "18c3722089fd15ec6dd9f98d2e4e628ea9ca10779f3f793d9eeec5b8a9725566",
+      "executed_sha256": "18c3722089fd15ec6dd9f98d2e4e628ea9ca10779f3f793d9eeec5b8a9725566"
+    },
+    "18": {
+      "original_sha256": "1030a11247f504d1524c9eec3c528846c7ea97ad430660af489d489c3cd1f40a",
+      "executed_sha256": "1030a11247f504d1524c9eec3c528846c7ea97ad430660af489d489c3cd1f40a"
+    },
+    "20": {
+      "original_sha256": "23d7640d42ff24f0aee808588dc8a677ec6038b5a9acf1e8eda55b26738b11ac",
+      "executed_sha256": "23d7640d42ff24f0aee808588dc8a677ec6038b5a9acf1e8eda55b26738b11ac"
+    }
+  },
+  "started_unix": 1796197855.489026,
+  "finished_unix": 1796236310.9798322,
+  "encodings_reused_after_checksum_check": [
+    "minilm"
+  ]
+}

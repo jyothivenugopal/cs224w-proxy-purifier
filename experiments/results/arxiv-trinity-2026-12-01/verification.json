@@ -1,0 +1,187 @@
+{
+  "verified": true,
+  "dataset": "ogbn-arxiv",
+  "test_split": "official time split",
+  "backbones": [
+    "gcn",
+    "sage"
+  ],
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105
+  ],
+  "arms": [
+    "probe",
+    "proxy",
+    "purifier",
+    "full",
+    "shuffled_purifier",
+    "shuffled_full"
+  ],
+  "alignment_jobs": 10,
+  "test_prediction_arrays_checked": 180,
+  "selected_test_results_recomputed": 60,
+  "accuracy_unit": "percent",
+  "macro_f1_unit": "fraction across all 40 classes",
+  "across_seed_dispersion": "sample SD",
+  "data": {
+    "archive_sha256": {
+      "arxiv.zip": "49f85c801589ecdcc52cfaca99693aaea7b8af16a9ac3f41dd85a5f3193fe276",
+      "titleabs.tsv.gz": "7bce99ab3e1604277f12dd49f6e17a0d89867b29ea152f072c0e709ae0bc8ed7",
+      "processed.pt": "a36ef0aa0662be2b0d560724bee6164bbbb61071860b0b3f5c02f777c9909680"
+    },
+    "labels_sha256": "32135eb09ea9429084c5f84b79ebf8fc4c044ac74e630e941210450c3cfe25b6",
+    "row_ids_sha256": "170937d38d9fd22d192dc52a12ab08fd90c28498f697e654d254bae15f804669",
+    "texts_sha256": "3b7fe17e7727c1b7214f54b218a9cb4c8058dadc389c214ec645d569b357ab48",
+    "graph_sha256": "b6842bae2b33e1ecf55a11fa7b7ea6000bae8897d663efa7e20b7d1cee4e521e",
+    "split_node_ids_int64le_sha256": {
+      "train": "f537262ebef28fadc8b27b320e0707fcb3fb5eaeabb365ac8d41850ee14ae683",
+      "valid": "885303bdd89d5e3270982a9750439a1df049c968262c1b2d65f03557bb950b69",
+      "test": "fd7d97cf32b0587be3d055323f67f0fd16370baa434fa2cec5a87733142487fb"
+    },
+    "test_labels_int64le_sha256": "dab16c8abd7986d7dc813ee7aed3dfcd6999e86a31079f3ceeef01f301924e30",
+    "prediction_order": "The producer indexes the official test mask in ascending node-index order. Prediction archives contain class IDs only, without per-row node IDs.",
+    "split_sizes": {
+      "train": 90941,
+      "valid": 29799,
+      "test": 48603
+    }
+  },
+  "screen": {
+    "selected": "mpnet",
+    "teachers": {
+      "minilm": {
+        "model": "sentence-transformers/all-MiniLM-L6-v2",
+        "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "embeddings_sha256": "dd356be072f99f3f939cf00b976250596965454ec1d02ee7665d539dbfb39aa1",
+        "selected_head_rate": 0.01,
+        "mean_validation_losses": [
+          1.2154484748840333,
+          1.2141649007797242,
+          1.214155411720276
+        ],
+        "reported_test_accuracy_pct": {
+          "mean": 67.32053576939695,
+          "sd": 0.0017214164280643387,
+          "seeds": 5
+        },
+        "reported_test_macro_f1": {
+          "mean": 0.33090148469390107,
+          "sd": 2.9494018206728507e-06,
+          "seeds": 5
+        }
+      },
+      "mpnet": {
+        "model": "sentence-transformers/all-mpnet-base-v2",
+        "revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130",
+        "embeddings_sha256": "784ebc971ba0c32d40ebc8b76ddf7a85f5f0560f685480cd01112a3d9602905f",
+        "selected_head_rate": 0.01,
+        "mean_validation_losses": [
+          1.156160306930542,
+          1.155939531326294,
+          1.1559218168258667
+        ],
+        "reported_test_accuracy_pct": {
+          "mean": 68.80357179597966,
+          "sd": 0.0023458951609952824,
+          "seeds": 5
+        },
+        "reported_test_macro_f1": {
+          "mean": 0.3551527375542554,
+          "sd": 2.6478772387843706e-05,
+          "seeds": 5
+        }
+      },
+      "bge-base": {
+        "model": "BAAI/bge-base-en-v1.5",
+        "revision": "a5beb1e3e68b9ab74eb54cfd186867f64f240e1a",
+        "embeddings_sha256": "e2a9e528f8c7c3f1468552981683ea35f4e7ad397d7e988e1d251b8c47eb7f8c",
+        "selected_head_rate": 0.01,
+        "mean_validation_losses": [
+          1.4235013723373413,
+          1.4229811191558839,
+          1.4229739665985108
+        ],
+        "reported_test_accuracy_pct": {
+          "mean": 65.1301359998354,
+          "sd": 0.000920135784829481,
+          "seeds": 5
+        },
+        "reported_test_macro_f1": {
+          "mean": 0.27923642885318933,
+          "sd": 7.483987199189735e-06,
+          "seeds": 5
+        }
+      }
+    },
+    "teacher_test_metrics_audit": "The teacher screen retains aggregate test metrics only. Per-seed teacher predictions are unavailable."
+  },
+  "runtime": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "device": "mps",
+    "packages": {
+      "torch": "2.15.0",
+      "torch-geometric": "2.8.1",
+      "numpy": "2.5.5",
+      "transformers": "4.57.1",
+      "huggingface-hub": "0.36.0",
+      "safetensors": "0.6.2"
+    }
+  },
+  "training_source_sha256": {
+    "benchmark_data.py": "ab9cb2ef9af0606c9f5a2a2cfb3399f5ea610f4bf0f0384065f5f96afbf12b92",
+    "benchmark_evidence_audit.py": "79835faf5768b375c0955770de1db773151e0c13fbeaf5a42c5a42580fa3e965",
+    "benchmark_models.py": "4bb8806f14152e63a8476498266e5fbb500968b98e39991f6029667b38a4b083",
+    "diagnostics_saved.py": "8d9de1d7b321c7132c21fcad737802b4ee4d29e327d212887b7dddd0f8791270",
+    "embed_cora.py": "58609e0c69df094ca1a6a1a88f8298b0d2e93cc01c72401194a4d0dd86053d3d",
+    "evaluate_followup.py": "ae9ce3c8133cfbd2abd6ab87e12d9d9cc65a3815de54037e1547069c50ceb4b5",
+    "experiments/arxiv/arxiv_data.py": "bbb2162ce6eb395dc6f9cc9dc9cda55434a4a9d7d55f43731dec121861f2b94b",
+    "experiments/arxiv/run_trinity.py": "0f4271ece063d27c6e3ea91c4bddcea76d9f1672edfcab705e04d98b3fc314d0",
+    "experiments/colab/colab_helpers.py": "4512194e6a5b09c9fcd967e608581e6af1403c21006813527f5015c236484a2f",
+    "export_benchmark.py": "f23e0ef365ff3da634d137b926b8e10791c263c8d1501b978a5ca948e10c2897",
+    "followup_common.py": "6cb646c54e2d26df8d5854b75a75ce6df41db88e49f4179515a2d7aef347c9d1",
+    "gnn.py": "70e1c0b004c9c2eb4d55a2fed1fbfe3b89c0d4e58c3eeb36b57ec99f9deb55ef",
+    "knowledge_compression_loss/__init__.py": "96fa4a864f74b708ab20cd59a7d131ac0d54c48af2f6193d8102188fab597ae2",
+    "knowledge_compression_loss/knowledge_compression_loss.py": "a39760925850db448bd2091296ae7712552b08fea5fa8f9dff23973047ac398c",
+    "plot_diagnostics.py": "7fc9c87fcd2e85090f46ebc1f114e680967c12b66e2509e993a2e58cc2461d9f",
+    "plot_followup.py": "4d2e37fa0db4cf39e2959463bca5404d7d3fccd86c2ae95089580351ae931044",
+    "proxy_purifier/__init__.py": "16a30dbea37d3db432f1974bfe5992b5398971388847a0c58bfd19637a61cad7",
+    "proxy_purifier/proxy_purifier.py": "d35cd958599c5792b671a5bb0dd052d4c36a26c47e7eab520f431493ad4a1eaf",
+    "run_alignment_study.py": "a8b50e0fea0d32207a66e94b2dd35e3667a465d8ae4ddcabf48aac00136c49b0",
+    "run_benchmark.py": "2636efdb4e5fd9f236d41d3201e146b4e58698b29016a45e2761380a83553d57",
+    "study_data.py": "d5066b084423960011ec4ac62cb0abc6e150ecb618013e2ad30bdc7975fb6543",
+    "study_runtime.py": "ffc82c401f03f1398b30688154d145234c1f553eac3eecadfaeec87519c20e07",
+    "summarize_benchmark.py": "fbc8b23a1cb95ca0a0e649002ac39b61a5cb6040ff8b1b62b9f2f7e46f465aae",
+    "summarize_followup.py": "aa9aed8a47b10059553c3e4687065c6f8b2ae1e6f4fc4ad53bce517884b84f83",
+    "teacher_screen.py": "22b5b2f30c3b865632e3c264ef0d7b7871c56fa9ab738c33102d2b6a61aeb487",
+    "train_cora.py": "660ff81e03ea62a32c1e235b6fe85a86af5862f06a365861ca196c67422bf810",
+    "train_distillation.py": "da8a8e071a476668c6ee168b8ff6b23ca73caa8444a404034f499e78b02002e4",
+    "train_followup_controls.py": "0fdf3b5545224a2b242c1c1c89bc113acc2a380ed4cb208196e2b8ea68e3928f"
+  },
+  "source_output_sha256": {
+    "screen/summary.json": "836325c94b9dd79a8c0fac5dc673cff3681ad2573e815caa3eb0c45e3db17a7c",
+    "teacher-selection.json": "c458db1764776cadcff837970f57de8a316d25d824c77989c428b31bb0b83fbd",
+    "alignment-config.json": "4ca693e3e0041ada160394ea45eb75dd6957f776c0e2e413b47e8f38bf80f6fa",
+    "data-identity.json": "c04be7159851d6a353e841cfbf3923d839169f678cb15abf7ac57de87bbb48f5",
+    "alignment-arxiv/schedule_selection.json": "547d2aa95df4715007ebc07c629e47037bff5c4f518df477d7759c5a6b188377",
+    "alignment-arxiv/head_selection.json": "0f73a5b81af7e8da45f3e8164a9c867e8c3fc12721da21a74e3a97a6855e9d62",
+    "alignment-arxiv/summary.json": "a903cb239b570ad67ae43892b81475d4d39c8296c98814c147d4afb125e897cc"
+  },
+  "job_prediction_archives_sha256": {
+    "arxiv-gcn-split00-seed101": "405776bca1a531229c9e6e1cb3a19dded7a04a323a51958758c673eb0739c556",
+    "arxiv-gcn-split00-seed102": "972b90fc36aea9ba1745a2241886146bd25ffd68896473840602544d8ded4dda",
+    "arxiv-gcn-split00-seed103": "a8dced306a29517d38802bcbbbac67bcbf2a1dfac41d6fe91d17e4bf4ad379ee",
+    "arxiv-gcn-split00-seed104": "34e09190bd04a7b47f91e4599580db194cd3bbaf6d44ef1fcad84839f4aa8c59",
+    "arxiv-gcn-split00-seed105": "148b59d6c3ec7201e28ffd0f145566d7db9292120279e9e05283206b11736b20",
+    "arxiv-sage-split00-seed101": "af64b41fc022956816ff4e11f6cf370a583aa53318eda05641722207205d8825",
+    "arxiv-sage-split00-seed102": "6c3d377bdc99e4963432dce5be7837e59664ef73acdd94ff87cdaa000d7bace7",
+    "arxiv-sage-split00-seed103": "4c133125faaf7fa13ceb81e97727e396ab41f048f7b95f7feea59c4e565d4902",
+    "arxiv-sage-split00-seed104": "6df4f88120801bd274d3f66f5f66b037c4b971da314f64f399a5653d15acf0c9",
+    "arxiv-sage-split00-seed105": "62a551a03cad853b9f6c8f31772ef9b386045be84aea61cdeb1eefda7a97d254"
+  },
+  "per_seed_csv_sha256": "d969e4d915fb65a965593a7f6869bca3f82c334dc56f56d3f1de550204785a12",
+  "verifier_sha256": "578aab230e40db00a2a7c86621dd409f0907d41a6caf239b9dbc5a7f259a739e"
+}

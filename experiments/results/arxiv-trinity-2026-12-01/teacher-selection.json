@@ -1,0 +1,10 @@
+{
+  "teacher": "mpnet",
+  "validation_losses": {
+    "bge-base": 1.4229739665985108,
+    "minilm": 1.214155411720276,
+    "mpnet": 1.1559218168258667
+  },
+  "screen_summary_sha256": "836325c94b9dd79a8c0fac5dc673cff3681ad2573e815caa3eb0c45e3db17a7c",
+  "uses_test_scores": false
+}
