@@ -2,7 +2,7 @@
 
 The [technical report](final-report.tex) supplements the team’s Mode 3 contribution. For the course, submit the private Medium draft URL, the Medium account name, and the upstream PyG pull request. Edit [the blog post](medium-post.tex) for the tutorial. Both are LaTeX sources. The report includes its result sections from [report/](report/). Read the compiled [blog PDF](medium-post.pdf) or [report PDF](final-report.pdf) to review a change. The proposal and milestone are earlier submissions.
 
-The blog draws its teaching examples from [the runnable lesson](medium/short_lesson.py). Edit the Python file when the lesson changes. Adjust the listing line ranges in the article if lines move. The [ogbn-arxiv loader](medium/load_arxiv.py) supplies the public-data example. The remaining code lives in the article.
+The blog draws its teaching examples from [the runnable lesson](medium/short_lesson.py). Edit the Python file when the lesson changes. Adjust the listing line ranges in the article if lines move. The [ogbn-arxiv loader](medium/load_arxiv.py) supplies the public-data example. The [notebook](medium/short_lesson.ipynb) contains the same lesson and checks the saved counts for all ten runs. If the lesson changes, update its notebook cells and run them in order.
 
 ## What the blog should teach
 
@@ -16,7 +16,9 @@ Write for someone who knows PyTorch and is new to graphs. Follow one paper from 
 
 Close the main tutorial with the ogbn-arxiv plot. The classifier on the original graph vectors won all ten paired runs. Adding KL helped the purifier in all ten comparisons with KL switched off. Keep the full data setup optional. Put the Cora, WikiCS and RelBench comparisons in the [technical report](final-report.tex). The course suggests a roughly ten-minute read. [Course instructions, sections 3.4 and 6](https://docs.google.com/document/d/1DTp6Zek4YX3sIp-Sn6Xnoiexp0fNFYXZ/edit) · [Official grading rubric, Project 3](https://docs.google.com/document/d/1ge_KFb3BxPFRYFKUy5WrUjRLrgOHEGQxzMYxts_mpS0/edit)
 
-Two posts from the course publication show the format. The [text-attributed graphs tutorial](https://medium.com/stanford-cs224w/a-tutorial-on-learning-text-attributed-graphs-with-pyg-7d9e7f8cc225) links the notebook near the byline and compares what text and graph inputs can predict. The [TokenGT tutorial](https://medium.com/stanford-cs224w/pyg-implementation-tokengt-e4aa74dc867b) shows how to use the authors' contribution before it explains the internals. Our [companion notebook](medium/short_lesson.ipynb) runs the small example and checks the published counts. When you prepare the Medium draft, check the notebook link with the same access a course reader will have.
+Two posts from the course publication show the format. The [GLEM tutorial](https://medium.com/stanford-cs224w/a-tutorial-on-learning-text-attributed-graphs-with-pyg-7d9e7f8cc225) links its Colab near the byline and compares text and graph baselines. The [TokenGT tutorial](https://medium.com/stanford-cs224w/pyg-implementation-tokengt-e4aa74dc867b) shows readers how to use the authors’ contribution before it explains the code.
+
+GitHub previews the [CPU notebook](medium/short_lesson.ipynb). Team members can download the file, open it in Jupyter or Colab, and run all five cells. The notebook link currently requires team repository access. The article’s **Appendix. Complete CPU example** gives other readers the full script. Keep that fallback until a reader outside the team can open the notebook link.
 
 ## Build a PDF
 
@@ -32,12 +34,20 @@ Both commands refresh the matching PDF previews. The sources also use standard p
 
 ## Transfer the blog to Medium
 
-Run Pandoc from `writeup/` to export the text, equations, and code listings. The Markdown copy is for transfer. Make future edits in the LaTeX source.
+From the repository root, run these commands to make one HTML file with the article, code, and three embedded PNGs. We tested the export with Pandoc 3.10.1. Edit the LaTeX source for future revisions.
 
 ```sh
-pandoc --from=latex --to=gfm --wrap=none medium-post.tex -o /tmp/medium-post.md
+cd writeup
+pandoc --from=latex --to=html5 --standalone --embed-resources \
+  --syntax-highlighting=none --metadata pagetitle="CS224W tutorial" \
+  --lua-filter=medium/export-medium.lua medium-post.tex -o /tmp/medium-post.html
 ```
 
-Paste the text into a private Medium draft. Use native code blocks for the listings. Upload the [method figure](medium/method.png) and [results figure](../experiments/results/arxiv-trinity-2026-12-01/paired-accuracy.png) above their captions. Each figure has suggested alt text in the LaTeX source. Check that the editor preserves indentation before sharing the draft with course staff.
+1. Open `/tmp/medium-post.html` in a browser.
+2. Copy the rendered article into an unpublished Medium draft.
+3. If code loses its formatting, paste it into a native Medium code block.
+4. Upload the [method diagram](medium/method.png), [equation](medium/proxy-equation.png), and [results chart](../experiments/results/arxiv-trinity-2026-12-01/paired-accuracy.png) where they appear in the preview.
+5. Copy each caption from the preview and each image’s alt text from the comments in the [LaTeX source](medium-post.tex).
+6. Open the draft preview and check the notebook link, the appendix reference, and the indentation in the code.
 
-Medium has no native LaTeX renderer. Upload the [equation image](medium/proxy-equation.png) in section 2 or use a supported math embed. Copy the alt text from the comment above the equation in [the article source](medium-post.tex). It describes how the model adds a correction to each output feature. [Medium’s story editor guide](https://help.medium.com/hc/en-us/articles/215194537-Using-the-story-editor)
+The export uses each original figure caption and its alt text from the LaTeX source. Keep a single copy of each figure in the draft. If the appendix link loses its target in Medium, point readers to the appendix by heading. [Medium’s editor guide](https://help.medium.com/hc/en-us/articles/215194537-Using-the-story-editor) · [Medium’s code-block guide](https://help.medium.com/hc/en-us/articles/35756844492439-Using-code-blocks-and-inline-code)

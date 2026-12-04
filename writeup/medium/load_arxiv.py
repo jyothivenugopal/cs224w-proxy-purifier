@@ -1,4 +1,5 @@
 import gzip
+import tarfile
 from zipfile import ZipFile
 import numpy as np
 import torch
@@ -12,8 +13,32 @@ with ZipFile("arxiv.zip") as archive:
     x = read_csv("raw/node-feat", np.float32)
     edges = read_csv("raw/edge").t()
     data = Data(x=x, y=read_csv("raw/node-label"), edge_index=to_undirected(edges, num_nodes=len(x)))
-    graph_paper_ids = read_csv("mapping/nodeidx2paperid", skiprows=1)[:, 1]
+    mapping = read_csv("mapping/nodeidx2paperid", skiprows=1)
     for key, split in [("train_mask", "train"), ("val_mask", "valid"), ("test_mask", "test")]:
         data[key] = index_to_mask(read_csv(f"split/time/{split}"), size=len(x))
+
+if not torch.equal(mapping[:, 0], torch.arange(data.num_nodes)):
+    raise ValueError("Expected one mapping row per graph node in node order.")
+graph_paper_ids = mapping[:, 1].tolist()  # Keep the 64-bit paper IDs.
+if len(set(graph_paper_ids)) != data.num_nodes:
+    raise ValueError("Duplicate graph paper ID.")
+
+by_id = {}
+with tarfile.open("titleabs.tsv.gz", "r:gz") as archive:
+    for line in archive.extractfile("titleabs.tsv").read().decode("utf-8").splitlines():
+        fields = line.split("\t", 2)
+        if len(fields) != 3:  # Some abstracts contain Unicode line separators.
+            continue
+        raw_id, title, abstract = fields
+        paper_id = int(raw_id)
+        if paper_id in by_id:
+            raise ValueError(f"Duplicate text for paper {paper_id}.")
+        by_id[paper_id] = f"{title}\n{abstract}".strip()
+missing = set(graph_paper_ids) - by_id.keys()
+if missing:
+    raise ValueError(f"Missing text for {len(missing)} graph papers.")
+texts = [by_id[paper_id] for paper_id in graph_paper_ids]
 num_classes = 40
-print(tuple(data.x.shape), tuple(data.edge_index.shape), *(int(data[k].sum()) for k in ("train_mask", "val_mask", "test_mask")))
+
+print("Train, validation, test:", *(int(data[k].sum()) for k in ("train_mask", "val_mask", "test_mask")))
+print("Node 1:", graph_paper_ids[1], texts[1].splitlines()[0])
