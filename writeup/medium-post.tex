@@ -21,7 +21,7 @@
 
 By Kevin Lee, Daniel Suh, and Jyothi Venugopal as part of the Stanford CS224W course project.
 
-Follow along with the \hyperref[appendix-complete-cpu-example]{complete CPU example in this post}. With team repository access, you can also download the \href{https://github.com/jyothivenugopal/cs224w-proxy-purifier/blob/33fcd01f1ec4a3463b0708988043737cb0cc2176/writeup/medium/short_lesson.ipynb}{CPU notebook} and open it in Jupyter.
+Follow along with the \hyperref[appendix-complete-cpu-example]{complete CPU example in this post}. With team repository access, you can also download the \href{https://github.com/jyothivenugopal/cs224w-proxy-purifier/blob/cdbdc1ef6cd9cc50404a4f7b09edb363a4aa600d/writeup/medium/short_lesson.ipynb}{CPU notebook} and open it in Jupyter.
 
 Imagine two papers cite the same camera calibration method.
 One uses it to reconstruct a room. The other uses it to steer a robot.
@@ -38,8 +38,10 @@ When we fit linear classifiers on the unscaled vectors, the original graph vecto
 You'll fit both classifiers on a small graph, then check the accuracy gap from the real test counts.
 
 Chen et al. call their method Hierarchical Proxy-Purifier.
-If MPNet groups robotics abstracts that use different words, matching its vectors could make that subject easier for a graph classifier to recognize.
-During training, MPNet supplies one target vector per paper. At prediction, the graph model and purifier work from features and citations alone.
+The \textbf{graph encoder} turns word features and citations into one vector per paper. The \textbf{teacher} turns the paper's text into a target vector.
+First, freeze the graph encoder and train a purifier to match those targets.
+Its loss checks each paper's target and adds a small penalty (KL) for differences in the overall feature distributions.
+Then freeze the purifier and train a classifier on subject labels. At prediction, it needs just word features and citations.
 \href{https://aclanthology.org/2026.acl-long.1398.pdf\#page=5}{{[}2{]} Chen et al., ACL 2026, sections 4.3--4.6}
 
 % Alt text for the image: The text encoder provides targets during training. Prediction uses graph features, the purifier and the classifier.
@@ -49,20 +51,34 @@ During training, MPNet supplies one target vector per paper. At prediction, the 
 \caption{Follow the arrows from one paper. Its abstract supplies a target during training. Only the graph path reaches the final prediction. Figure by the authors.}
 \end{figure}
 
-\subsection*{1. Build a graph you can inspect}
+\subsection*{1. Run a graph you can inspect}
 
-Our toy graph has 24 papers on three topics.
-Papers on the same topic share a feature and form a ring. Three citations connect the rings.
-The toy teacher maps each paper's features to a target vector, so we can run this on a CPU without downloading abstracts.
+Save the \hyperref[appendix-complete-cpu-example]{complete CPU example at the end} as \texttt{short\_lesson.py}.
+Start Python or Jupyter in that folder. We used Python 3.13.5 and installed the packages below from a terminal.
 
-Each row of a PyG feature matrix belongs to one paper.
-Each column of \texttt{edge\_index} holds the IDs of two papers linked by a citation.
-Inside \texttt{toy\_graph}, we join the rings and bridges, then add each edge in reverse so both papers can read their neighbor's features.
+\begin{lstlisting}[language=bash]
+python -m pip install torch==2.15.0 torch-geometric==2.8.1
+\end{lstlisting}
 
-\lstinputlisting[language=Python,firstline=37,lastline=40]{medium/short_lesson.py}
+\begin{lstlisting}[language=Python]
+from short_lesson import compare, toy_graph
 
-The first PyG layer collects features from direct neighbors. The second reaches papers two citations away.
-\texttt{GCNConv} weights neighbors by degree. \texttt{SAGEConv} combines a paper's own features with its neighbors' mean.
+data, teacher = toy_graph()
+compare(data, teacher, num_classes=3, backbone="gcn")
+\end{lstlisting}
+
+You should see the graph classifier get 5 of 6 papers right and the purifier get 6 of 6.
+To use your own PyG graph, pass its class count and a teacher matrix in the same node order. Each row of \texttt{data.x} belongs to one paper.
+Each column of \texttt{data.edge\_index} holds the IDs of two linked papers. The example adds reverse edges so both papers can read their neighbor's features.
+
+The toy has 24 papers on three topics. Papers on the same topic share a feature and form a ring. Three citations connect the rings.
+The toy teacher maps the input features to a target vector so this example can run without abstracts.
+
+In the class below, \texttt{conv} is \texttt{GCNConv} or \texttt{SAGEConv}. The first layer reads direct neighbors. The second reaches papers two citations away.
+GCN weights neighbors by degree. GraphSAGE combines a paper's own vector with its neighbors' mean.
+Both map eight input features to 16 hidden features, then back to eight. The last linear layer scores the three subjects.
+
+\lstinputlisting[language=Python,firstline=14,lastline=25]{medium/short_lesson.py}
 
 \subsection*{2. Train with a text teacher}
 
@@ -102,13 +118,12 @@ Smaller batches would change the estimates. Adding \texttt{1e-6} keeps the logar
 \lstinputlisting[language=Python,firstline=58,lastline=66]{medium/short_lesson.py}
 \end{minipage}
 
-\subsection*{3. Run the project modules on a PyG graph}
+\subsection*{3. Fit the purifier and predict a subject}
 
-We wrote \texttt{ProxyPurifier} and \texttt{KnowledgeCompressionLoss}. PyG supplies the graph layers.
-With team repository access, start Python or Jupyter in the checkout root with PyTorch and PyG installed.
-Run the next two blocks in order, or paste them into one notebook cell.
-The appendix implements the same forward pass and loss on these matrices.
-Both losses use a KL weight of 0.001 by default. We set the project purifier's hidden width to 16 to match the toy. Its default is 512.
+Run these two blocks in order from the folder containing \texttt{short\_lesson.py}. You can paste them into one notebook cell.
+They call \texttt{ProxyPurifier} and \texttt{KnowledgeCompressionLoss} from the appendix. PyG supplies the graph layers.
+The team's implementation accepts the same calls below. To use it, put the lesson file beside the project's two package folders and uncomment their two imports.
+Both versions default to 512 hidden units and a KL weight of 0.001. We use 16 hidden units for the toy.
 
 \paragraph{1. Freeze the graph encoder.}
 The toy returns a PyG graph and a synthetic teacher matrix in the same paper order.
@@ -119,9 +134,11 @@ With two layers, the graph encoder maps one paper to eight features. Choose eith
 \begin{lstlisting}[language=Python]
 import torch
 from torch_geometric.nn import GCNConv, SAGEConv
-from writeup.medium.short_lesson import GraphNet, fit_labels, toy_graph
-from proxy_purifier import ProxyPurifier
-from knowledge_compression_loss import KnowledgeCompressionLoss
+from short_lesson import GraphNet, fit_labels, toy_graph
+from short_lesson import ProxyPurifier, KnowledgeCompressionLoss
+# Optional: select the team modules when their folders are present.
+# from proxy_purifier import ProxyPurifier
+# from knowledge_compression_loss import KnowledgeCompressionLoss
 
 data, teacher = toy_graph()
 torch.set_num_threads(1)
@@ -166,16 +183,15 @@ GCN printed \texttt{6/6 correct}. Switching to \texttt{SAGEConv} gave \texttt{5/
 Only the graph encoder needs the citations. The last forward pass uses neither the text model nor its saved vectors.
 If two papers have identical graph vectors, the purifier gives them the same output, even when their abstracts differ.
 
-Run \texttt{python -m examples.proxy\_purifier} from the repository root to try the \href{https://github.com/jyothivenugopal/cs224w-proxy-purifier/blob/33fcd01f1ec4a3463b0708988043737cb0cc2176/examples/proxy_purifier.py}{team example} with precomputed vectors.
+Run \texttt{python -m examples.proxy\_purifier} from the repository root to try the \href{https://github.com/jyothivenugopal/cs224w-proxy-purifier/blob/cdbdc1ef6cd9cc50404a4f7b09edb363a4aa600d/examples/proxy_purifier.py}{team example} with precomputed vectors.
 Its default data produce one held-out vector with shape \texttt{(1, 12)}.
 
 \subsection*{4. Check against the original graph vectors}
 
 The appendix fits a second classifier on the original graph vectors. Both classifiers get the same training labels, validation rule and test papers.
-Save its code as \texttt{short\_lesson.py}. In a fresh Python environment, install the packages and run the three comparisons. We used Python 3.13.5.
+From the folder where you saved \texttt{short\_lesson.py}, run the default GCN, switch off KL, then change the graph encoder.
 
 \begin{lstlisting}[language=bash]
-python -m pip install torch==2.15.0 torch-geometric==2.8.1
 python short_lesson.py
 python short_lesson.py --no-kl
 python short_lesson.py --backbone sage
@@ -216,13 +232,14 @@ You can check all ten pairs below using just Python.
 \caption{Zero is a tie. In the upper rows, all ten points fall left: the original graph vectors win. In the lower rows, all ten fall right: KL helps the purifier. Figure by the authors.}
 \end{figure}
 
-When we shuffled the paper-to-abstract pairs in training, the full GraphSAGE purifier lost \textbf{22.05} accuracy points on average.
-It benefited from the correct pairs, even though the original graph vectors still classified subjects better.
+As a check, we kept the training papers and reassigned their abstracts at random.
+Across the five seeds, accuracy fell \textbf{23.87 points on GCN} and \textbf{22.05 on GraphSAGE} compared with the correctly paired purifier.
+The purifier used the pairing. The original graph vectors still gave the better subject predictions.
 
 \paragraph{Which subjects lost ground?}
 For GraphSAGE, purification lowered mean F1 for \textbf{34 of 40 subjects}.
 The ten subjects with the fewest training papers accounted for 1,145 test papers, just 2.36\% of the test set.
-The graph classifier recognized 72 to 90 of them per seed. The purifier recognized \textbf{zero in every seed}.
+With our linear classifier, the original graph vectors identified 72 to 90 of them per seed. The purified vectors identified \textbf{zero in every seed}.
 Mean F1 fell most for the middle 20 subjects, from 45.81 to 29.56.
 The ten most common subjects fell only one point, from 64.73 to 63.73. They made up 75.44\% of the test papers.
 
@@ -290,7 +307,7 @@ The full text changes MPNet's input for both papers. Our scores use the original
 
 For alignment, use the matching training rows from the graph vectors and the text vectors.
 The team's full experiment used a frozen MPNet encoder. The pinned encoder code and saved scores are available to team repository readers.
-\href{https://github.com/jyothivenugopal/cs224w-proxy-purifier/blob/33fcd01f1ec4a3463b0708988043737cb0cc2176/experiments/arxiv/teacher_screen.py\#L86}{MPNet encoding code} · \href{https://github.com/jyothivenugopal/cs224w-proxy-purifier/blob/33fcd01f1ec4a3463b0708988043737cb0cc2176/experiments/results/arxiv-trinity-2026-12-01/per_seed.csv}{Scores for all five seeds}
+\href{https://github.com/jyothivenugopal/cs224w-proxy-purifier/blob/cdbdc1ef6cd9cc50404a4f7b09edb363a4aa600d/experiments/arxiv/teacher_screen.py\#L86}{MPNet encoding code} · \href{https://github.com/jyothivenugopal/cs224w-proxy-purifier/blob/cdbdc1ef6cd9cc50404a4f7b09edb363a4aa600d/experiments/results/arxiv-trinity-2026-12-01/per_seed.csv}{Scores for all five seeds}
 
 \subsection*{Appendix. Complete CPU example}
 \label{appendix-complete-cpu-example}

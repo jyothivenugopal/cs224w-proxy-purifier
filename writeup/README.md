@@ -18,7 +18,27 @@ Close the main tutorial with the ogbn-arxiv plot. The classifier on the original
 
 Two posts from the course publication show the format. The [GLEM tutorial](https://medium.com/stanford-cs224w/a-tutorial-on-learning-text-attributed-graphs-with-pyg-7d9e7f8cc225) links its Colab near the byline and compares text and graph baselines. The [TokenGT tutorial](https://medium.com/stanford-cs224w/pyg-implementation-tokengt-e4aa74dc867b) shows readers how to use the authors’ contribution before it explains the code.
 
-GitHub previews the [CPU notebook](medium/short_lesson.ipynb). Team members can download the file, open it in Jupyter or Colab, and run all five cells. The notebook link currently requires team repository access. Other readers can run the full script in **Appendix. Complete CPU example** and verify all ten comparisons under **Check the plot**. Keep the appendix until a reader outside the team can open the notebook link.
+## Run the reader examples
+
+Readers can copy the full CPU example and the ten-pair score check from the post without a GitHub account. The appendix needs PyTorch and PyG. The score check uses Python alone.
+
+The [GitHub notebook](medium/short_lesson.ipynb) requires team repository access. Download it, open it in Jupyter or Colab, and run all five cells. Coauthors can also make a ZIP with the project modules, runnable examples, notebook and per-seed counts. Run this from the repository root.
+
+```sh
+git archive --format=zip --prefix=cs224w-reader/ --output=/tmp/cs224w-reader.zip \
+  cdbdc1ef6cd9cc50404a4f7b09edb363a4aa600d -- \
+  proxy_purifier knowledge_compression_loss examples/proxy_purifier.py \
+  writeup/medium/short_lesson.py writeup/medium/short_lesson.ipynb writeup/medium/load_arxiv.py \
+  experiments/results/arxiv-trinity-2026-12-01/per_seed.csv
+```
+
+Open a terminal in the extracted `cs224w-reader` folder. Copy the lesson beside the two package folders.
+
+```sh
+cp writeup/medium/short_lesson.py .
+```
+
+Run the two blocks from section 3 there. Uncomment the two package imports to use the project implementation. Run `python -m examples.proxy_purifier` to try it with precomputed vectors.
 
 ## Build a PDF
 
