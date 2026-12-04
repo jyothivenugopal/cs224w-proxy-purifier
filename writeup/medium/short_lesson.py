@@ -42,12 +42,12 @@ def toy_graph():
 
 
 class ProxyPurifier(nn.Module):
-    def __init__(self, graph_dim, text_dim, hidden_dim=16):
+    def __init__(self, graph_dim, text_dim, hidden_dim=512, dropout=0.1, residual_scale_init=1.0):
         super().__init__()
         self.proxy = nn.Linear(graph_dim, text_dim)
         self.purifier = nn.Sequential(nn.Linear(graph_dim + text_dim, hidden_dim),
-                                      nn.ReLU(), nn.Dropout(0.1), nn.Linear(hidden_dim, text_dim))
-        self.residual_scale = nn.Parameter(torch.ones(text_dim))
+                                      nn.ReLU(), nn.Dropout(dropout), nn.Linear(hidden_dim, text_dim))
+        self.residual_scale = nn.Parameter(torch.full((text_dim,), float(residual_scale_init)))
 
     def forward(self, z):
         proxy = self.proxy(z)
@@ -55,15 +55,28 @@ class ProxyPurifier(nn.Module):
         return proxy + self.residual_scale * residual
 
 
-def alignment_loss(p, t, kl_weight=0.001):
+def alignment_loss(p, t, kl_weight=0.001, eps=1e-6):
     paired = (p - t).square().sum(dim=-1).mean()
     if kl_weight == 0:
         return paired
-    var_p = p.var(dim=0, correction=0) + 1e-6
-    var_t = t.var(dim=0, correction=0) + 1e-6
+    var_p = p.var(dim=0, correction=0) + eps
+    var_t = t.var(dim=0, correction=0) + eps
     gap = (p.mean(dim=0) - t.mean(dim=0)).square()
     kl = 0.5 * (var_t.log() - var_p.log() + (var_p + gap) / var_t - 1).sum()
     return paired + kl_weight * kl
+
+
+class KnowledgeCompressionLoss(nn.Module):
+    def __init__(self, lambda_kl=0.001, eps=1e-6):
+        super().__init__()
+        if lambda_kl < 0 or eps <= 0:
+            raise ValueError("Use a nonnegative KL weight and positive variance offset.")
+        self.lambda_kl, self.eps = lambda_kl, eps
+
+    def forward(self, p, t):
+        if p.ndim != 2 or p.shape != t.shape or not p.size(0):
+            raise ValueError("Pass two matching, nonempty matrices of paper vectors.")
+        return alignment_loss(p, t, self.lambda_kl, self.eps)
 
 
 def fit_labels(model, logits, y, train, val):
@@ -124,11 +137,12 @@ def compare(data, teacher, num_classes, backbone="gcn", kl_weight=0.001, seed=7)
     fit_labels(net, lambda: net(x, edges), y, train, val)
     with torch.no_grad():
         z = net.encode(x, edges)
-    purifier = ProxyPurifier(z.size(1), teacher.size(1))
+    purifier = ProxyPurifier(z.size(1), teacher.size(1), hidden_dim=16)
+    objective = KnowledgeCompressionLoss(lambda_kl=kl_weight)
     optimizer = torch.optim.Adam(purifier.parameters(), lr=0.01)
 
     def train_loss():
-        return alignment_loss(purifier(z[train]), teacher[train], kl_weight)
+        return objective(purifier(z[train]), teacher[train])
 
     purifier.eval()
     with torch.no_grad():
