@@ -21,6 +21,8 @@
 
 By Kevin Lee, Daniel Suh, and Jyothi Venugopal as part of the Stanford CS224W course project.
 
+Follow along with the \href{https://github.com/jyothivenugopal/cs224w-proxy-purifier/blob/33fcd01f1ec4a3463b0708988043737cb0cc2176/writeup/medium/short_lesson.ipynb}{CPU notebook}. The complete example also appears in the appendix.
+
 A paper about image recognition might cite a paper about cameras.
 A graph model can use the words and the citation to guess the paper's subject.
 Could it learn something more from a model that reads the title and abstract together?
@@ -29,7 +31,7 @@ The text model looked promising.
 A classifier on its frozen vectors got \textbf{68.80\%} of papers right on ogbn-arxiv.
 Our two graph classifiers averaged about \textbf{67\%}.
 Yet when we trained a purifier to make the graph vectors resemble the text vectors, accuracy fell on every run.
-We'll build that comparison on a small graph, then check where those numbers come from.
+You'll fit a purifier in PyG, predict without its text teacher, and test whether it beats a classifier on the original graph vectors.
 
 Chen et al. call their method Hierarchical Proxy-Purifier.
 A text model supplies training targets for a separate graph model.
@@ -53,9 +55,9 @@ Two layers let a paper receive information from two citations away.
 GCN scales neighbor contributions by node degree.
 GraphSAGE learns how to combine the paper's own features with its neighbors' mean.
 
-The four numbered Python blocks form one file.
-Paste them in order into \texttt{short\_lesson.py}.
-The CPU example generates its own data.
+The short excerpts below show the graph, loss and prediction steps.
+To run them together, save the file in the \hyperref[appendix-complete-cpu-example]{complete CPU example at the end} as \texttt{short\_lesson.py}.
+It generates its own data.
 We measured the outputs below on Python 3.13.5, PyTorch 2.15.0 and PyG 2.8.1.
 Other builds may round differently.
 In a fresh Python environment, install the two packages.
@@ -69,7 +71,10 @@ Papers on the same topic share a feature and form a ring.
 Three links connect the rings.
 The toy teacher applies a fixed map to the features, which lets us practice without downloading abstracts.
 
-\lstinputlisting[language=Python,firstline=1,lastline=41]{medium/short_lesson.py}
+\lstinputlisting[language=Python,firstline=37,lastline=40]{medium/short_lesson.py}
+
+Both graph layers use the same citation list. In the first layer, each paper takes in its direct neighbors' features.
+\lstinputlisting[language=Python,firstline=21,lastline=22]{medium/short_lesson.py}
 
 \subsection*{2. Teach the purifier what the text looks like}
 
@@ -79,7 +84,6 @@ The \textbf{purifier} sees both \texttt{z} and that first guess, then learns how
 Those two steps make the method hierarchical.
 In the real study, 64 graph features mapped to 768 text features.
 The toy maps eight to twelve.
-Our project module and this teaching version compute the same forward pass and loss on these inputs.
 
 % Alt text for Medium: Project the graph vector to get a proxy. Add a learned correction, scaled separately for each output feature.
 \[
@@ -97,7 +101,29 @@ Second, do groups of papers have a similar mean and spread in each feature?
 The KL term compares two distributions, the model's features and the teacher's, using a mean and variance for each feature.
 A model that predicts nearly the same vector for every paper can pay a penalty even if it gets the average right.
 
-\lstinputlisting[language=Python,firstline=44,lastline=66]{medium/short_lesson.py}
+\lstinputlisting[language=Python,firstline=52,lastline=55]{medium/short_lesson.py}
+
+\paragraph{Use the project modules.}
+The lesson's \texttt{ProxyPurifier} and \texttt{alignment\_loss} implement the forward pass and loss from our team repository.
+In a checkout of that repository, you can use its modules in the same PyG training loop.
+Inside \texttt{compare}, replace the lines from the purifier constructor through the definition of \texttt{train\_loss} with this block.
+
+\begin{lstlisting}[language=Python]
+from knowledge_compression_loss import KnowledgeCompressionLoss
+from proxy_purifier import ProxyPurifier as ProjectPurifier
+
+purifier = ProjectPurifier(z.size(1), teacher.size(1), hidden_dim=16)
+objective = KnowledgeCompressionLoss(lambda_kl=kl_weight)
+optimizer = torch.optim.Adam(purifier.parameters(), lr=0.01)
+
+def train_loss():
+    return objective(purifier(z[train]), teacher[train])
+\end{lstlisting}
+
+The project defaults to 512 hidden units. Here we request 16 to match the lesson.
+Setting \texttt{lambda\_kl} to zero keeps only the per-paper error.
+For a standalone run from the repository root, use \texttt{python -m examples.proxy\_purifier}.
+\href{https://github.com/jyothivenugopal/cs224w-proxy-purifier/blob/97598861d0161c034662f6437ad9ab67fce39c53/examples/proxy_purifier.py}{Team example}
 
 \subsection*{3. Pick a model using the validation papers}
 
@@ -111,7 +137,7 @@ We use the test labels only for scoring.
 We use this helper to fit the graph network and each final classifier.
 Once we freeze the graph network, both classifiers start from exactly the same graph vectors.
 
-\lstinputlisting[language=Python,firstline=69,lastline=97]{medium/short_lesson.py}
+\lstinputlisting[language=Python,firstline=82,lastline=86]{medium/short_lesson.py}
 
 \subsection*{4. Make a prediction without the teacher}
 
@@ -126,9 +152,9 @@ It takes paper features and citations and never calls the text encoder.
 This also sets a limit on what the purifier can learn.
 If two papers have the same graph vector, they receive the same purifier output, even if their abstracts differ.
 
-\lstinputlisting[language=Python,firstline=100,lastline=164]{medium/short_lesson.py}
+\lstinputlisting[language=Python,firstline=145,lastline=153]{medium/short_lesson.py}
 
-Run the file, then change one setting at a time.
+Run the complete file, then change one setting at a time.
 
 \begin{lstlisting}[language=bash]
 python short_lesson.py
@@ -158,7 +184,10 @@ Each graph network maps the 128 input features to 64 graph features. The purifie
 Pilot seed 100 selected 4,000 updates at a learning rate of 0.001 for the full purifier by validation alignment loss.
 Its KL weight was 0.001. We then compared seeds 101 through 105.
 A seed sets the starting weights and the random choices during training. Each pair shared graph vectors, labels and test papers.
-We chose each classifier's learning rate from 0.0005, 0.002 and 0.01 by validation loss.
+We fit each linear classifier on its unscaled vectors with full-batch Adam and weight decay 0.0005.
+We chose the learning rate from 0.0005, 0.002 and 0.01 by validation loss.
+All 20 selected classifiers on original or purified vectors stopped on validation loss before 6,000 updates.
+Changing the feature scale or regularization might change the gaps.
 
 \begin{itemize}
 
@@ -228,7 +257,7 @@ The starting scores also differed.
 These runs show that copying MPNet reorganized the fixed graph vectors in a way that hurt our classifier.
 They leave open why the two studies differ. \href{https://aclanthology.org/2026.acl-long.1398.pdf\#page=7}{Paper, Table 5} · \href{https://aclanthology.org/2026.acl-long.1398.pdf\#page=13}{Training details, Appendix C}
 
-\subsection*{Load the same citation graph}
+\subsection*{Optional lab 1. Load the study graph from OGB}
 
 The count check above uses only Python. To inspect the graph itself, download the \href{https://snap.stanford.edu/ogb/data/nodeproppred/arxiv.zip}{official OGB graph archive} (83 MB).
 Keep \texttt{arxiv.zip} beside \texttt{load\_arxiv.py} and run \texttt{python load\_arxiv.py} from that directory.
@@ -244,7 +273,7 @@ The team repository contains the full training guide, including the text downloa
 Its results table gives the test counts for each seed.
 \href{https://github.com/jyothivenugopal/cs224w-proxy-purifier/blob/97598861d0161c034662f6437ad9ab67fce39c53/experiments/arxiv/README.md}{Training recipe} · \href{https://github.com/jyothivenugopal/cs224w-proxy-purifier/blob/97598861d0161c034662f6437ad9ab67fce39c53/experiments/results/arxiv-trinity-2026-12-01/per_seed.csv}{Per-seed results}
 
-\subsection*{Try your own graph}
+\subsection*{Optional lab 2. Train on your own graph and abstracts}
 
 The teaching network uses 16 hidden features and exports eight graph features. The benchmark exports 64 and aligns them to 768 MPNet features.
 The helper's 30 updates give you a quick check on a small graph.
@@ -259,10 +288,9 @@ Give the optional block a list of \texttt{(paper\_id,\ title,\ abstract)} record
 It checks the IDs, runs the same frozen MPNet checkpoint we used, and calls the classifier comparison.
 We tested this path with Transformers 4.57.1 on CPU.
 The first use needs the checkpoint in your cache or a download.
-The four-block lesson above runs without it.
+The CPU example runs without it.
 
-If you ran the four blocks in one Python session, \texttt{compare} is already defined.
-For a separate script, place \texttt{short\_lesson.py} beside it and add \texttt{from\ short\_lesson\ import\ compare}.
+Place \texttt{short\_lesson.py} beside your script or notebook and run \texttt{from\ short\_lesson\ import\ compare}.
 If you already have frozen vectors, you can skip encoding and pass the ID-aligned matrix directly.
 
 \begin{lstlisting}[language=Python]
@@ -309,5 +337,13 @@ compare(data.cpu(), torch.cat(vectors), num_classes, backbone="sage")
 For a result you intend to report, choose training settings on validation data and compare paired runs.
 A teacher's own score tells you what its text vectors can predict.
 A classifier on the original graph vectors tells you whether the transfer helped.
+
+\subsection*{Appendix. Complete CPU example}
+\label{appendix-complete-cpu-example}
+
+Save this block as \texttt{short\_lesson.py}.
+Run \texttt{python short\_lesson.py} to score both models on the same six test papers.
+
+\lstinputlisting[language=Python]{medium/short_lesson.py}
 
 \end{document}
