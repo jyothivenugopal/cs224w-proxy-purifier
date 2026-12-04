@@ -18,4 +18,9 @@ py-modules = ["gnn", "train_cora", "embed_cora", "train_distillation"]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["proxy_purifier*", "knowledge_compression_loss*", "experiments.cora", "experiments.cora_wikics"]
+include = ["proxy_purifier*", "knowledge_compression_loss*", "experiments.cora", "experiments.cora_wikics",
+           "experiments.arxiv", "experiments.configs"]
+
+[tool.setuptools.package-data]
+"experiments.arxiv" = ["trinity_cells.ipynb"]
+"experiments.configs" = ["alignment-arxiv.json"]

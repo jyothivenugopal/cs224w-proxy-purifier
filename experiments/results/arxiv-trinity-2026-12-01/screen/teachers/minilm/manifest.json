@@ -1,0 +1,26 @@
+{
+  "dataset": "arxiv",
+  "teacher": "minilm",
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "pooling": "mean",
+  "dim": 384,
+  "max_tokens": 256,
+  "normalization": "L2",
+  "shape": [
+    169343,
+    384
+  ],
+  "embeddings_sha256": "dd356be072f99f3f939cf00b976250596965454ec1d02ee7665d539dbfb39aa1",
+  "texts_sha256": "3b7fe17e7727c1b7214f54b218a9cb4c8058dadc389c214ec645d569b357ab48",
+  "input_recipe": "strip(title + newline + abstract); tokenizer truncates at 256 tokens",
+  "encode_seconds": 256.52285983299953,
+  "texts_per_second": 660.1477938856794,
+  "device": "mps",
+  "threads": 1,
+  "batch_size": 128,
+  "machine": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "processor": "arm",
+  "torch": "2.15.0",
+  "created_utc": "2026-12-02T07:50:49.359318+00:00"
+}

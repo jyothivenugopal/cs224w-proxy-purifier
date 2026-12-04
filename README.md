@@ -51,6 +51,10 @@ python -I experiments/cora_wikics/summarize_followup.py --verify experiments/res
 Use the verifier and renderer from the same publication revision. Later rendering changes can make an unchanged archive fail verification.
 Full checkpoints and tensors remain local; the [retention record](experiments/review-iterations-retention-2026-11-28.json) gives the archive location.
 
+## ogbn-arxiv results
+
+The graph-only model beat the full purifier on all five seeds for both GCN and GraphSAGE. MPNet alone had the highest test accuracy at 68.80%. [Results and figures](experiments/results/arxiv-trinity-2026-12-01/README.md) · [Run the study](experiments/arxiv/README.md)
+
 ## Modules
 
 | File | Purpose |
