@@ -25,20 +25,23 @@ if len(set(graph_paper_ids)) != data.num_nodes:
 
 by_id = {}
 with tarfile.open("titleabs.tsv.gz", "r:gz") as archive:
-    for line in archive.extractfile("titleabs.tsv").read().decode("utf-8").splitlines():
-        fields = line.split("\t", 2)
-        if len(fields) != 3:  # Some abstracts contain Unicode line separators.
-            continue
+    # This TSV has no header. Only a physical file newline ends a record.
+    for row, raw in enumerate(archive.extractfile("titleabs.tsv"), start=1):
+        line = raw.removesuffix(b"\n").removesuffix(b"\r").decode("utf-8")
+        fields = line.split("\t")
+        if len(fields) != 3 or not fields[0].isascii() or not fields[0].isdigit():
+            raise ValueError(f"Malformed title/abstract record at row {row}.")
         raw_id, title, abstract = fields
+        if not title.strip() or not abstract.strip():
+            raise ValueError(f"Missing title or abstract at row {row}.")
         paper_id = int(raw_id)
         if paper_id in by_id:
             raise ValueError(f"Duplicate text for paper {paper_id}.")
-        by_id[paper_id] = f"{title}\n{abstract}".strip()
+        by_id[paper_id] = f"{title}\n{abstract}"
 missing = set(graph_paper_ids) - by_id.keys()
 if missing:
     raise ValueError(f"Missing text for {len(missing)} graph papers.")
 texts = [by_id[paper_id] for paper_id in graph_paper_ids]
-num_classes = 40
 
 print("Train, validation, test:", *(int(data[k].sum()) for k in ("train_mask", "val_mask", "test_mask")))
-print("Node 1:", graph_paper_ids[1], texts[1].splitlines()[0])
+print("Node 1:", graph_paper_ids[1], texts[1].partition("\n")[0])
