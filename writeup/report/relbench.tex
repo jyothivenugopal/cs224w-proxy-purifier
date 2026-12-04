@@ -1,0 +1,39 @@
+\subsection{Does purification help on RelBench?}
+\label{sec:relbench}
+
+In RelBench's Formula One database, \texttt{driver-dnf} asks whether a driver will fail to finish a race in the next month~\cite{relbench}.
+We trained a temporal GraphSAGE model on the relational graph and used MiniLM text vectors as alignment targets.
+The original teacher described a driver by name and nationality. Those facts stay fixed across races.
+
+The first comparison gave different answers for two tasks (Table~\ref{tab:relbench-pilot}).
+On \texttt{driver-dnf}, a new classifier on frozen GraphSAGE vectors scored 0.7067 ROC-AUC, above all three purifier variants.
+On \texttt{driver-top3}, the type- and relation-aware purifier reached 0.7645, the highest score in that run.
+Both comparisons used seed 42. We recorded the scores in the \href{https://github.com/jyothivenugopal/cs224w-proxy-purifier/pull/11}{team experiment log}.
+
+\begin{table}[htbp]
+\centering
+\caption{Test ROC-AUC on the official splits, as recorded in the initial experiment. Each column uses one task-specific GraphSAGE checkpoint. Higher is better.}
+\label{tab:relbench-pilot}
+\begin{tabular}{lrr}
+\hline
+Representation or model & \texttt{driver-dnf} & \texttt{driver-top3} \\
+\hline
+Jointly trained GraphSAGE & 0.6843 & 0.7072 \\
+Frozen GraphSAGE, new classifier & \textbf{0.7067} & 0.6153 \\
+Shared purifier & 0.6956 & 0.7390 \\
+Type-aware purifier & 0.6990 & 0.7320 \\
+Type- and relation-aware purifier & 0.6998 & \textbf{0.7645} \\
+\hline
+\end{tabular}
+\end{table}
+
+The relation-aware purifier also saw the number of sampled incoming links of each type.
+To isolate the value of purification, we gave the GraphSAGE classifier the same log-transformed counts.
+The sweep pairs models within a backbone and fitting seed. It standardizes features on training rows and chooses classifier settings by validation ROC-AUC.
+In the team's \texttt{driver-dnf} sweep, the GraphSAGE classifier with counts beat the relation-aware purifier in 11 of 15 matched runs.
+This win count gives the direction of the comparison. Without the per-run scores, we cannot estimate its mean size or an interval.
+
+Two exploratory checks tested where predictive information entered the model.
+The team reported lower performance when a classifier received both the GraphSAGE and purified vectors.
+Adding recent race history to the teacher's input improved the classifier trained directly on teacher vectors. The team observed no corresponding gain in the purifier.
+We have no archived scores for those two checks, so we report only their direction.

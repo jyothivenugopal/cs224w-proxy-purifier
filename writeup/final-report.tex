@@ -1,0 +1,137 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage{amsmath,amssymb,booktabs,graphicx,xcolor}
+\usepackage{hyperref}
+\definecolor{inkblue}{RGB}{26,63,91}
+\hypersetup{colorlinks=true,linkcolor=inkblue,citecolor=inkblue,urlcolor=inkblue,
+  pdftitle={When does a text teacher help a graph classifier?},
+  pdfauthor={Kevin Lee, Daniel Suh, Jyothi Venugopal}}
+\setlength{\textwidth}{6.45in}
+\setlength{\oddsidemargin}{0.02in}
+\setlength{\evensidemargin}{0.02in}
+\setlength{\topmargin}{-0.65in}
+\setlength{\textheight}{9.05in}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt}
+\setlength{\textfloatsep}{8pt plus 2pt}
+\setlength{\intextsep}{8pt plus 1pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\artifact}[2]{\href{https://github.com/jyothivenugopal/cs224w-proxy-purifier/blob/97598861d0161c034662f6437ad9ab67fce39c53/#1}{#2}}
+\newcommand{\writingroot}{}
+\IfFileExists{report/cora-wikics.tex}{}{\renewcommand{\writingroot}{writeup/}}
+\newcommand{\pairedplot}{\writingroot ../experiments/results/arxiv-trinity-2026-12-01/paired-accuracy.pdf}
+\begin{document}
+\begin{center}
+{\small Stanford CS224W \quad Fall 2026 \quad Project Mode 3}\\[7pt]
+{\LARGE\bfseries When does a text teacher help a graph classifier?}\\[5pt]
+{\large A PyTorch Geometric implementation and evaluation of Proxy-Purifier}\\[7pt]
+Kevin Lee \qquad Daniel Suh \qquad Jyothi Venugopal
+\end{center}
+
+\begin{abstract}
+We implemented Hierarchical Proxy-Purifier and its knowledge compression loss for use with PyTorch Geometric. The method learns to map graph vectors toward text vectors during training. We asked whether the resulting features improve predictions over a classifier trained on the same frozen graph network. Cora gave mixed results. On WikiCS, the original graph vectors led on both graph networks. On ogbn-arxiv, the text teacher reached 68.80\% accuracy, yet purification lowered mean accuracy by 1.68 points on GCN and 1.59 on GraphSAGE. Matching the distribution of teacher features helped the purifier on both networks. A Formula One case study found that results also depend on the prediction task and the information available to the baseline.
+\end{abstract}
+
+\section{Question and method}
+A citation graph can use words from a paper and features from its neighbors. A separate text encoder reads the paper's title and abstract. Chen et al.\ proposed training a graph-derived representation to match text so that inference can skip the text encoder~\cite{pp}. We tested whether this transfer preserves the features a classifier needs. The comparisons use two common graph networks, GCN and GraphSAGE~\cite{gcn,sage}, and a freshly fitted classifier on the original graph vectors.
+
+Let $z_i$ be a frozen graph vector and $t_i$ the fixed teacher vector for the same node. The proxy projects $z_i$ into the teacher's space. A two-layer network $h_\theta$ refines that projection with a learned scale $s$ for each feature.
+\begin{equation}
+  u_i=Wz_i+b,\qquad p_i=u_i+s\odot h_\theta([z_i;u_i]).
+  \label{eq:purifier}
+\end{equation}
+Only matched training nodes $A$ contribute to alignment. The loss matches both individual vectors and their feature distributions.
+\begin{equation}
+  \mathcal L_A=\frac{1}{|A|}\sum_{i\in A}\lVert p_i-t_i\rVert_2^2+
+  \lambda D_{\mathrm{KL}}\!\left(\mathcal N(\mu_p,\operatorname{diag}v_p)
+                          \parallel\mathcal N(\mu_t,\operatorname{diag}v_t)\right).
+  \label{eq:loss}
+\end{equation}
+Each $v$ is a vector of population variances plus $10^{-6}$. We used $\lambda=0.001$ for the full model. Setting $\lambda=0$ removes distribution matching. Once alignment ends, a linear head learns from labels on either $z_i$ or $p_i$. Both heads see the same training labels. The purified head predicts from graph inputs alone at this stage. Those inputs still include any word-derived node features.
+
+\clearpage
+\section{Evaluation on text-attributed graphs}
+We separated three questions. Can the text vectors predict the label directly? Does a graph classifier improve when it uses purified vectors? Does the KL term help relative to training the same purifier without it? A strong answer to the first question does not imply a gain on the second.
+
+For each graph network, we trained a supervised backbone, kept a validation-selected checkpoint, and froze its weights. All paired heads used that checkpoint. The proxy-only arm used $u_i$ from Eq.~\ref{eq:purifier}. The full and no-KL arms used the refined vectors $p_i$. The shuffled controls permuted training text targets within their alignment set. These controls test whether a paper's own text matters beyond the target distribution.
+\input{\writingroot report/cora-wikics}
+
+\paragraph{What changed since the milestone.}
+The preliminary one-seed Cora result suggested a gain over the frozen graph baseline. The multi-seed comparison shows how sensitive that estimate was to the backbone and the training seed. For WikiCS, using all official splits exposes variation in the training and validation labels while keeping the test articles fixed.
+
+\clearpage
+\subsection{A stronger teacher on ogbn-arxiv}
+The Open Graph Benchmark task contains 169,343 papers and 40 subjects~\cite{ogb}. We used citations in both directions and the released 128-dimensional, word-derived node features. Labels through 2017 trained the models. We selected settings on 2018 papers and evaluated 48,603 later papers. Graph features and edges from all years were visible throughout, but test labels never entered training or selection.
+
+We screened three frozen text encoders on titles and abstracts. MPNet used the first 256 tokens, including special tokens. Linear heads on MiniLM, BGE-base and MPNet reached 67.32\%, 65.13\% and 68.80\% accuracy, respectively. MPNet had the lowest mean validation loss, so both graph networks used its 768-dimensional vectors. Pilot seed 100 chose the alignment rate and length by validation alignment loss. For the full model it selected 4,000 updates at 0.001. Across evaluation seeds 101--105, each arm used the head rate with the lowest mean validation loss.
+
+\begin{table}[htbp]\centering\small
+\caption{ogbn-arxiv means across five training seeds on the official time split. Higher is better. Macro-F1 is on a 0--100 scale. The direct MPNet head scored 68.80\% accuracy and 35.52 macro-F1.}
+\label{tab:arxiv}
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{GCN} & \multicolumn{2}{c}{GraphSAGE}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Head input & Accuracy (\%) & Macro-F1 & Accuracy (\%) & Macro-F1\\
+\midrule
+Original graph vector & \textbf{67.31} & \textbf{41.22} & \textbf{67.18} & \textbf{41.73}\\
+Proxy only            & 64.06 & 26.52 & 64.10 & 26.92\\
+Purifier without KL   & 64.53 & 27.31 & 64.55 & 27.58\\
+Full purifier         & 65.63 & 30.19 & 65.58 & 30.71\\
+Full, shuffled text   & 41.77 & 11.59 & 43.53 & 11.84\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.90\linewidth]{\pairedplot}
+\caption{Each dot records one seed. The upper rows compare the full purifier to the frozen graph baseline. All ten favor the baseline. The lower rows compare full to no KL. All ten favor full. We calculated differences before rounding. Team figure.}
+\label{fig:paired}
+\end{figure}
+
+\clearpage
+\subsection{Which subjects lost ground?}
+On GraphSAGE, accuracy fell 1.59 percentage points, while macro-F1 fell 11.02 on the 0--100 scale. Accuracy gives every paper equal weight. Macro-F1 gives each of the 40 subjects equal weight. We computed subject F1 from the saved predictions in each seed, then averaged over the five seeds. F1 fell for 34 subjects, tied for four, and rose for two.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.89\linewidth]{\writingroot report/arxiv-class-groups.pdf}
+\caption{Subjects grouped by their frequency in the training data. The ten least common subjects accounted for 2.36\% of test papers and carried one quarter of the weight in macro-F1. The middle 20 had the largest mean F1 loss. Team figure from saved GraphSAGE predictions.}
+\label{fig:groups}
+\end{figure}
+
+All ten least common subjects had test examples. The original graph head correctly classified 72--90 of their 1,145 papers per seed. The full purifier correctly classified zero in every seed. Across the ten most common subjects, mean F1 fell only one point. Those subjects accounted for three quarters of the test papers.
+
+\paragraph{Comparison with the original paper.}
+Chen et al.\ report GraphSAGE macro-F1 increasing from 26.60 to 55.41 on arXiv (Table~5)~\cite{pp}. Our comparison started at 41.73 and ended at 30.71. Both groups froze a supervised graph network. The paper describes 200 alignment epochs at rate 0.0001, while our validation pilot selected a longer schedule. The starting baselines also differ. Our data establish a reversal under this protocol. They do not isolate its cause.
+
+\paragraph{What the controls establish.}
+The KL term improved mean accuracy by 1.10 points on GCN and 1.03 on GraphSAGE. Shuffling the training text cost the full purifier 23.87 and 22.05 points, respectively. Thus the correct pairing and the distribution term both affected prediction. Neither was enough to surpass the original graph vectors on this split.
+
+\clearpage
+\section{Relational extension}
+\input{\writingroot report/relbench}
+
+\section{Limits and implications}
+A frozen purifier can change how a linear head separates two graph vectors. It cannot distinguish two papers whose frozen graph vectors are identical. That limits what it can recover from a richer teacher. Our controls show that the purifier used its training targets. They leave open which differences between the graph and text spaces account for the lost class information.
+
+The seed comparisons measure changes in model fitting on fixed test papers. They do not estimate uncertainty across new graphs or future data splits. The teacher screen for ogbn-arxiv retained aggregate test scores. We recomputed the graph scores from predictions. The teacher heads retained no predictions for individual papers. We did not benchmark inference latency on the five-seed arXiv study. The result concerns classification quality; skipping a teacher call is an architectural property.
+
+\clearpage
+\section{Implementation and evidence}
+The project provides \texttt{ProxyPurifier} and \texttt{KnowledgeCompressionLoss} as PyTorch modules for use with PyG. The purifier accepts graph vectors and returns one vector per node. The loss can restrict alignment to a mask or node indices, return its individual terms, or run with the KL weight set to zero. Tests compare the formula with \texttt{torch.distributions}, check gradients and validate the matched-node contract. The team repository includes runnable examples; this is a project implementation, and upstream PyG acceptance is a separate step.
+
+\begin{itemize}
+\item \textbf{Cora and WikiCS.} The \artifact{experiments/ALIGNMENT_STUDY.md}{study protocol} and \artifact{experiments/results/alignment-2026-11-30/RESULTS.md}{saved results} record the pilot and head selection. We recomputed both metrics for 1,260 saved prediction arrays. The \href{https://github.com/jyothivenugopal/cs224w-proxy-purifier/blob/dc40df6477465bc770ec199b9a6ffa0b8b8fa1ac/experiments/results/teacher-screen-2026-12-01/RESULTS.md}{separate teacher screen} reports scores for classifiers trained directly on frozen text vectors.
+\item \textbf{ogbn-arxiv.} The \artifact{experiments/arxiv/README.md}{run guide} points to the notebook source and commands. The \artifact{experiments/results/arxiv-trinity-2026-12-01/README.md}{evidence archive} includes the paired results and verification receipt. For each of the 60 selected graph models, we recomputed accuracy and macro-F1 against the 48,603 official labels. The class analysis uses the selected GraphSAGE probe and full-purifier predictions.
+\item \textbf{RelBench.} The \artifact{writeup/relbench_ablation_gaps.md}{protocol} records the matched relation-count control. The two seed-42 outcome tables come from the team experiment log linked in Section~\ref{sec:relbench}. The later sweep and exploratory findings have different evidence coverage.
+\end{itemize}
+
+\begin{thebibliography}{9}\small
+\bibitem{pp} R. Chen, D. Shen, D. Zhang, K. Huang, L. Meng and B. Wang. \href{https://aclanthology.org/2026.acl-long.1398/}{Compressing LLM Knowledge into Graph Representations for Text-attributed Graphs Learning}. ACL, 2026.
+\bibitem{gcn} T. Kipf and M. Welling. \href{https://arxiv.org/abs/1609.02907}{Semi-Supervised Classification with Graph Convolutional Networks}. ICLR, 2017.
+\bibitem{sage} W. Hamilton, R. Ying and J. Leskovec. \href{https://arxiv.org/abs/1706.02216}{Inductive Representation Learning on Large Graphs}. NeurIPS, 2017.
+\bibitem{cora} P. Sen et al. \href{https://doi.org/10.1609/aimag.v29i3.2157}{Collective Classification in Network Data}. AI Magazine, 2008.
+\bibitem{wikics} P. Mernyei and C. Cangea. \href{https://arxiv.org/abs/2007.02901}{Wiki-CS: A Wikipedia-Based Benchmark for Graph Neural Networks}, 2020.
+\bibitem{ogb} W. Hu et al. \href{https://ogb.stanford.edu/docs/nodeprop/\#ogbn-arxiv}{Open Graph Benchmark: Datasets for Machine Learning on Graphs}. NeurIPS, 2020.
+\bibitem{relbench} J. Robinson et al. \href{https://relbench.stanford.edu/}{RelBench: A Benchmark for Deep Learning on Relational Databases}. NeurIPS, 2024.
+\end{thebibliography}
+\end{document}

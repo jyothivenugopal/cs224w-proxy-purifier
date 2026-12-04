@@ -1,0 +1,47 @@
+\subsection{Comparing graph and text on Cora and WikiCS}
+\label{sec:cora-wikics}
+
+We tested MiniLM as the teacher on Cora's citation graph and WikiCS's graph of linked Wikipedia articles~\cite{cora,wikics}.
+Both graphs already contain text features. Cora uses 1,433 bag-of-words features per paper. WikiCS uses 300 averaged word-vector features per article.
+We compared a linear classifier on each frozen graph network with classifiers on its projected or purified vectors.
+All heads saw the same training labels.
+
+An initial run used 200 alignment steps for every variant.
+On WikiCS with GraphSAGE, the full purifier's mean squared distance to the teacher exceeded that of a constant vector on test nodes.
+We therefore chose the alignment rate and training length on validation nodes using a separate pilot seed.
+For the follow-up, we used five training seeds on Cora's fixed split and on all 20 official WikiCS splits.
+The WikiCS splits share the same 5,847 test articles.
+We averaged splits within each seed before comparing methods (Table~\ref{tab:cora-wikics}).
+These are descriptive comparisons on previously examined test sets.
+
+\begin{table}[!htb]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrr}
+\hline
+Dataset & Network & Graph & Proxy & No KL & Full \\
+\hline
+Cora  & GCN       & 79.62 & 80.18 & 79.98 & 79.30 \\
+Cora  & GraphSAGE & 78.40 & 78.94 & 79.18 & 78.84 \\
+WikiCS & GCN       & 78.80 & 77.77 & 77.90 & 78.51 \\
+WikiCS & GraphSAGE & 78.77 & 78.28 & 78.26 & 78.25 \\
+\hline
+\end{tabular}
+\caption{Mean test accuracy (\%). Higher is better. Graph uses the frozen graph vectors. Proxy uses only their linear projection. No KL keeps the purifier and removes distribution matching.}
+\label{tab:cora-wikics}
+\end{table}
+
+On Cora, the full purifier changed accuracy by $-0.32\pm1.08$ points on GCN and $+0.44\pm0.84$ on GraphSAGE. The spread is the sample standard deviation of paired differences.
+The sign varied across seeds for both networks.
+On WikiCS, the full purifier trailed the graph baseline for every split-averaged seed on both networks.
+With separately tuned schedules, the full model scored 0.61 points above the model without KL on GCN and 0.01 below it on GraphSAGE.
+Shuffling the training targets kept the schedule fixed. It reduced full-purifier accuracy by 4.94 points on GCN and 6.29 on GraphSAGE.
+
+\paragraph{Teacher capacity.}
+In a separate screen, we trained linear classifiers directly on three frozen text encoders.
+MiniLM reached 74.78\% on Cora and 72.97\% on WikiCS.
+BGE-base reached 76.20\% and 74.26\%, and MPNet reached 76.90\% and 76.34\%.
+Even MPNet fell below both frozen graph baselines on each dataset.
+On WikiCS, 52 of 100 MPNet classifier runs reached the training limit.
+This screen measures what a classifier can recover from each teacher directly.
+The paired transfer results in Table~\ref{tab:cora-wikics} use MiniLM throughout.

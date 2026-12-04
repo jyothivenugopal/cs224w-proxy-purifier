@@ -1,0 +1,4 @@
+group,subjects,test_papers,test_share_pct,probe_mean_f1_0_to_100,full_mean_f1_0_to_100
+10 least common,10,1145,2.355822,10.567836,0.0
+Middle 20,20,10794,22.208506,45.811926,29.558489
+10 most common,10,36664,75.435673,64.733366,63.731825
