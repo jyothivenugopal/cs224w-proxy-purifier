@@ -18,7 +18,7 @@ Close the main tutorial with the ogbn-arxiv plot. The classifier on the original
 
 Two posts from the course publication show the format. The [GLEM tutorial](https://medium.com/stanford-cs224w/a-tutorial-on-learning-text-attributed-graphs-with-pyg-7d9e7f8cc225) links its Colab near the byline and compares text and graph baselines. The [TokenGT tutorial](https://medium.com/stanford-cs224w/pyg-implementation-tokengt-e4aa74dc867b) shows readers how to use the authors’ contribution before it explains the code.
 
-GitHub previews the [CPU notebook](medium/short_lesson.ipynb). Team members can download the file, open it in Jupyter or Colab, and run all five cells. The notebook link currently requires team repository access. The article’s **Appendix. Complete CPU example** gives other readers the full script. Keep that fallback until a reader outside the team can open the notebook link.
+GitHub previews the [CPU notebook](medium/short_lesson.ipynb). Team members can download the file, open it in Jupyter or Colab, and run all five cells. The notebook link currently requires team repository access. Other readers can run the full script in **Appendix. Complete CPU example** and verify all ten comparisons under **Check the plot**. Keep the appendix until a reader outside the team can open the notebook link.
 
 ## Build a PDF
 
