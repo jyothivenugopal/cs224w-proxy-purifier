@@ -1,0 +1,26 @@
+{
+  "dataset": "cora",
+  "teacher": "minilm",
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "pooling": "mean",
+  "dim": 384,
+  "max_tokens": 256,
+  "normalization": "L2",
+  "shape": [
+    2708,
+    384
+  ],
+  "embeddings_sha256": "c68af1010a2e80c07320d1e45f8c8eb465bed39a05c6cd6d2624a5aa7d2741d6",
+  "texts_sha256": "3e2c26569aed81c1dbe404588d79881c78d2f3b58ec2d463f1073db2db161232",
+  "input_recipe": "strip(title + newline + abstract); tokenizer truncates at 256 tokens",
+  "encode_seconds": 57.36686529000002,
+  "texts_per_second": 47.20494986627845,
+  "device": "cpu",
+  "threads": 2,
+  "batch_size": 32,
+  "machine": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39",
+  "processor": "x86_64",
+  "torch": "2.15.0+cpu",
+  "created_utc": "2026-12-01T21:25:22.329917+00:00"
+}
