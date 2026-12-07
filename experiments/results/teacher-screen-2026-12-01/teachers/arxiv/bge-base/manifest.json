@@ -1,0 +1,26 @@
+{
+  "dataset": "arxiv",
+  "teacher": "bge-base",
+  "model": "BAAI/bge-base-en-v1.5",
+  "revision": "a5beb1e3e68b9ab74eb54cfd186867f64f240e1a",
+  "pooling": "cls",
+  "dim": 768,
+  "max_tokens": 256,
+  "normalization": "L2",
+  "shape": [
+    169343,
+    768
+  ],
+  "embeddings_sha256": "ce99416213a816a1e588b3ef85afe56af82fbb0e31320a353e198c37debf8562",
+  "texts_sha256": "3b7fe17e7727c1b7214f54b218a9cb4c8058dadc389c214ec645d569b357ab48",
+  "input_recipe": "strip(title + newline + abstract); tokenizer truncates at 256 tokens",
+  "encode_seconds": 2945.100488362,
+  "texts_per_second": 57.499905578496865,
+  "device": "cuda",
+  "threads": 1,
+  "batch_size": 128,
+  "machine": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "processor": "x86_64",
+  "torch": "2.14.1+cu130",
+  "created_utc": "2026-12-02T05:20:27.442973+00:00"
+}

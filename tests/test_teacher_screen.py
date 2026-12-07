@@ -95,3 +95,20 @@ def test_render_handles_missing_speed():
            "selected_rate": 0.002, "heads_at_limit": 0, "jobs": 5}
     text = screen.render({"cora": {"minilm": row}}, {"cora/gcn": 79.6})
     assert "| minilm | 384 | 70.00 ± 0.10 |" in text and "| — |" in text and "GCN 79.60" in text
+
+
+def test_features_phase_scores_node_features_and_skips_done(monkeypatch, tmp_path):
+    import json
+    monkeypatch.setattr(screen, "HEAD", {"lrs": [0.01], "epochs": 30, "patience": 10, "weight_decay": 0.0005})
+    monkeypatch.setattr(screen, "SEEDS", [101])
+    dataset, informative, _ = synthetic_dataset()
+    dataset.data = types.SimpleNamespace(x=informative)
+    calls = []
+    from experiments.arxiv import study_data
+    monkeypatch.setattr(study_data, "load_study_dataset", lambda name, *a, **k: calls.append(name) or dataset)
+    args = types.SimpleNamespace(output=tmp_path, datasets=["cora"], data_dir=tmp_path, text_root=tmp_path,
+                                 device="cpu")
+    screen.features_phase(args)
+    screen.features_phase(args)  # second call skips the finished dataset
+    saved = json.loads((tmp_path / "node_features.json").read_text())
+    assert calls == ["cora"] and saved["cora"]["feature_dim"] == 8 and saved["cora"]["accuracy"]["mean"] > 60
