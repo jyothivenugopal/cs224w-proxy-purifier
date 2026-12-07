@@ -23,6 +23,10 @@ By Kevin Lee, Daniel Suh, and Jyothi Venugopal as part of the Stanford CS224W co
 
 Follow along with the \hyperref[appendix-complete-cpu-example]{complete CPU example in this post}. With team repository access, you can also download the \href{https://github.com/jyothivenugopal/cs224w-proxy-purifier/blob/cdbdc1ef6cd9cc50404a4f7b09edb363a4aa600d/writeup/medium/short_lesson.ipynb}{CPU notebook} and open it in Jupyter.
 
+Our team implemented \texttt{ProxyPurifier} and \texttt{KnowledgeCompressionLoss} for \texttt{torch\_geometric.contrib.nn}.
+Our \href{https://github.com/pyg-team/pytorch_geometric/pull/10942}{upstream PyG contribution (PR \#10942)} includes the two modules, API documentation, tests, and a CPU example, and is currently under review.
+The appendix includes standalone implementations of \texttt{ProxyPurifier} and \texttt{KnowledgeCompressionLoss}, so you can run the examples in this post while our PyG contribution is under review.
+
 Imagine two papers cite the same camera calibration method.
 One uses it to reconstruct a room. The other uses it to steer a robot.
 The citation alone tells you little about which paper belongs in robotics.
@@ -260,6 +264,11 @@ Each used its own validation objective. The full purifier's KL weight was 0.001.
 
 Before choosing a teacher on your own graph, fit a classifier on its frozen vectors and one on the original graph vectors.
 Compare accuracy and macro-F1 on validation papers. If they favor different models, check which subjects each one misses.
+
+\paragraph{Extended evaluation.}
+We also evaluated the method on Cora and WikiCS: the full purifier showed no consistent improvement on Cora and trailed the graph baseline on WikiCS.
+Our RelBench extension compared shared, type-aware, and relation-aware purifiers on Formula One prediction tasks, with outcomes depending on the task and control inputs.
+The \href{https://github.com/jyothivenugopal/cs224w-proxy-purifier/blob/codex/shared-project-writeup/writeup/final-report.pdf}{full technical report (PDF)} gives these results and the broader shuffled-text and KL analysis across the three text-attributed graphs, including their protocols and limitations.
 
 \paragraph{Check the plot.}
 Each row lists correct predictions on the same 48,603 papers, in seed order from 101 through 105.
