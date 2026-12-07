@@ -1,16 +1,14 @@
 \subsection{Comparing graph and text on Cora and WikiCS}
 \label{sec:cora-wikics}
 
-We tested MiniLM as the teacher on Cora's citation graph and WikiCS's graph of linked Wikipedia articles~\cite{cora,wikics}.
-Both graphs already contain text features. Cora uses 1,433 bag-of-words features per paper. WikiCS uses 300 averaged word-vector features per article.
-We compared a linear classifier on each frozen graph network with classifiers on its projected or purified vectors.
-All heads saw the same training labels.
+We first used MiniLM as the teacher on Cora, a citation graph of machine learning papers, and on WikiCS, a graph of linked Wikipedia articles about computer science~\cite{cora,wikics}.
+Both graphs already carry word-derived node features: Cora has 1,433 bag-of-words features per paper (one per vocabulary word, marking whether the paper uses it), and WikiCS has 300 averaged word-vector features per article.
+In each comparison, a linear classifier on the frozen graph vectors faced classifiers on their projected or purified versions, and all heads saw the same training labels.
 
-An initial run used 200 alignment steps for every variant.
-On WikiCS with GraphSAGE, the full purifier's mean squared distance to the teacher exceeded that of a constant vector on test nodes.
-We therefore chose the alignment rate and training length on validation nodes using a separate pilot seed.
-For the follow-up, we used five training seeds on Cora's fixed split and on all 20 official WikiCS splits.
-The WikiCS splits share the same 5,847 test articles.
+An initial run used 200 alignment steps for every variant, which proved too few.
+On WikiCS with GraphSAGE, the full purifier ended up farther from the teacher, in mean squared distance on test nodes, than a constant vector would have been.
+We therefore chose the alignment rate and training length on validation nodes, using a separate pilot seed (a run reserved for tuning and never scored on test).
+For the follow-up, we used five training seeds (random initializations) on Cora's fixed split and on all 20 official WikiCS splits, which are different divisions of the articles into training and validation sets that share the same 5,847 test articles.
 We averaged splits within each seed before comparing methods (Table~\ref{tab:cora-wikics}).
 These are descriptive comparisons on previously examined test sets.
 
@@ -31,17 +29,32 @@ WikiCS & GraphSAGE & 78.77 & 78.28 & 78.26 & 78.25 \\
 \label{tab:cora-wikics}
 \end{table}
 
-On Cora, the full purifier changed accuracy by $-0.32\pm1.08$ points on GCN and $+0.44\pm0.84$ on GraphSAGE. The spread is the sample standard deviation of paired differences.
-The sign varied across seeds for both networks.
-On WikiCS, the full purifier trailed the graph baseline for every split-averaged seed on both networks.
+On Cora, the full purifier changed accuracy by $-0.32\pm1.08$ points on GCN and $+0.44\pm0.84$ on GraphSAGE, where the spread is the sample standard deviation of the paired differences, and the sign varied across seeds for both networks.
+On WikiCS, the full purifier trailed the graph baseline in every split-averaged seed on both networks.
 With separately tuned schedules, the full model scored 0.61 points above the model without KL on GCN and 0.01 below it on GraphSAGE.
-Shuffling the training targets kept the schedule fixed. It reduced full-purifier accuracy by 4.94 points on GCN and 6.29 on GraphSAGE.
+Giving each paper another paper's text, with the schedule held fixed, cut full-purifier accuracy by 4.94 points on GCN and 6.29 on GraphSAGE (Section~\ref{sec:kl} breaks this down further).
+In short, the purifier never reliably improved on the frozen graph vectors here: Cora is a tie within seed-to-seed noise, and WikiCS is a small but consistent loss.
 
 \paragraph{Teacher capacity.}
-In a separate screen, we trained linear classifiers directly on three frozen text encoders.
-MiniLM reached 74.78\% on Cora and 72.97\% on WikiCS.
-BGE-base reached 76.20\% and 74.26\%, and MPNet reached 76.90\% and 76.34\%.
-Even MPNet fell below both frozen graph baselines on each dataset.
-On WikiCS, 52 of 100 MPNet classifier runs reached the training limit.
-This screen measures what a classifier can recover from each teacher directly.
+In a separate screen, we trained the same kind of linear classifier directly on each frozen input, with no graph, to measure how much class information each one carries on its own (Table~\ref{tab:screen}).
+The text encoders beat the node features on every dataset, by 16.54 points on Cora (MPNet 76.90\% against 60.36\%) but only 3.75 on WikiCS, whose features are already averaged word vectors.
+Even so, no text encoder reached either frozen graph baseline on Cora or WikiCS, so on these two graphs the text offered a classifier less than the graph already did.
+On WikiCS, 52 of 100 MPNet classifier runs stopped at the 6,000-epoch limit rather than by early stopping, meaning they were still improving on validation, so MPNet's WikiCS score may be slightly low.
 The paired transfer results in Table~\ref{tab:cora-wikics} use MiniLM throughout.
+
+\begin{table}[!htb]
+\centering\small
+\begin{tabular}{lrrr}
+\hline
+Input to the linear classifier & Cora & WikiCS & ogbn-arxiv \\
+\hline
+Node features only & 60.36 & 72.59 & 50.43 \\
+MiniLM text (384-d) & 74.78 & 72.97 & 67.32 \\
+BGE-base text (768-d) & 76.20 & 74.26 & 65.13 \\
+MPNet text (768-d) & 76.90 & 76.34 & \textbf{68.80} \\
+Frozen graph, GCN / GraphSAGE & \textbf{79.62} / 78.40 & \textbf{78.80} / 78.77 & 67.31 / 67.18 \\
+\hline
+\end{tabular}
+\caption{Test accuracy (\%) of a linear classifier on one frozen input, averaged over five seeds (and all splits on WikiCS). The node features have 1,433, 300 and 128 dimensions. Only the last row uses the graph; its values are the baselines from Tables~\ref{tab:cora-wikics} and~\ref{tab:arxiv}. Bold marks the best input per dataset.}
+\label{tab:screen}
+\end{table}

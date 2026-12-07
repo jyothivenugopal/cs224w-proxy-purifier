@@ -1,0 +1,70 @@
+% Proxy-Purifier pipeline (Figure 1). Included from final-report.tex.
+\begin{tikzpicture}[
+  font=\sffamily\scriptsize, >={Stealth[length=4pt]},
+  model/.style={draw=#1!70!black, fill=#1!18, rounded corners=2pt, minimum height=7mm, align=center, inner sep=2.5pt, line width=0.5pt},
+  lab/.style={font=\sffamily\scriptsize\itshape, text=black!65},
+  nd/.style={circle, draw=black!60, fill=white, inner sep=0pt, minimum size=4pt, line width=0.4pt},
+  flow/.style={->, line width=0.6pt, draw=black!75},
+]
+% a vector, drawn as a row of five shaded squares
+\newcommand{\vecbox}[4]{% name, position, colour, label
+  \begin{scope}[shift={(#2)}]
+    \foreach \k/\s in {0/30,1/65,2/15,3/50,4/80}{
+      \fill[#3!\s!white, draw=#3!60!black, line width=0.3pt] (\k*0.17-0.425,-0.085) rectangle ++(0.15,0.17);}
+    \coordinate (#1-w) at (-0.47,0); \coordinate (#1-e) at (0.42,0);
+    \coordinate (#1-n) at (0,0.12); \coordinate (#1-s) at (0,-0.12);
+    \node[above=1pt, font=\sffamily\scriptsize] at (0,0.08) {#4};
+  \end{scope}}
+
+% ---------- panels ----------
+\fill[violet!5, draw=violet!50!black, rounded corners=6pt, line width=0.6pt] (0,1.15) rectangle (14.2,2.6);
+\fill[blue!4,  draw=blue!45!black,  rounded corners=6pt, line width=0.6pt] (0,-1.4) rectangle (14.2,0.95);
+\node[rotate=90, font=\sffamily\small\bfseries, text=violet!55!black] at (0.3,1.875) {Teacher};
+\node[rotate=90, font=\sffamily\small\bfseries, text=blue!50!black] at (0.3,-0.225) {Graph model};
+\node[anchor=north east, lab] at (14.1,2.55) {used in training only};
+\node[anchor=south east, lab] at (14.1,-1.35) {all a prediction needs};
+
+% ---------- graph model (bottom panel) ----------
+\begin{scope}[shift={(1.35,0.1)}]
+  \node[nd] (a) at (-0.42,0.33) {}; \node[nd] (b) at (0.05,0.52) {}; \node[nd] (c) at (0.47,0.2) {};
+  \node[nd] (d) at (-0.38,-0.28) {}; \node[nd] (e) at (0.33,-0.38) {};
+  \node[nd, fill=orange!80, draw=orange!60!black, minimum size=5.5pt] (i) at (0,0) {};
+  \foreach \u/\v in {i/a,i/b,i/c,i/d,i/e,a/b,c/e}{\draw[black!50, line width=0.4pt] (\u)--(\v);}
+  \node[lab, align=center] at (0.05,-0.75) {citations around\\[-1pt]paper $i$};
+\end{scope}
+\node[model=orange] (gnn) at (3.05,0.1) {GNN\\[-1pt](frozen)};
+\vecbox{z}{4.4,0.1}{orange}{$z_i$}
+\node[model=teal] (proxy) at (5.75,0.1) {Proxy\\[-1pt]$Wz_i+b$};
+\vecbox{u}{7.05,0.1}{teal}{$u_i$}
+\node[model=teal] (pur) at (8.45,0.1) {Purifier\\[-1pt]$u_i+s\odot h_\theta$};
+\vecbox{p}{9.9,0.1}{teal}{$p_i$}
+\node[model=gray] (head) at (11.35,0.1) {Linear\\[-1pt]head};
+\node[draw=black!50, rounded corners=2pt, fill=white, inner sep=2.5pt, align=center] (out) at (13.05,0.1) {subject\\[-1pt]\textit{e.g.}\ cs.LG};
+
+\draw[flow] (1.9,0.1) -- (gnn.west);
+\draw[flow] (gnn.east) -- (z-w);
+\draw[flow] (z-e) -- (proxy.west);
+\draw[flow] (proxy.east) -- (u-w);
+\draw[flow] (u-e) -- (pur.west);
+\draw[flow] (pur.east) -- (p-w);
+\draw[flow] (p-e) -- (head.west);
+\draw[flow] (head.east) -- (out.west);
+% the purifier also reads z_i
+\draw[flow, black!45] ([xshift=1.5mm]z-s) |- (8.45,-0.55) -- (pur.south);
+% the baseline head reads z_i directly
+\draw[flow, densely dotted, black!60] ([xshift=-1.5mm]z-s) |- (11.35,-1.0) node[pos=0.72, below, lab, inner sep=1.5pt] {baseline: the same head on $z_i$} -- (head.south);
+
+% ---------- teacher (top panel) ----------
+\begin{scope}[shift={(5.3,1.875)}]
+  \draw[black!60, fill=white, line width=0.4pt] (-0.25,-0.32) -- (-0.25,0.32) -- (0.12,0.32) -- (0.25,0.19) -- (0.25,-0.32) -- cycle;
+  \foreach \y in {0.12,0.0,-0.12,-0.24}{\draw[black!35, line width=0.4pt] (-0.15,\y) -- (0.15,\y);}
+  \node[lab, anchor=east, align=right] at (-0.33,0) {title and abstract\\[-1pt]of paper $i$};
+\end{scope}
+\node[model=violet] (enc) at (7.55,1.875) {Text encoder (frozen)\\[-1pt]MiniLM or MPNet};
+\vecbox{t}{9.9,1.875}{violet}{$t_i$}
+\draw[flow] (5.6,1.875) -- (enc.west);
+\draw[flow] (enc.east) -- (t-w);
+% alignment
+\draw[<->, >={Stealth[length=4pt]}, dashed, red!65!black, line width=0.7pt] ([yshift=-2pt]t-s) -- ([yshift=11pt]p-n);
+\node[anchor=west, align=left, font=\sffamily\scriptsize, text=red!65!black] at (10.15,1.5) {alignment loss $\mathcal L_A$ (Eq.~\ref{eq:loss})\\[-1pt]trains only the proxy and purifier};
+\end{tikzpicture}
