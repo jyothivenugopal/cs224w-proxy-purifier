@@ -126,11 +126,9 @@ class KnowledgeCompressionLoss(nn.Module):
             index (torch.Tensor, optional): Indices or boolean mask of the
                 alignment set :math:`A` (also used as the moment-estimation
                 pool :math:`S`). The KL term estimates per-dimension means and
-                variances over this set, so use at least 128 nodes per call
-                (full batch, or large mini-batches). With fewer than 32 nodes
-                the variance estimates collapse toward :obj:`eps` and the
-                total loss explodes: with a single node it can be hundreds of
-                times its full-batch value. (default: :obj:`None`)
+                variances over this set. Small pools can give noisy estimates.
+                With one node, each empirical variance is zero, so different
+                feature means can produce a large KL term. (default: :obj:`None`)
             return_parts (bool, optional): If set to :obj:`True`, also returns
                 the two unweighted components
                 :math:`(\mathcal{L}_{\textrm{inst}}, D_{\textrm{KL}})`.
@@ -159,10 +157,9 @@ class KnowledgeCompressionLoss(nn.Module):
             raise ValueError("The alignment set cannot be empty")
         if self.lambda_kl > 0 and p.size(0) < 32:
             warnings.warn(
-                f"The alignment set has only {p.size(0)} nodes. The KL term "
-                f"needs at least 32 (128 recommended) to estimate variances, "
-                f"so the loss will be dominated by noise. Use larger batches "
-                f"or set 'lambda_kl=0.0'.",
+                f"The alignment set has only {p.size(0)} nodes. Variance "
+                "estimates for the KL term may be noisy. Use a larger batch "
+                "or set 'lambda_kl=0.0'.",
                 stacklevel=2,
             )
 
