@@ -1,0 +1,341 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,graphicx,listings,upquote}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=blue]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\setlength{\emergencystretch}{1.5em}
+% Also resolve source paths when the compiler starts at the repository root.
+\makeatletter
+\def\input@path{{writeup/}}
+\makeatother
+\graphicspath{{writeup/}}
+\lstset{basicstyle=\small\ttfamily,columns=fullflexible,keepspaces=true,
+        breaklines=true,showstringspaces=false,upquote=true,aboveskip=0.45em,belowskip=0.45em}
+\begin{document}
+
+\section*{Can a text teacher improve a citation graph's predictions?}
+
+\emph{Use PyTorch Geometric to test whether a graph classifier benefits from reading abstracts during training.}
+
+By Kevin Lee, Daniel Suh, and Jyothi Venugopal as part of the Stanford CS224W course project.
+
+Follow along with the \hyperref[appendix-complete-cpu-example]{complete CPU example in this post}. With team repository access, you can also download the \href{https://github.com/jyothivenugopal/cs224w-proxy-purifier/blob/cdbdc1ef6cd9cc50404a4f7b09edb363a4aa600d/writeup/medium/short_lesson.ipynb}{CPU notebook} and open it in Jupyter.
+
+Our team implemented \texttt{ProxyPurifier} and \texttt{KnowledgeCompressionLoss} for \texttt{torch\_geometric.contrib.nn}.
+Our \href{https://github.com/pyg-team/pytorch_geometric/pull/10942}{upstream PyG contribution (PR \#10942)} includes the two modules, API documentation, tests, and a CPU example, and is currently under review.
+The appendix includes standalone implementations of \texttt{ProxyPurifier} and \texttt{KnowledgeCompressionLoss}, so you can run the examples in this post while our PyG contribution is under review.
+
+Imagine two papers cite the same camera calibration method.
+One uses it to reconstruct a room. The other uses it to steer a robot.
+The citation alone tells you little about which paper belongs in robotics.
+
+Our graph model already gets a summary of the words.
+On ogbn-arxiv, each paper's 128 features come from averaging the word vectors in its title and abstract.
+The text model, MPNet, reads those words in order.
+Could the graph model learn enough from MPNet to predict a paper's subject without running the text model again?
+\href{https://ogb.stanford.edu/docs/nodeprop/\#ogbn-arxiv}{{[}1{]} Open Graph Benchmark, dataset and split}
+
+Across five training seeds, a linear classifier on frozen MPNet vectors averaged \textbf{68.80\%} accuracy, ahead of both graph classifiers at about \textbf{67\%}.
+The same classifier on the 128 averaged word features alone reached only \textbf{50.43\%}, so MPNet's reading of the words is worth about 18 points.
+When we fit linear classifiers on the unscaled vectors, the original graph vectors beat the purified ones in all ten comparisons.
+You'll fit both classifiers on a small graph, then check the accuracy gap from the real test counts.
+
+Chen et al. call their method Hierarchical Proxy-Purifier.
+The \textbf{graph encoder} turns word features and citations into one vector per paper. The \textbf{teacher} turns the paper's text into a target vector.
+First, freeze the graph encoder and train a purifier to match those targets.
+Its loss checks each paper's target and adds a small penalty (KL) for differences in the overall feature distributions.
+Then freeze the purifier and train a classifier on subject labels. At prediction, it needs just word features and citations.
+\href{https://aclanthology.org/2026.acl-long.1398.pdf\#page=5}{{[}2{]} Chen et al., ACL 2026, sections 4.3--4.6}
+
+% Alt text for the image: The text encoder provides targets during training. Prediction uses graph features, the purifier and the classifier.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.76\linewidth]{medium/method.png}
+\caption{Follow the arrows from one paper. Its abstract supplies a target during training. Only the graph path reaches the final prediction. Figure by the authors.}
+\end{figure}
+
+\subsection*{1. Run a graph you can inspect}
+
+Save the \hyperref[appendix-complete-cpu-example]{complete CPU example at the end} as \texttt{short\_lesson.py}.
+Start Python or Jupyter in that folder. We used Python 3.13.5 and installed the packages below from a terminal.
+
+\begin{lstlisting}[language=bash]
+python -m pip install torch==2.15.0 torch-geometric==2.8.1
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python]
+from short_lesson import compare, toy_graph
+
+data, teacher = toy_graph()
+compare(data, teacher, num_classes=3, backbone="gcn")
+\end{lstlisting}
+
+You should see the graph classifier get 5 of 6 papers right and the purifier get 6 of 6.
+To use your own PyG graph, pass its class count and a teacher matrix in the same node order. Each row of \texttt{data.x} belongs to one paper.
+Each column of \texttt{data.edge\_index} holds the IDs of two linked papers. The example adds reverse edges so both papers can read their neighbor's features.
+
+The toy has 24 papers on three topics. Papers on the same topic share a feature and form a ring. Three citations connect the rings.
+The toy teacher maps the input features to a target vector so this example can run without abstracts.
+
+In the class below, \texttt{conv} is \texttt{GCNConv} or \texttt{SAGEConv}. The first layer reads direct neighbors. The second reaches papers two citations away.
+GCN weights neighbors by degree. GraphSAGE combines a paper's own vector with its neighbors' mean.
+Both map eight input features to 16 hidden features, then back to eight. The last linear layer scores the three subjects.
+
+\lstinputlisting[language=Python,firstline=14,lastline=25]{medium/short_lesson.py}
+
+\subsection*{2. Train with a text teacher}
+
+The graph network already produces a vector, \texttt{z}, for each paper. The two steps below learn how to change that vector.
+The \textbf{proxy} uses a linear map to give it the same number of features as the teacher.
+The \textbf{purifier} sees both \texttt{z} and that first guess, then learns how much to correct each feature.
+This first guess and learned correction form the hierarchy in Chen et al. (section 4.3).
+The purifier learns to match the text target. Subject labels play no part in this step.
+In the real study, 64 graph features mapped to 768 text features.
+The toy maps eight to twelve.
+
+% Alt text for Medium: Project the graph vector to get a proxy. Add a learned correction, scaled separately for each output feature.
+% Caption for Medium: The projection gives a first guess. The correction can change each feature by a different amount.
+\[
+\begin{aligned}
+\text{Proxy}\quad \mathbf{q} &= W\mathbf{z}+\mathbf{b},\\[3pt]
+\text{Purified}\quad \mathbf{p} &= \mathbf{q}
+  + \underbrace{\mathbf{s}}_{\text{feature scales}} \odot
+    \underbrace{f([\mathbf{z},\mathbf{q}])}_{\text{learned correction}}.
+\end{aligned}
+\]
+
+The appendix implements those two steps in \texttt{ProxyPurifier.forward}.
+\lstinputlisting[language=Python,firstline=52,lastline=55]{medium/short_lesson.py}
+
+What keeps the learner from assigning a good vector to the wrong paper?
+Suppose the teacher assigns two papers the values \texttt{-1} and \texttt{+1} for one feature. The purifier gives them \texttt{+1} and \texttt{-1}.
+Both sets have mean zero and variance one, so the distribution penalty (KL) is zero.
+The paired squared error is four per paper.
+The paired term checks which paper got which value.
+We add 0.001 times the KL divergence from the purifier to the teacher, treating their features as independent Gaussians.
+Each row of \texttt{p} contains a training paper's purified vector. The same row of \texttt{t} holds its text target.
+The squared error sums over features and averages over papers. The means and variances use all training papers in one batch.
+Smaller batches would change the estimates. Adding \texttt{1e-6} keeps the logarithms and division finite for constant features.
+
+\begin{minipage}{\linewidth}
+\lstinputlisting[language=Python,firstline=58,lastline=66]{medium/short_lesson.py}
+\end{minipage}
+
+\subsection*{3. Fit the purifier and predict a subject}
+
+Run these two blocks in order from the folder containing \texttt{short\_lesson.py}. You can paste them into one notebook cell.
+They call \texttt{ProxyPurifier} and \texttt{KnowledgeCompressionLoss} from the appendix. PyG supplies the graph layers.
+The team's implementation accepts the same calls below. To use it, put the lesson file beside the project's two package folders and uncomment their two imports.
+Both versions default to 512 hidden units and a KL weight of 0.001. We use 16 hidden units for the toy.
+
+\paragraph{1. Freeze the graph encoder.}
+The toy returns a PyG graph and a synthetic teacher matrix in the same paper order.
+\texttt{fit\_labels} trains on \texttt{train}, restores the weights with the lowest loss on \texttt{val}, and freezes the model.
+With two layers, the graph encoder maps one paper to eight features. Choose either PyG layer on the line marked below.
+
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=Python]
+import torch
+from torch_geometric.nn import GCNConv, SAGEConv
+from short_lesson import GraphNet, fit_labels, toy_graph
+from short_lesson import ProxyPurifier, KnowledgeCompressionLoss
+# Optional: select the team modules when their folders are present.
+# from proxy_purifier import ProxyPurifier
+# from knowledge_compression_loss import KnowledgeCompressionLoss
+
+data, teacher = toy_graph()
+torch.set_num_threads(1)
+torch.manual_seed(7)
+x, edges, y = data.x, data.edge_index, data.y
+train, val, test = data.train_mask, data.val_mask, data.test_mask
+conv = GCNConv  # Change to SAGEConv for the second backbone.
+net = GraphNet(conv, x.size(1), num_classes=3)
+fit_labels(net, lambda: net(x, edges), y, train, val)
+z = net.encode(x, edges).detach()
+assert z.shape == (data.num_nodes, 8)
+\end{lstlisting}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\paragraph{2. Fit the purifier and predict without text.}
+Only matching training rows enter the loss. The purifier takes graph vectors alone and returns a vector of the teacher's width for each paper.
+Freeze it, fit a linear classifier on the training labels, then predict the subjects of the six held-out papers.
+
+\begin{lstlisting}[language=Python]
+purifier = ProxyPurifier(z.size(1), teacher.size(1), hidden_dim=16)
+objective = KnowledgeCompressionLoss(lambda_kl=0.001)
+optimizer = torch.optim.Adam(purifier.parameters(), lr=0.01)
+for _ in range(30):
+    optimizer.zero_grad()
+    objective(purifier(z[train]), teacher[train]).backward()
+    optimizer.step()
+
+purifier.eval().requires_grad_(False)
+features = purifier(z)
+assert features.shape == teacher.shape == (data.num_nodes, 12)
+torch.manual_seed(11)
+head = torch.nn.Linear(features.size(1), 3)
+fit_labels(head, lambda: head(features), y, train, val)
+with torch.inference_mode():
+    pred = head(purifier(net.encode(x, edges)[test])).argmax(dim=1)
+print(f"{(pred == y[test]).sum().item()}/{len(pred)} correct")
+\end{lstlisting}
+\end{minipage}
+
+GCN printed \texttt{6/6 correct}. Switching to \texttt{SAGEConv} gave \texttt{5/6 correct}.
+Only the graph encoder needs the citations. The last forward pass uses neither the text model nor its saved vectors.
+If two papers have identical graph vectors, the purifier gives them the same output, even when their abstracts differ.
+
+Run \texttt{python -m examples.proxy\_purifier} from the repository root to try the \href{https://github.com/jyothivenugopal/cs224w-proxy-purifier/blob/cdbdc1ef6cd9cc50404a4f7b09edb363a4aa600d/examples/proxy_purifier.py}{team example} with precomputed vectors.
+Its default data produce one held-out vector with shape \texttt{(1, 12)}.
+
+\subsection*{4. Check against the original graph vectors}
+
+The appendix fits a second classifier on the original graph vectors. Both classifiers get the same training labels, validation rule and test papers.
+From the folder where you saved \texttt{short\_lesson.py}, run the default GCN, switch off KL, then change the graph encoder.
+
+\begin{lstlisting}[language=bash]
+python short_lesson.py
+python short_lesson.py --no-kl
+python short_lesson.py --backbone sage
+\end{lstlisting}
+
+With the default GCN, training loss fell from \textbf{138.453 to 64.898}.
+The graph classifier got \textbf{5 of 6} test papers right and the purifier got \textbf{6 of 6}.
+With GraphSAGE, both got \textbf{5 of 6}.
+Turning off KL left those counts unchanged.
+The toy teacher has no independent text, and one paper changes its score by almost 17 points. The win checks that the code works.
+
+\subsection*{What happened on real papers?}
+
+We tested on 40 subjects from the computer science section of arXiv.
+We trained on papers through 2017, chose settings on 2018 papers, and tested on 48,603 papers from 2019 onward.
+The graph models could read the features and citations of all 169,343 papers, including later ones.
+
+We picked MPNet by validation loss. It read the title and abstract together, truncated to 256 tokens.
+Its text classifier led on accuracy, but how did it do on individual subjects?
+For each subject, F1 balances how often its predictions were correct and how many of its papers the classifier found.
+\textbf{Macro-F1} averages those scores, giving each subject equal weight.
+On a 0--100 scale, MPNet scored \textbf{35.52}, below both original graph classifiers (GCN \textbf{41.22}, GraphSAGE \textbf{41.73}).
+\href{https://huggingface.co/sentence-transformers/all-mpnet-base-v2}{{[}3{]} MPNet checkpoint}
+
+We compared the original and purified vectors across five seeds (101 through 105) for each graph model.
+A seed sets the starting weights and other random choices. Each pair shared its graph vectors, labels and test papers.
+For GCN, mean accuracy fell from \textbf{67.31\% to 65.63\%} after purification. For GraphSAGE, it fell from \textbf{67.18\% to 65.58\%}.
+Adding KL helped the purifier by about one accuracy point on each graph model.
+
+For GCN seed 101, KL raised the correct count from 31,398 to 32,042, a gain of \textbf{644 papers}.
+The original GCN got 32,804 right, still \textbf{762 more} than the full purifier. Across 48,603 test papers, that difference is 1.57 percentage points.
+You can check all ten pairs below using just Python.
+
+% Alt text for the image: Ten paired runs per comparison. Left of zero favors the comparison model. Right favors the full purifier.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.9\linewidth]{../experiments/results/arxiv-trinity-2026-12-01/paired-accuracy.pdf}
+\caption{Zero is a tie. In the upper rows, all ten points fall left: the original graph vectors win. In the lower rows, all ten fall right: KL helps the purifier. Figure by the authors.}
+\end{figure}
+
+As a check, we kept the training papers and reassigned their abstracts at random.
+Across the five seeds, accuracy fell \textbf{23.87 points on GCN} and \textbf{22.05 on GraphSAGE} compared with the correctly paired purifier.
+The purifier used the pairing. The original graph vectors still gave the better subject predictions.
+
+Switching off KL in that shuffled run demonstrates the KL term's true purpose.
+Without KL, the shuffled purifier collapsed to \textbf{5.86\%} accuracy on both graph models.
+With KL, it recovered to 41.77\% on GCN and 43.53\% on GraphSAGE, a gain of 36 to 38 points, yet KL added only about one point once the abstracts were correctly paired.
+As the two-paper example in step 2 showed, KL compares only the average and spread of each feature, and shuffling doesn't change those.
+Therefore, KL keeps the purified vectors spread out like MPNet's, but it can't tell the purifier which abstract belongs to which paper, as that knowledge instead derives from the paired term.
+
+\paragraph{Which subjects lost ground?}
+For GraphSAGE, purification lowered mean F1 for \textbf{34 of 40 subjects}.
+The ten subjects with the fewest training papers accounted for 1,145 test papers, just 2.36\% of the test set.
+With our linear classifier, the original graph vectors identified 72 to 90 of them per seed. The purified vectors identified \textbf{zero in every seed}.
+Mean F1 fell most for the middle 20 subjects, from 45.81 to 29.56.
+The ten most common subjects fell only one point, from 64.73 to 63.73. They made up 75.44\% of the test papers.
+
+\paragraph{How far does that result carry?}
+A low alignment loss rewards similarity to MPNet. A linear classifier needs vectors that separate subjects.
+Matching MPNet may have weakened distinctions between subjects, but these comparisons cannot establish a cause.
+We fit each classifier on its unscaled vectors with full-batch Adam and weight decay 0.0005.
+We chose its learning rate by validation loss from 0.0005, 0.002 and 0.01.
+All 20 selected graph and full-purifier classifiers stopped before 6,000 updates. Different feature scales or regularization could change the gaps.
+
+In Table 5, Chen et al. compare GraphSAGE on ogbn-arxiv with and without their compression step. Macro-F1 rose from 26.60 to 55.41.
+With our linear classifiers on the official time split, it fell from 41.73 to 30.71.
+Both studies froze the graph network, but the starting scores and training schedules differed.
+The paper used 200 alignment epochs at a learning rate of 0.0001.
+Our pilot (seed 100) selected 4,000 updates at 0.001 for both the full purifier and its version without KL.
+Each used its own validation objective. The full purifier's KL weight was 0.001.
+\href{https://aclanthology.org/2026.acl-long.1398.pdf\#page=7}{Paper, Table 5} · \href{https://aclanthology.org/2026.acl-long.1398.pdf\#page=13}{Training details, Appendix C}
+
+Before choosing a teacher on your own graph, fit a classifier on its frozen vectors and one on the original graph vectors.
+Compare accuracy and macro-F1 on validation papers. If they favor different models, check which subjects each one misses.
+
+\paragraph{Extended evaluation.}
+We also evaluated the method on Cora and WikiCS: the full purifier showed no consistent improvement on Cora and trailed the graph baseline on WikiCS.
+Our RelBench extension compared shared, type-aware, and relation-aware purifiers on Formula One prediction tasks, with outcomes depending on the task and control inputs.
+The \href{https://github.com/jyothivenugopal/cs224w-proxy-purifier/blob/codex/shared-project-writeup/writeup/final-report.pdf}{full technical report (PDF)} gives these results and the broader shuffled-text and KL analysis across the three text-attributed graphs, including their protocols and limitations.
+
+\paragraph{Check the plot.}
+Each row lists correct predictions on the same 48,603 papers, in seed order from 101 through 105.
+The three counts are the original graph, the full purifier and the purifier with KL switched off.
+
+\begin{lstlisting}[language=Python]
+gcn = [(32804, 32042, 31398), (32618, 31830, 31299),
+       (32597, 31761, 31302), (32836, 31987, 31415),
+       (32723, 31875, 31411)]
+sage = [(32557, 31891, 31409), (32692, 31944, 31410),
+        (32717, 31885, 31386), (32541, 31792, 31342),
+        (32739, 31862, 31312)]
+
+for model, runs in [("GCN", gcn), ("GraphSAGE", sage)]:
+    for label, ref in [("graph", 0), ("no KL", 2)]:
+        gaps = [row[1] - row[ref] for row in runs]
+        points = 100 * sum(gaps) / (len(runs) * 48603)
+        print(model, label, round(points, 2), sum(g > 0 for g in gaps))
+\end{lstlisting}
+
+The last column counts seeds where the full purifier won.
+Against the graph it prints zero wins for both models, with gaps of $-1.68$ and $-1.59$ percentage points.
+Against the purifier without KL it prints five wins each, with gains of $1.10$ and $1.03$ points.
+
+\subsection*{Optional lab. Match citation nodes to their paper abstracts}
+
+Which abstract belongs to node 1? OGB assigns graph nodes consecutive numbers.
+Its text archive uses paper IDs and contains 10,376 papers outside the graph.
+The two files start in different orders. Looking up each paper ID gives the training targets their correct rows.
+
+Download the \href{https://snap.stanford.edu/ogb/data/nodeproppred/arxiv.zip}{graph archive} and
+the \href{https://snap.stanford.edu/ogb/data/misc/ogbn_arxiv/titleabs.tsv.gz}{titles and abstracts}.
+Keep both files compressed. Save the code below as \texttt{load\_arxiv.py} in the same directory.
+From that directory, run \texttt{python load\_arxiv.py} in the lesson environment.
+The code reads the numeric IDs as 64-bit integers because many exceed the signed 32-bit limit.
+
+\lstinputlisting[language=Python]{medium/load_arxiv.py}
+
+You should see 90,941 training papers, 29,799 validation papers and 48,603 test papers.
+Node 1 maps to paper ID \texttt{39886162}, titled \emph{how hard is computing parity with noisy communications}.
+The same lookup gives each graph node its title and abstract. This check runs on CPU and only reads the data.
+
+The script preserves line breaks inside abstracts. Our original loader stopped at vertical tabs in two training abstracts.
+The full text changes MPNet's input for both papers. Our scores use the original inputs.
+
+For alignment, use the matching training rows from the graph vectors and the text vectors.
+The team's full experiment used a frozen MPNet encoder. The pinned encoder code and saved scores are available to team repository readers.
+\href{https://github.com/jyothivenugopal/cs224w-proxy-purifier/blob/cdbdc1ef6cd9cc50404a4f7b09edb363a4aa600d/experiments/arxiv/teacher_screen.py\#L86}{MPNet encoding code} · \href{https://github.com/jyothivenugopal/cs224w-proxy-purifier/blob/cdbdc1ef6cd9cc50404a4f7b09edb363a4aa600d/experiments/results/arxiv-trinity-2026-12-01/per_seed.csv}{Scores for all five seeds}
+
+\subsection*{Appendix. Complete CPU example}
+\label{appendix-complete-cpu-example}
+
+Save this block as \texttt{short\_lesson.py}.
+Run \texttt{python short\_lesson.py} to score both models on the same six test papers.
+
+\lstinputlisting[language=Python]{medium/short_lesson.py}
+
+\subsection*{Appendix. Full technical report}
+
+The \href{https://github.com/jyothivenugopal/cs224w-proxy-purifier/blob/codex/shared-project-writeup/writeup/final-report.pdf}{technical report (PDF)} has the full evaluation behind this post.
+It adds the Cora, WikiCS and RelBench comparisons, the teacher screen with node-feature baselines on all three text-attributed graphs, and the shuffled-text and KL analysis for each graph, along with protocols and limitations.
+
+\end{document}
