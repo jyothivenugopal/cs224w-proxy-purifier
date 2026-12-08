@@ -32,6 +32,12 @@ class ProxyPurifier(nn.Module):
     LLM embeddings :math:`\mathbf{t}_i` to
     :class:`knowledge_compression_loss.KnowledgeCompressionLoss`.
 
+    It is used in two stages: in stage 1, train it with
+    :class:`knowledge_compression_loss.KnowledgeCompressionLoss` to map
+    frozen GNN embeddings :math:`\mathbf{z}_i` onto cached text embeddings
+    :math:`\mathbf{t}_i`; in stage 2, train a task head on its output
+    :math:`\mathbf{p}_i`, which requires no text at inference time.
+
     Arguments:
         graph_dim (int): Dimension of each input GNN embedding.
         text_dim (int): Dimension of each output (and target LLM) embedding.
@@ -97,7 +103,11 @@ class ProxyPurifier(nn.Module):
         Returns:
             The purified embeddings :math:`\mathbf{p}_i` of shape
             :obj:`[..., text_dim]`. Gradients flow through both branches into
-            :obj:`z`.
+            :obj:`z`. Freeze the GNN when you start from a pretrained
+            encoder, as in the paper: :obj:`z` can then be computed once and
+            cached, and stage 1 only fits the purifier. Train the GNN jointly
+            only if you have no pretrained encoder, and in that case add a
+            task loss, or the GNN learns nothing but to imitate the text.
         """
         if z.dim() < 1 or z.size(-1) != self.graph_dim:
             raise ValueError(
