@@ -38,6 +38,7 @@ Could the graph model learn enough from MPNet to predict a paper's subject witho
 \href{https://ogb.stanford.edu/docs/nodeprop/\#ogbn-arxiv}{{[}1{]} Open Graph Benchmark, dataset and split}
 
 Across five training seeds, a linear classifier on frozen MPNet vectors averaged \textbf{68.80\%} accuracy, ahead of both graph classifiers at about \textbf{67\%}.
+The same classifier on the 128 averaged word features alone reached only \textbf{50.43\%}, so MPNet's reading of the words is worth about 18 points.
 When we fit linear classifiers on the unscaled vectors, the original graph vectors beat the purified ones in all ten comparisons.
 You'll fit both classifiers on a small graph, then check the accuracy gap from the real test counts.
 
@@ -240,6 +241,12 @@ As a check, we kept the training papers and reassigned their abstracts at random
 Across the five seeds, accuracy fell \textbf{23.87 points on GCN} and \textbf{22.05 on GraphSAGE} compared with the correctly paired purifier.
 The purifier used the pairing. The original graph vectors still gave the better subject predictions.
 
+Switching off KL in that shuffled run demonstrates the KL term's true purpose.
+Without KL, the shuffled purifier collapsed to \textbf{5.86\%} accuracy on both graph models.
+With KL, it recovered to 41.77\% on GCN and 43.53\% on GraphSAGE, a gain of 36 to 38 points, yet KL added only about one point once the abstracts were correctly paired.
+As the two-paper example in step 2 showed, KL compares only the average and spread of each feature, and shuffling doesn't change those.
+Therefore, KL keeps the purified vectors spread out like MPNet's, but it can't tell the purifier which abstract belongs to which paper, as that knowledge instead derives from the paired term.
+
 \paragraph{Which subjects lost ground?}
 For GraphSAGE, purification lowered mean F1 for \textbf{34 of 40 subjects}.
 The ten subjects with the fewest training papers accounted for 1,145 test papers, just 2.36\% of the test set.
@@ -325,5 +332,10 @@ Save this block as \texttt{short\_lesson.py}.
 Run \texttt{python short\_lesson.py} to score both models on the same six test papers.
 
 \lstinputlisting[language=Python]{medium/short_lesson.py}
+
+\subsection*{Appendix. Full technical report}
+
+The \href{https://github.com/jyothivenugopal/cs224w-proxy-purifier/blob/codex/shared-project-writeup/writeup/final-report.pdf}{technical report (PDF)} has the full evaluation behind this post.
+It adds the Cora, WikiCS and RelBench comparisons, the teacher screen with node-feature baselines on all three text-attributed graphs, and the shuffled-text and KL analysis for each graph, along with protocols and limitations.
 
 \end{document}
